@@ -17,9 +17,12 @@ const LANDMARKS: Landmark[] = [
 ]
 export default function App() {
   const [screen, setScreen] = useState<Screen>('intro')
-  const [zone, setZone] = useState<'campus' | 'library'>('campus')
+  const [zone, setZone] = useState<'campus' | 'library' | 'academic'>('campus')
   const [canExitLibrary, setCanExitLibrary] = useState(false)
   const [canStudyLibrary, setCanStudyLibrary] = useState(false)
+  const [canAttendClass, setCanAttendClass] = useState(false)
+  const [canExitAcademic, setCanExitAcademic] = useState(false)
+  const [attendanceComplete, setAttendanceComplete] = useState(() => { try { return window.localStorage.getItem('glaverse-class-attendance') === 'true' } catch { return false } })
   const [studyActive, setStudyActive] = useState(false)
   const [studySeconds, setStudySeconds] = useState(20)
   const [studySessions, setStudySessions] = useState(() => {
@@ -46,6 +49,18 @@ export default function App() {
 
   const start = useCallback(() => setScreen('playing'), [])
   const interact = useCallback(() => {
+    if (zone === 'academic') {
+      if (canAttendClass && !attendanceComplete) {
+        setAttendanceComplete(true)
+        setDiscoveryMessage('CLASS ATTENDED · ATTENDANCE RECORDED')
+        return
+      }
+      if (!canExitAcademic) return
+      setZone('campus')
+      setCanExitAcademic(false)
+      setDiscoveryMessage('RETURNED TO CAMPUS')
+      return
+    }
     if (zone === 'library') {
       if (canStudyLibrary && !studyActive) {
         setStudySeconds(20)
@@ -73,7 +88,7 @@ export default function App() {
     }
     setDiscovered(current => current.includes(nearby.id) ? current : [...current, nearby.id])
     setDiscoveryMessage(`LOCATION DISCOVERED · ${nearby.name}`)
-  }, [nearby, discovered, zone, canStudyLibrary, studyActive, canExitLibrary])
+  }, [nearby, discovered, zone, canStudyLibrary, studyActive, canExitLibrary, canAttendClass, attendanceComplete, canExitAcademic])
   interactRef.current = interact
   const togglePause = useCallback(() => setScreen(current => current === 'playing' ? 'paused' : current === 'paused' ? 'playing' : current), [])
   useEffect(() => {
@@ -84,6 +99,9 @@ export default function App() {
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [screen, togglePause])
+  useEffect(() => {
+    try { window.localStorage.setItem('glaverse-class-attendance', String(attendanceComplete)) } catch { /* storage can be unavailable */ }
+  }, [attendanceComplete])
   useEffect(() => {
     try { window.localStorage.setItem('glaverse-study-sessions', String(studySessions)) } catch { /* storage can be unavailable */ }
   }, [studySessions])
@@ -136,7 +154,7 @@ export default function App() {
         <Stars radius={100} depth={35} count={quality === 'balanced' ? 900 : 250} factor={2} fade speed={0.3} />
         <Sparkles count={quality === 'balanced' ? 55 : 15} scale={[100, 16, 100]} size={2} speed={0.12} opacity={0.28} />
         <Physics paused={screen !== 'playing'} gravity={[0, -9.81, 0]}>
-          <GameWorld onLocation={setLocation} interior={zone === 'library'} />
+          <GameWorld onLocation={setLocation} interior={zone} />
           <Player active={screen === 'playing'} move={move} zone={zone} onPosition={(x, z) => {
             if (zone === 'library') {
               setCanExitLibrary(Math.hypot(x, z - 8.2) < 2.2)
@@ -144,6 +162,15 @@ export default function App() {
               setLocation('Central Library · Interior')
               return
             }
+            if (zone === 'academic') {
+              setCanExitAcademic(Math.hypot(x, z - 8.2) < 2.4)
+              setCanAttendClass(Math.hypot(x, z + 1.8) < 4.2 && Math.abs(x) < 7)
+              setCanExitLibrary(false)
+              setCanStudyLibrary(false)
+              setLocation('Academic Block · Classroom')
+              return
+            }
+            setCanExitAcademic(false)
             setCanExitLibrary(false)
             setCanStudyLibrary(false)
             const px = Math.max(4, Math.min(96, ((x + 60) / 120) * 100))
@@ -196,8 +223,9 @@ export default function App() {
       <div className="hud-bottom-left"><div className="objective-label">CAMPUS DISCOVERY · {discovered.length}/5</div><b>{discovered.length === 5 ? 'Campus explorer complete' : 'Discover the campus'}</b><span>{discovered.length === 5 ? 'You have explored every landmark.' : 'Find a landmark and interact to discover it.'}</span><div className="objective-progress"><span style={{ width: `${discovered.length * 20}%` }} /></div></div>
       <div className="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span><kbd>SPACE</kbd><span>Jump</span><kbd>SHIFT</kbd><span>Sprint</span><span className="look-help">E INTERACT · MOUSE DRAG TO LOOK</span></div><div className="look-hint">DRAG TO LOOK</div>
       <div className="joystick-wrap"><div ref={joystick} className="joystick" onPointerDown={joyStart} onPointerMove={joyMove} onPointerUp={joyEnd} onPointerCancel={joyEnd}><div className="joystick-knob" style={{ transform: `translate(${move.x * 34}px, ${move.y * 34}px)` }}/></div><span>MOVE</span></div>
-      {zone === 'library' ? (studyActive ? <div className="study-status"><span>FOCUS SESSION</span><b>00:{String(studySeconds).padStart(2, '0')}</b><button onClick={() => setStudyActive(false)}>CANCEL</button></div> : canStudyLibrary ? <button className="interact-button" onClick={interact}><span> E </span> START 20-SECOND STUDY SPRINT</button> : canExitLibrary ? <button className="interact-button" onClick={interact}><span> E </span> EXIT TO CAMPUS</button> : null) : (nearby && <button className="interact-button" onClick={interact}><span> E </span> {nearby.id === 'library' ? 'ENTER CENTRAL LIBRARY' : `EXPLORE ${nearby.name.toUpperCase()}`}</button>)}
+      {zone === 'academic' ? (canAttendClass && !attendanceComplete ? <button className="interact-button" onClick={interact}><span> E </span> MARK CLASS ATTENDANCE</button> : canExitAcademic ? <button className="interact-button" onClick={interact}><span> E </span> EXIT TO CAMPUS</button> : <div className="academic-status">{attendanceComplete ? 'CLASS ATTENDANCE RECORDED' : 'FIND A CLASSROOM SEAT'}</div>) : zone === 'library' ? (studyActive ? <div className="study-status"><span>FOCUS SESSION</span><b>00:{String(studySeconds).padStart(2, '0')}</b><button onClick={() => setStudyActive(false)}>CANCEL</button></div> : canStudyLibrary ? <button className="interact-button" onClick={interact}><span> E </span> START 20-SECOND STUDY SPRINT</button> : canExitLibrary ? <button className="interact-button" onClick={interact}><span> E </span> EXIT TO CAMPUS</button> : null) : (nearby && <button className="interact-button" onClick={interact}><span> E </span> {nearby.id === 'library' ? 'ENTER CENTRAL LIBRARY' : `EXPLORE ${nearby.name.toUpperCase()}`}</button>)}
       {discoveryMessage && <div className="discovery-toast"><span>✦</span>{discoveryMessage}</div>}
+      {zone === 'academic' && <div className="study-counter">CLASS ATTENDANCE <b>{attendanceComplete ? '1/1' : '0/1'}</b></div>}
       {zone === 'library' && <div className="study-counter">STUDY SESSIONS <b>{studySessions}</b></div>}
       <button className="mobile-jump" aria-label="Jump" onPointerDown={event => { event.preventDefault(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true })) }} onPointerUp={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))} onPointerCancel={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))}>JUMP</button>
       {showMap && <div className="map-panel"><div className="map-heading"><b>CAMPUS MAP</b><button aria-label="Close map" onClick={() => setShowMap(false)}><X size={16}/></button></div><div className="map-art"><div className="map-road road-a"/><div className="map-road road-b"/><div className={`map-building map-library ${discovered.includes('library') ? 'is-discovered' : ''}`}>LIBRARY</div><div className={`map-building map-hall ${discovered.includes('academic') ? 'is-discovered' : ''}`}>ACADEMIC<br/>BLOCK</div><div className={`map-building map-cafe ${discovered.includes('cafeteria') ? 'is-discovered' : ''}`}>CAFÉ</div><div className={`map-building map-auditorium ${discovered.includes('auditorium') ? 'is-discovered' : ''}`}>AUDITORIUM</div><div className={`map-building map-plaza ${discovered.includes('plaza') ? 'is-discovered' : ''}`}>PLAZA</div><div className="map-player" style={{ left: `${mapPosition.x}%`, top: `${mapPosition.y}%` }}>●</div></div><small>{discovered.length}/5 locations discovered · Progress saved on this device.</small></div>}

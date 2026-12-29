@@ -3,7 +3,7 @@ import { Html } from '@react-three/drei'
 import { RigidBody } from '@react-three/rapier'
 import { Benches, Planters, Trees } from './WorldProps'
 
-type Props = { onLocation: (name: string) => void; interior?: 'campus' | 'library' | 'academic' | 'cafeteria' | boolean }
+type Props = { onLocation: (name: string) => void; interior?: 'campus' | 'library' | 'academic' | 'cafeteria' | 'auditorium' | boolean }
 
 function Building({ position, size, color, label, accent = '#294b5b' }: {
   position: [number, number, number]; size: [number, number, number]; color: string; label: string; accent?: string
@@ -187,6 +187,71 @@ function CafeteriaInterior() {
   </>
 }
 
+
+/**
+ * Reference-led auditorium blockout. The official GLA 2026 brochure confirms
+ * amphitheatre-style tiered wooden seating/desks, a front lectern, bright
+ * white interior and window blinds. Exact dimensions/seat count remain
+ * provisional until a complete walkthrough or measured plan is available.
+ */
+function AuditoriumInterior() {
+  const rows = [-1.4, -3.4, -5.4, -7.4]
+  return <>
+    <RigidBody type="fixed" colliders="cuboid" position={[0, -0.3, 0]}>
+      <mesh receiveShadow><boxGeometry args={[22, 0.6, 20]} /><meshStandardMaterial color="#d9d9d4" roughness={0.88} /></mesh>
+    </RigidBody>
+    {[
+      { p: [-11, 3, 0] as [number,number,number], s: [0.5, 6, 20] as [number,number,number] },
+      { p: [11, 3, 0] as [number,number,number], s: [0.5, 6, 20] as [number,number,number] },
+      { p: [0, 3, -10] as [number,number,number], s: [22, 6, 0.5] as [number,number,number] },
+      { p: [-7.25, 3, 10] as [number,number,number], s: [7.5, 6, 0.5] as [number,number,number] },
+      { p: [7.25, 3, 10] as [number,number,number], s: [7.5, 6, 0.5] as [number,number,number] }
+    ].map((wall, i) => <RigidBody key={i} type="fixed" colliders="cuboid" position={wall.p}>
+      <mesh castShadow receiveShadow><boxGeometry args={wall.s} /><meshStandardMaterial color="#f0efea" roughness={0.92} /></mesh>
+    </RigidBody>)}
+    <mesh position={[0, 5.9, 0]}><boxGeometry args={[21.5, 0.2, 19.5]} /><meshStandardMaterial color="#e9e8e2" roughness={0.85} /></mesh>
+    {/* Front presentation wall and projection surface */}
+    <mesh position={[0, 3.25, -9.68]}><boxGeometry args={[9.5, 3.2, 0.12]} /><meshStandardMaterial color="#ecece8" roughness={0.8} /></mesh>
+    <mesh position={[0, 3.35, -9.58]}><boxGeometry args={[7.8, 2.5, 0.05]} /><meshStandardMaterial color="#34434a" emissive="#1b2a31" emissiveIntensity={0.22} roughness={0.4} /></mesh>
+    {/* Raised front stage */}
+    <RigidBody type="fixed" colliders="cuboid" position={[0, 0.28, -7.65]}>
+      <mesh castShadow receiveShadow><boxGeometry args={[14, 0.55, 3.2]} /><meshStandardMaterial color="#b8b8b1" roughness={0.78} /></mesh>
+    </RigidBody>
+    <mesh castShadow position={[0, 1.35, -7.1]}><boxGeometry args={[0.95, 1.85, 0.62]} /><meshStandardMaterial color="#8c684a" roughness={0.7} /></mesh>
+    <mesh position={[0, 2.32, -7.1]}><boxGeometry args={[1.2, 0.12, 0.8]} /><meshStandardMaterial color="#6d4d38" roughness={0.65} /></mesh>
+    {/* Amphitheatre tiers with wooden bench/desks and restrained metal supports */}
+    {rows.map((z, row) => <group key={row} position={[0, row * 0.28, z]}>
+      <RigidBody type="fixed" colliders="cuboid" position={[0, row * 0.16 + 0.12, 0]}>
+        <mesh castShadow receiveShadow><boxGeometry args={[18, 0.28, 1.35]} /><meshStandardMaterial color="#c5c3bb" roughness={0.88} /></mesh>
+      </RigidBody>
+      {[-7.2, -4.8, -2.4, 0, 2.4, 4.8, 7.2].map((x, seat) => <group key={seat} position={[x, row * 0.16 + 0.34, 0]}>
+        <mesh castShadow position={[0, 0.32, -0.12]}><boxGeometry args={[1.75, 0.12, 0.55]} /><meshStandardMaterial color="#8b6446" roughness={0.72} /></mesh>
+        <mesh castShadow position={[0, 0.66, -0.34]}><boxGeometry args={[1.75, 0.55, 0.12]} /><meshStandardMaterial color="#79563e" roughness={0.74} /></mesh>
+        <mesh position={[0, 0.19, 0.18]}><boxGeometry args={[0.08, 0.38, 0.08]} /><meshStandardMaterial color="#59646a" metalness={0.45} roughness={0.4} /></mesh>
+      </group>)}
+    </group>)}
+    {/* Side window bands with pale blinds: visual reference cue from brochure */}
+    {[-1, 1].map(side => <group key={side} position={[side * 10.72, 3.2, 0]}>
+      {[-6, -2, 2, 6].map((z, i) => <group key={i} position={[0, 0, z]}>
+        <mesh><boxGeometry args={[0.04, 2.15, 2.7]} /><meshStandardMaterial color="#9bb8c0" roughness={0.3} metalness={0.1} /></mesh>
+        {Array.from({length: 7}, (_, k) => <mesh key={k} position={[side * -0.035, 0.88 - k * 0.29, 0]}><boxGeometry args={[0.06, 0.035, 2.65]} /><meshStandardMaterial color="#e4e2d9" roughness={0.9} /></mesh>)}
+      </group>)}
+    </group>)}
+    {/* Ceiling light panels */}
+    {[-6, -2, 2, 6].map((z, i) => <group key={i} position={[0, 5.72, z]}>
+      <mesh><boxGeometry args={[3.2, 0.07, 0.55]} /><meshStandardMaterial color="#fff8e8" emissive="#fff0cc" emissiveIntensity={0.55} /></mesh>
+      <pointLight position={[0, -1.2, 0]} intensity={8} distance={9} color="#fff0d6" />
+    </group>)}
+    <Html position={[0, 4.9, -9.45]} center><div className="world-label">GLA AUDITORIUM · PRESENTATION STAGE</div></Html>
+    <Html position={[0, 2.25, -1.4]} center distanceFactor={18}><div className="world-label academic-world-label">EVENT SEATING · INTERACT TO ATTEND</div></Html>
+    <Html position={[0, 2.7, 8.7]} center><div className="world-label">CAMPUS EXIT</div></Html>
+    <ambientLight intensity={0.92} />
+    <pointLight position={[0, 4.7, -7]} intensity={22} distance={16} color="#fff0d9" />
+    <pointLight position={[-8, 4.2, 2]} intensity={10} distance={12} color="#e2f1ff" />
+    <pointLight position={[8, 4.2, 2]} intensity={10} distance={12} color="#e2f1ff" />
+  </>
+}
+
 function LibraryInterior() {
   const shelves = Array.from({ length: 6 }, (_, i) => -6.5 + i * 2.6)
   return <>
@@ -228,6 +293,7 @@ function LibraryInterior() {
 }
 
 export function GameWorld({ onLocation, interior = false }: Props) {
+  if (interior === 'auditorium') return <AuditoriumInterior />
   if (interior === 'cafeteria') return <CafeteriaInterior />
   if (interior === 'academic') return <AcademicInterior />
   if (interior === 'library' || interior === true) return <LibraryInterior />

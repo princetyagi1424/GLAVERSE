@@ -3,7 +3,7 @@ import { Html } from '@react-three/drei'
 import { RigidBody } from '@react-three/rapier'
 import { Benches, Planters, Trees } from './WorldProps'
 
-type Props = { onLocation: (name: string) => void }
+type Props = { onLocation: (name: string) => void; interior?: boolean }
 
 function Building({ position, size, color, label, accent = '#294b5b' }: {
   position: [number, number, number]; size: [number, number, number]; color: string; label: string; accent?: string
@@ -51,7 +51,47 @@ function Walkway() {
   </>
 }
 
-export function GameWorld({ onLocation }: Props) {
+function LibraryInterior() {
+  const shelves = Array.from({ length: 6 }, (_, i) => -6.5 + i * 2.6)
+  return <>
+    <RigidBody type="fixed" colliders="cuboid" position={[0, -0.3, 0]}>
+      <mesh receiveShadow><boxGeometry args={[22, 0.6, 18]} /><meshStandardMaterial color="#9a9b8e" roughness={0.95} /></mesh>
+    </RigidBody>
+    {[
+      { p: [-11, 2.7, 0] as [number,number,number], s: [0.5, 5.4, 18] as [number,number,number] },
+      { p: [11, 2.7, 0] as [number,number,number], s: [0.5, 5.4, 18] as [number,number,number] },
+      { p: [0, 2.7, -9] as [number,number,number], s: [22, 5.4, 0.5] as [number,number,number] },
+      { p: [-7, 2.7, 9] as [number,number,number], s: [8, 5.4, 0.5] as [number,number,number] },
+      { p: [7, 2.7, 9] as [number,number,number], s: [8, 5.4, 0.5] as [number,number,number] },
+    ].map((wall, i) => <RigidBody key={i} type="fixed" colliders="cuboid" position={wall.p}>
+      <mesh castShadow receiveShadow><boxGeometry args={wall.s} /><meshStandardMaterial color="#d6d0bf" roughness={0.9} /></mesh>
+    </RigidBody>)}
+    <mesh position={[0, 5.35, 0]}><boxGeometry args={[21.5, 0.2, 17.5]} /><meshStandardMaterial color="#344b55" roughness={0.8} /></mesh>
+    <mesh position={[0, 0.04, 5.2]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[3.4, 3.8]} /><meshStandardMaterial color="#b8c7bb" roughness={0.9} /></mesh>
+    {shelves.map((x, i) => <group key={i} position={[x, 0, -2.2]}>
+      <RigidBody type="fixed" colliders="cuboid" position={[0, 1.35, 0]}>
+        <mesh castShadow receiveShadow><boxGeometry args={[1.35, 2.7, 0.62]} /><meshStandardMaterial color={i % 2 ? "#765b45" : "#88684b"} roughness={0.82} /></mesh>
+      </RigidBody>
+      {[0.55, 1.2, 1.85, 2.5].map((y, j) => <mesh key={j} position={[0, y, 0.34]}><boxGeometry args={[1.25, 0.055, 0.08]} /><meshStandardMaterial color="#d4b98a" /></mesh>)}
+    </group>)}
+    {[-5, 0, 5].map((x, i) => <group key={i} position={[x, 0, 3]}>
+      <RigidBody type="fixed" colliders="cuboid" position={[0, 0.9, 0]}>
+        <mesh castShadow><boxGeometry args={[3.2, 0.18, 1.2]} /><meshStandardMaterial color="#987957" roughness={0.75} /></mesh>
+      </RigidBody>
+      {[-1.2, 1.2].map(side => <mesh key={side} position={[side, 0.43, 0]}><boxGeometry args={[0.12, 0.86, 0.9]} /><meshStandardMaterial color="#344650" metalness={0.3} /></mesh>)}
+    </group>)}
+    <mesh position={[0, 4.8, 0]}><boxGeometry args={[3.8, 0.08, 0.08]} /><meshStandardMaterial color="#a2dfd0" emissive="#4c9b88" emissiveIntensity={0.45} /></mesh>
+    <Html position={[0, 4.2, -8.65]} center><div className="world-label">CENTRAL LIBRARY · READING HALL</div></Html>
+    <Html position={[0, 2.7, 7.7]} center><div className="world-label">CAMPUS EXIT</div></Html>
+    <ambientLight intensity={0.9} />
+    <pointLight position={[0, 4.7, 0]} intensity={35} distance={18} color="#f4e5c5" />
+    <pointLight position={[-7, 3.8, -4]} intensity={14} distance={12} color="#c7e9ff" />
+    <pointLight position={[7, 3.8, -4]} intensity={14} distance={12} color="#c7e9ff" />
+  </>
+}
+
+export function GameWorld({ onLocation, interior = false }: Props) {
+  if (interior) return <LibraryInterior />
   const lamps = useMemo(() => Array.from({ length: 16 }, (_, i) => [-28 + i * 3.7, 0, 8] as [number, number, number]), [])
   return <>
     <RigidBody type="fixed" colliders="cuboid">

@@ -78,6 +78,65 @@ function CampusEntranceGate() {
   </group>
 }
 
+/**
+ * GLA Admin Block exterior: evidence-led visual reconstruction from the
+ * official virtual-tour Admin Block photograph. The image shows a white,
+ * multi-storey corner building with deep horizontal slab bands, repeated
+ * rectangular windows, a darker ground-floor plinth and a paved forecourt.
+ * Exact dimensions and hidden elevations are not published; scale is a
+ * gameplay blockout, not a measured architectural survey.
+ */
+function AdminBlock() {
+  const mainWindows = Array.from({ length: 11 }, (_, i) => -15 + i * 2.8)
+  const returnWindows = Array.from({ length: 7 }, (_, i) => -10 + i * 3.1)
+  const floors = [2.15, 5.15, 8.15, 11.15]
+  const white = '#e8e7e1'
+  const glass = '#9ab5bc'
+  return <group position={[0, 0, 42]}>
+    {/* Two intersecting wings create the photographed corner/L-shaped massing. */}
+    <RigidBody type="fixed" colliders="cuboid" position={[-3, 6.6, 0]}>
+      <mesh castShadow receiveShadow><boxGeometry args={[34, 13.2, 13]} /><meshStandardMaterial color={white} roughness={0.82} /></mesh>
+    </RigidBody>
+    <RigidBody type="fixed" colliders="cuboid" position={[11, 6.6, -7]}>
+      <mesh castShadow receiveShadow><boxGeometry args={[14, 13.2, 27]} /><meshStandardMaterial color="#e5e4de" roughness={0.84} /></mesh>
+    </RigidBody>
+    {/* Ground-floor darker base, visible in the official corner photograph. */}
+    <mesh position={[-3, 1.45, 0]}><boxGeometry args={[34.12, 2.9, 13.12]} /><meshStandardMaterial color="#777d7d" roughness={0.9} /></mesh>
+    <mesh position={[11, 1.45, -7]}><boxGeometry args={[14.12, 2.9, 27.12]} /><meshStandardMaterial color="#777d7d" roughness={0.9} /></mesh>
+    {/* Strong projecting floor bands and roof parapet. */}
+    {floors.slice(1).map((y, i) => <group key={i}>
+      <mesh castShadow position={[-3, y, 0]}><boxGeometry args={[35.1, 0.24, 14.05]} /><meshStandardMaterial color="#f5f3ed" roughness={0.76} /></mesh>
+      <mesh castShadow position={[11, y, -7]}><boxGeometry args={[15.05, 0.24, 28.05]} /><meshStandardMaterial color="#f1f0e9" roughness={0.78} /></mesh>
+    </group>)}
+    <mesh castShadow position={[-3, 13.25, 0]}><boxGeometry args={[35.4, 0.42, 14.3]} /><meshStandardMaterial color="#f4f2eb" roughness={0.8} /></mesh>
+    <mesh castShadow position={[11, 13.25, -7]}><boxGeometry args={[15.3, 0.42, 28.3]} /><meshStandardMaterial color="#f1f0e9" roughness={0.8} /></mesh>
+    {/* Repeated front windows, dark reveals and pale projecting sill/header frames. */}
+    {floors.map((y, floor) => <group key={floor}>
+      {mainWindows.map((x, i) => <group key={i} position={[x - 3, y, 6.58]}>
+        <mesh><boxGeometry args={[1.52, 1.62, 0.09]} /><meshStandardMaterial color={glass} roughness={0.28} metalness={0.12} /></mesh>
+        <mesh position={[0, 0, 0.065]}><boxGeometry args={[1.62, 1.74, 0.045]} /><meshBasicMaterial color="#f8f7f0" wireframe /></mesh>
+        <mesh position={[0, 0, 0.09]}><boxGeometry args={[0.055, 1.62, 0.035]} /><meshStandardMaterial color="#d8d9d4" /></mesh>
+      </group>)}
+      {returnWindows.map((z, i) => <group key={i} position={[18.08, y, z - 7]}>
+        <mesh><boxGeometry args={[0.09, 1.62, 1.55]} /><meshStandardMaterial color={glass} roughness={0.28} metalness={0.12} /></mesh>
+        <mesh position={[0.06, 0, 0]}><boxGeometry args={[0.04, 1.74, 1.66]} /><meshBasicMaterial color="#f8f7f0" wireframe /></mesh>
+      </group>)}
+    </group>)}
+    {/* Ground-floor glazed entrance and restrained canopy. */}
+    <mesh position={[-3, 1.55, 6.62]}><boxGeometry args={[5.4, 2.6, 0.12]} /><meshStandardMaterial color="#273d43" roughness={0.32} metalness={0.18} /></mesh>
+    {[-5.3, -3, -0.7].map(x => <mesh key={x} position={[x, 1.55, 6.72]}><boxGeometry args={[0.075, 2.55, 0.06]} /><meshStandardMaterial color="#d8ddd9" metalness={0.55} /></mesh>)}
+    <mesh castShadow position={[-3, 3.05, 7.45]}><boxGeometry args={[8.4, 0.22, 2.3]} /><meshStandardMaterial color="#e8e6de" roughness={0.75} /></mesh>
+    {[-6.6, 0.6].map(x => <mesh key={x} castShadow position={[x, 1.48, 8.1]}><boxGeometry args={[0.22, 2.95, 0.22]} /><meshStandardMaterial color="#e4e2d9" roughness={0.8} /></mesh>)}
+    {/* Forecourt paving connects the building approach to the entrance gate. */}
+    <mesh receiveShadow position={[-1, 0.035, 17]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[31, 13]} /><meshStandardMaterial color="#b9b8ae" roughness={0.96} />
+    </mesh>
+    <Html position={[-3, 14.15, 0]} center distanceFactor={30} occlude>
+      <div className="world-label">GLA UNIVERSITY · ADMIN BLOCK</div>
+    </Html>
+  </group>
+}
+
 function Lamp({ position }: { position: [number, number, number] }) {
   return <group position={position}>
     <mesh castShadow position={[0, 2, 0]}><cylinderGeometry args={[0.055, 0.08, 4, 8]} /><meshStandardMaterial color="#334252" metalness={0.65} /></mesh>
@@ -349,6 +408,7 @@ export function GameWorld({ onLocation, interior = false }: Props) {
     <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}><planeGeometry args={[180, 180]} /><meshStandardMaterial color="#86a77a" roughness={1} /></mesh>
     <Walkway />
     <CampusEntranceGate />
+    <AdminBlock />
     <AcademicBuilding />
     <Building position={[21, 0, -29]} size={[18, 9, 13]} color="#c9d0d0" label="CENTRAL LIBRARY" accent="#315a69" />
     <CafeteriaBuilding />

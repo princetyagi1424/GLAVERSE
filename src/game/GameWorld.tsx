@@ -34,6 +34,50 @@ function Building({ position, size, color, label, accent = '#294b5b' }: {
   </group>
 }
 
+/**
+ * Entrance-gate blockout based on the official GLA University 2026 brochure
+ * cover photograph. Pillar spacing, dimensions and guardhouse geometry are
+ * gameplay-scale approximations; the visible sign wording follows the source.
+ */
+function CampusEntranceGate() {
+  const piers = [-16, -8.5, 8.5, 16]
+  return <group position={[0, 0, 0]}>
+    {piers.map((x, i) => <group key={x} position={[x, 0, 69]}>
+      <RigidBody type="fixed" colliders="cuboid" position={[0, 3.65, 0]}>
+        <mesh castShadow receiveShadow><boxGeometry args={[1.35, 7.3, 1.8]} /><meshStandardMaterial color="#eeeae0" roughness={0.78} /></mesh>
+      </RigidBody>
+      <mesh castShadow position={[0, 0.34, 0]}><boxGeometry args={[1.7, 0.68, 2.1]} /><meshStandardMaterial color="#d0c7b6" roughness={0.86} /></mesh>
+      <mesh castShadow position={[0, 7.36, 0]}><boxGeometry args={[1.75, 0.38, 2.15]} /><meshStandardMaterial color="#d9d4c8" roughness={0.72} /></mesh>
+      {i === 1 || i === 2 ? <mesh position={[0, 4.4, 0.92]}><boxGeometry args={[0.9, 2.2, 0.06]} /><meshStandardMaterial color="#dce2dc" roughness={0.35} metalness={0.2} /></mesh> : null}
+    </group>)}
+    <RigidBody type="fixed" colliders="cuboid" position={[0, 8.25, 69]}>
+      <mesh castShadow receiveShadow><boxGeometry args={[33.5, 1.15, 2.05]} /><meshStandardMaterial color="#eeeae0" roughness={0.72} /></mesh>
+    </RigidBody>
+    <mesh castShadow position={[0, 8.2, 70.08]}>
+      <boxGeometry args={[21.5, 1.25, 0.22]} />
+      <meshStandardMaterial color="#173f35" roughness={0.48} metalness={0.12} />
+    </mesh>
+    <Html position={[0, 8.2, 70.22]} center distanceFactor={28}>
+      <div style={{ color: '#f5f0df', background: '#173f35', border: '1px solid #c5aa69', padding: '7px 16px', whiteSpace: 'nowrap', font: '700 13px Georgia,serif', letterSpacing: '.13em', textAlign: 'center', boxShadow: '0 3px 12px #10251f88' }}>
+        G. L. A. UNIVERSITY<br/><span style={{ fontSize: '9px', letterSpacing: '.24em' }}>MATHURA, U.P.</span>
+      </div>
+    </Html>
+    {[-12.8, 12.8].map((x, i) => <group key={i} position={[x, 0, 63]}>
+      <RigidBody type="fixed" colliders="cuboid" position={[0, 1.45, 0]}>
+        <mesh castShadow receiveShadow><boxGeometry args={[4.2, 2.9, 3.6]} /><meshStandardMaterial color="#e5e2d8" roughness={0.9} /></mesh>
+      </RigidBody>
+      <mesh position={[0, 2.98, 0]}><boxGeometry args={[4.35, 0.16, 3.75]} /><meshStandardMaterial color="#365c59" roughness={0.65} /></mesh>
+      <mesh position={[0, 1.55, 1.84]}><boxGeometry args={[2.1, 1.1, 0.04]} /><meshStandardMaterial color="#8eb6bd" roughness={0.3} /></mesh>
+      <Html position={[0, 3.5, 1.9]} center distanceFactor={22}><div className="world-label">CAMPUS SECURITY</div></Html>
+    </group>)}
+    <mesh receiveShadow position={[0, 0.045, 79]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[13, 20]} /><meshStandardMaterial color="#c8c7bd" roughness={0.96} />
+    </mesh>
+    {[-2.2, 2.2].map(x => <mesh key={x} position={[x, 0.055, 77]}><boxGeometry args={[0.14, 0.025, 2.8]} /><meshBasicMaterial color="#eee9d9" /></mesh>)}
+    <Html position={[0, 10.1, 69]} center distanceFactor={32}><div className="world-label">GLA UNIVERSITY · MAIN ENTRANCE</div></Html>
+  </group>
+}
+
 function Lamp({ position }: { position: [number, number, number] }) {
   return <group position={position}>
     <mesh castShadow position={[0, 2, 0]}><cylinderGeometry args={[0.055, 0.08, 4, 8]} /><meshStandardMaterial color="#334252" metalness={0.65} /></mesh>
@@ -304,6 +348,7 @@ export function GameWorld({ onLocation, interior = false }: Props) {
     </RigidBody>
     <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}><planeGeometry args={[180, 180]} /><meshStandardMaterial color="#86a77a" roughness={1} /></mesh>
     <Walkway />
+    <CampusEntranceGate />
     <AcademicBuilding />
     <Building position={[21, 0, -29]} size={[18, 9, 13]} color="#c9d0d0" label="CENTRAL LIBRARY" accent="#315a69" />
     <CafeteriaBuilding />

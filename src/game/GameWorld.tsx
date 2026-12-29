@@ -82,6 +82,7 @@ function LibraryInterior() {
     </group>)}
     <mesh position={[0, 4.8, 0]}><boxGeometry args={[3.8, 0.08, 0.08]} /><meshStandardMaterial color="#a2dfd0" emissive="#4c9b88" emissiveIntensity={0.45} /></mesh>
     <Html position={[0, 4.2, -8.65]} center><div className="world-label">CENTRAL LIBRARY · READING HALL</div></Html>
+    <Html position={[0, 2.15, 2.25]} center distanceFactor={18}><div className="world-label study-world-label">STUDY SPRINT · 20 SEC</div></Html>
     <Html position={[0, 2.7, 7.7]} center><div className="world-label">CAMPUS EXIT</div></Html>
     <ambientLight intensity={0.9} />
     <pointLight position={[0, 4.7, 0]} intensity={35} distance={18} color="#f4e5c5" />

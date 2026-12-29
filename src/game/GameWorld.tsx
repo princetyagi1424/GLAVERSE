@@ -182,11 +182,19 @@ function AcademicBuilding() {
   </group>
 }
 
+/**
+ * Computer Engineering & Application lab interior, guided by the official
+ * GLA virtual-tour image. The reference visibly shows bright lime-green
+ * shared worktables, laptop-based student work and a bright window-lit room.
+ * Exact room dimensions and workstation count are not published, so the
+ * room shell and station spacing remain gameplay-scale approximations.
+ */
 function AcademicInterior() {
-  const rows = [-1.2, -3.8, -6.4]
+  const rows = [-4.2, -0.2, 3.8]
+  const stations = [-4.8, -1.6, 1.6, 4.8]
   return <>
     <RigidBody type="fixed" colliders="cuboid" position={[0, -0.3, 0]}>
-      <mesh receiveShadow><boxGeometry args={[20, 0.6, 18]} /><meshStandardMaterial color="#a7a393" roughness={0.94} /></mesh>
+      <mesh receiveShadow><boxGeometry args={[20, 0.6, 18]} /><meshStandardMaterial color="#d4d3cb" roughness={0.92} /></mesh>
     </RigidBody>
     {[
       { p: [-10, 2.7, 0] as [number,number,number], s: [0.5, 5.4, 18] as [number,number,number] },
@@ -195,29 +203,53 @@ function AcademicInterior() {
       { p: [-6.5, 2.7, 9] as [number,number,number], s: [7, 5.4, 0.5] as [number,number,number] },
       { p: [6.5, 2.7, 9] as [number,number,number], s: [7, 5.4, 0.5] as [number,number,number] }
     ].map((item, i) => <RigidBody key={i} type="fixed" colliders="cuboid" position={item.p}>
-      <mesh castShadow receiveShadow><boxGeometry args={item.s} /><meshStandardMaterial color={wallColor(i)} roughness={0.9} /></mesh>
+      <mesh castShadow receiveShadow><boxGeometry args={item.s} /><meshStandardMaterial color="#f0eee7" roughness={0.9} /></mesh>
     </RigidBody>)}
-    <mesh position={[0, 5.35, 0]}><boxGeometry args={[19.5, 0.2, 17.5]} /><meshStandardMaterial color="#344b55" /></mesh>
-    <mesh position={[0, 2.2, -8.68]}><boxGeometry args={[7.4, 1.5, 0.12]} /><meshStandardMaterial color="#234d5b" roughness={0.7} /></mesh>
-    <mesh position={[0, 2.2, -8.58]}><boxGeometry args={[6.7, 1.05, 0.03]} /><meshStandardMaterial color="#263b48" emissive="#102b35" emissiveIntensity={0.15} /></mesh>
-    <mesh position={[0, 3.15, -8.55]}><boxGeometry args={[3.5, 0.08, 0.08]} /><meshStandardMaterial color="#a1e1d2" emissive="#4c9b88" emissiveIntensity={0.4} /></mesh>
-    {rows.map((z, row) => Array.from({ length: 4 }, (_, col) => {
-      const x = -5.7 + col * 3.8
-      return <group key={row + '-' + col} position={[x, 0, z]}>
-        <RigidBody type="fixed" colliders="cuboid" position={[0, 0.82, 0]}>
-          <mesh castShadow receiveShadow><boxGeometry args={[1.7, 0.14, 0.85]} /><meshStandardMaterial color="#9a7958" roughness={0.76} /></mesh>
-        </RigidBody>
-        {[-0.65, 0.65].map(dx => <mesh key={dx} position={[dx, 0.4, 0]}><boxGeometry args={[0.09, 0.8, 0.72]} /><meshStandardMaterial color="#42535a" metalness={0.25} /></mesh>)}
-        <mesh position={[0, 0.93, -0.2]}><boxGeometry args={[0.48, 0.035, 0.3]} /><meshStandardMaterial color="#d7e5df" roughness={0.5} /></mesh>
-      </group>
-    })) }
-    <Html position={[0, 3.8, -8.3]} center><div className="world-label">CLASSROOM 101 · SMART BOARD</div></Html>
-    <Html position={[0, 2.15, -1.8]} center distanceFactor={18}><div className="world-label academic-world-label">ATTEND CLASS · INTERACT NEAR THE DESKS</div></Html>
+    {/* Daylit side windows, inspired by the bright GLA lab photograph. */}
+    {[-1, 1].map(side => <group key={side} position={[side * 9.72, 3.1, -0.1]}>
+      {[-5.7, -1.9, 1.9, 5.7].map((z, i) => <group key={i} position={[0, 0, z]}>
+        <mesh><boxGeometry args={[0.06, 2.15, 2.9]} /><meshStandardMaterial color="#8fc4d0" roughness={0.24} metalness={0.12} emissive="#4b8c9a" emissiveIntensity={0.12} /></mesh>
+        <mesh position={[-side * 0.045, 0, 0]}><boxGeometry args={[0.05, 2.28, 3.02]} /><meshBasicMaterial color="#f8f7f0" wireframe /></mesh>
+        <mesh position={[-side * 0.08, 0, 0]}><boxGeometry args={[0.08, 0.07, 3.08]} /><meshStandardMaterial color="#f8f7f0" /></mesh>
+      </group>)}
+    </group>)}
+    <mesh position={[0, 5.35, 0]}><boxGeometry args={[19.5, 0.2, 17.5]} /><meshStandardMaterial color="#f4f2ec" roughness={0.86} /></mesh>
+    {/* Front teaching display. */}
+    <mesh position={[0, 2.65, -8.68]}><boxGeometry args={[7.4, 2.2, 0.12]} /><meshStandardMaterial color="#263b43" roughness={0.65} /></mesh>
+    <mesh position={[0, 2.65, -8.58]}><boxGeometry args={[6.9, 1.7, 0.03]} /><meshStandardMaterial color="#172a34" emissive="#173f4b" emissiveIntensity={0.25} roughness={0.35} /></mesh>
+    <mesh position={[0, 3.82, -8.55]}><boxGeometry args={[3.5, 0.08, 0.08]} /><meshStandardMaterial color="#9de4d1" emissive="#4c9b88" emissiveIntensity={0.45} /></mesh>
+    {/* Shared vivid-green worktables and laptop stations. */}
+    {rows.map((z, row) => <group key={row} position={[0, 0, z]}>
+      <RigidBody type="fixed" colliders="cuboid" position={[0, 1.02, 0]}>
+        <mesh castShadow receiveShadow><boxGeometry args={[14.8, 0.18, 1.28]} /><meshStandardMaterial color="#b8df39" roughness={0.58} metalness={0.04} /></mesh>
+      </RigidBody>
+      {[-6.9, -2.3, 2.3, 6.9].map(x => <mesh key={x} position={[x, 0.51, 0]}>
+        <boxGeometry args={[0.1, 1, 1.05]} /><meshStandardMaterial color="#66716b" metalness={0.25} roughness={0.55} />
+      </mesh>)}
+      {stations.map((x, station) => <group key={station} position={[x, 1.12, -0.08]}>
+        {/* Laptop base, keyboard deck, hinge and upright display. */}
+        <mesh castShadow position={[0, 0.035, 0.12]}><boxGeometry args={[0.92, 0.07, 0.62]} /><meshStandardMaterial color="#b8c0c0" metalness={0.62} roughness={0.38} /></mesh>
+        <mesh position={[0, 0.075, 0.15]}><boxGeometry args={[0.7, 0.012, 0.34]} /><meshStandardMaterial color="#26343a" roughness={0.55} /></mesh>
+        <mesh castShadow position={[0, 0.34, -0.17]} rotation={[-0.12, 0, 0]}><boxGeometry args={[0.9, 0.56, 0.055]} /><meshStandardMaterial color="#27363d" metalness={0.45} roughness={0.34} /></mesh>
+        <mesh position={[0, 0.34, -0.137]} rotation={[-0.12, 0, 0]}><planeGeometry args={[0.79, 0.45]} /><meshStandardMaterial color="#5c9eae" emissive="#285867" emissiveIntensity={0.28} roughness={0.25} /></mesh>
+        <mesh position={[0, 0.075, 0.48]}><boxGeometry args={[0.16, 0.025, 0.11]} /><meshStandardMaterial color="#e8e7df" roughness={0.7} /></mesh>
+      </group>)}
+      {/* Student chairs on the aisle side of each shared table. */}
+      {stations.map((x, seat) => <group key={seat} position={[x, 0, 1.35]}>
+        <mesh castShadow position={[0, 0.52, 0]}><boxGeometry args={[0.82, 0.12, 0.72]} /><meshStandardMaterial color="#d9dedb" roughness={0.62} /></mesh>
+        <mesh castShadow position={[0, 1.02, 0.29]}><boxGeometry args={[0.82, 0.9, 0.12]} /><meshStandardMaterial color="#d9dedb" roughness={0.62} /></mesh>
+        {[-0.3, 0.3].map(dx => <mesh key={dx} position={[dx, 0.26, 0]}><boxGeometry args={[0.055, 0.52, 0.055]} /><meshStandardMaterial color="#58676b" metalness={0.45} roughness={0.42} /></mesh>)}
+      </group>)}
+    </group>)}
+    <Html position={[0, 4.45, -8.25]} center><div className="world-label">COMPUTER ENGINEERING & APPLICATION</div></Html>
+    <Html position={[0, 2.15, -0.2]} center distanceFactor={18}><div className="world-label academic-world-label">COMPUTER LAB · START LAB SESSION</div></Html>
     <Html position={[0, 2.7, 7.7]} center><div className="world-label">CAMPUS EXIT</div></Html>
-    <ambientLight intensity={0.85} />
-    <pointLight position={[0, 4.5, -2]} intensity={28} distance={18} color="#f4e8d0" />
-    <pointLight position={[-7, 3.8, 4]} intensity={10} distance={10} color="#c7e9ff" />
-    <pointLight position={[7, 3.8, 4]} intensity={10} distance={10} color="#c7e9ff" />
+    {/* Soft neutral illumination with cool daylight from both sides. */}
+    <ambientLight intensity={0.92} />
+    <pointLight position={[0, 4.5, -2]} intensity={24} distance={18} color="#fff4dd" />
+    <pointLight position={[-7, 3.8, 1]} intensity={14} distance={12} color="#d8f1ff" />
+    <pointLight position={[7, 3.8, 1]} intensity={14} distance={12} color="#d8f1ff" />
+    <pointLight position={[0, 4.7, 6]} intensity={10} distance={10} color="#efffd0" />
   </>
 }
 

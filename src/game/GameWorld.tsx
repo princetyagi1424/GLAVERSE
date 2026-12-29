@@ -165,6 +165,12 @@ function CafeteriaInterior() {
     <mesh position={[0, 1.78, -5.5]}><boxGeometry args={[10.8, 0.16, 2.2]} /><meshStandardMaterial color="#d2b18a" roughness={0.5} /></mesh>
     <mesh position={[0, 3.05, -6.8]}><boxGeometry args={[7.8, 1.25, 0.12]} /><meshStandardMaterial color="#244c57" /></mesh>
     <Html position={[0, 3.8, -6.7]} center><div className="world-label">MENU · ORDER & COLLECT</div></Html>
+    {[-2.4, 0, 2.4].map((x, i) => <group key={i} position={[x, 1.82, -4.15]}>
+      <mesh castShadow><cylinderGeometry args={[0.42, 0.36, 0.1, 18]} /><meshStandardMaterial color="#e6e0d2" roughness={0.42} /></mesh>
+      <mesh position={[0, 0.09, 0]}><cylinderGeometry args={[0.27, 0.27, 0.1, 16]} /><meshStandardMaterial color={i === 0 ? '#d48c4f' : i === 1 ? '#8aaf69' : '#c78d57'} roughness={0.8} /></mesh>
+      <mesh position={[0.28, 0.2, 0.04]}><cylinderGeometry args={[0.1, 0.1, 0.28, 12]} /><meshStandardMaterial color="#e9eee7" roughness={0.3} /></mesh>
+    </group>)}
+    <Html position={[-3.1, 3.1, -6.68]} center><div className="world-label">THALI · SNACKS · DRINKS</div></Html>
     {tables.map((x, i) => <group key={i} position={[x, 0, 1.2]}>
       <RigidBody type="fixed" colliders="cuboid" position={[0, 0.95, 0]}>
         <mesh castShadow receiveShadow><boxGeometry args={[2.3, 0.16, 1.5]} /><meshStandardMaterial color={i % 2 ? "#76523c" : "#916c4c"} roughness={0.75} /></mesh>

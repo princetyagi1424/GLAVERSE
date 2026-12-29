@@ -1,9 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
-import { Canvas } from '@react-three/fiber'
-import { Stars, Sparkles } from '@react-three/drei'
-import { Physics } from '@react-three/rapier'
-import { GameWorld } from './game/GameWorld'
-import { Player } from './game/Player'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
+const GameScene = lazy(() => import('./game/GameScene'))
 import { Compass, Map, Pause, Play, Settings, X, Footprints, GraduationCap } from 'lucide-react'
 
 type Screen = 'intro' | 'playing' | 'paused'
@@ -210,76 +206,66 @@ export default function App() {
 
   return <main className="app-shell">
     <div className="game-backdrop">
-      <Canvas shadows={quality === 'balanced'} dpr={quality === 'balanced' ? [1, 1.5] : [0.8, 1]} camera={{ position: [0, 5, 10], fov: 55 }} gl={{ antialias: quality === 'balanced', powerPreference: 'high-performance' }}>
-        <color attach="background" args={['#91b9d1']} />
-        <fog attach="fog" args={['#a9c9d7', 45, 145]} />
-        <ambientLight intensity={0.72} />
-        <hemisphereLight args={['#d8efff', '#56664b', 1.05]} />
-        <directionalLight position={[35, 55, 20]} intensity={2.2} castShadow={quality === 'balanced'} shadow-mapSize={[quality === 'balanced' ? 2048 : 1024, quality === 'balanced' ? 2048 : 1024]} shadow-camera-far={150} shadow-camera-left={-70} shadow-camera-right={70} shadow-camera-top={70} shadow-camera-bottom={-70} />
-        <Stars radius={100} depth={35} count={quality === 'balanced' ? 900 : 250} factor={2} fade speed={0.3} />
-        <Sparkles count={quality === 'balanced' ? 55 : 15} scale={[100, 16, 100]} size={2} speed={0.12} opacity={0.28} />
-        <Physics paused={screen !== 'playing'} gravity={[0, -9.81, 0]}>
-          <GameWorld onLocation={setLocation} interior={zone} />
-          <Player active={screen === 'playing'} move={move} zone={zone} onPosition={(x, z) => {
-            if (zone === 'auditorium') {
-              setCanExitAuditorium(Math.hypot(x, z - 8.2) < 2.4)
-              setCanAttendEvent(Math.hypot(x, z + 1.4) < 3.8 && Math.abs(x) < 8)
-              setCanExitCafeteria(false)
-              setCanExitAcademic(false)
-              setCanExitLibrary(false)
-              setCanStudyLibrary(false)
-              setLocation('GLA Auditorium · Event Hall')
-              return
-            }
-            if (zone === 'cafeteria') {
-              setCanExitCafeteria(Math.hypot(x, z - 8.2) < 2.4)
-              setCanClaimMeal(Math.hypot(x, z + 4.5) < 3.6 && Math.abs(x) < 5 && !mealClaimedToday)
-              setCanExitAcademic(false)
-              setCanExitLibrary(false)
-              setCanStudyLibrary(false)
-              setLocation('Campus Cafeteria · Food Court')
-              return
-            }
-            if (zone === 'library') {
-              setCanExitLibrary(Math.hypot(x, z - 8.2) < 2.2)
-              setCanStudyLibrary(Math.hypot(x, z - 3) < 4.4 && Math.abs(x) < 7)
-              setLocation('Central Library · Interior')
-              return
-            }
-            if (zone === 'academic') {
-              setCanExitAcademic(Math.hypot(x, z - 8.2) < 2.4)
-              setCanAttendClass(Math.hypot(x, z + 1.8) < 4.2 && Math.abs(x) < 7)
-              setCanExitLibrary(false)
-              setCanStudyLibrary(false)
-              setLocation('Academic Block · Classroom')
-              return
-            }
+      {screen !== 'intro' && <Suspense fallback={<div className="game-loading" role="status">Loading campus world…</div>}>
+        <GameScene quality={quality} screen={screen} zone={zone} move={move} onLocation={setLocation} onPosition={(x, z) => {
+          if (zone === 'auditorium') {
+            setCanExitAuditorium(Math.hypot(x, z - 8.2) < 2.4)
+            setCanAttendEvent(Math.hypot(x, z + 1.4) < 3.8 && Math.abs(x) < 8)
+            setCanExitCafeteria(false)
             setCanExitAcademic(false)
             setCanExitLibrary(false)
             setCanStudyLibrary(false)
-            const px = Math.max(4, Math.min(96, ((x + 130) / 260) * 100))
-            const py = Math.max(4, Math.min(96, ((130 - z) / 260) * 100))
-            setMapPosition({ x: px, y: py })
-            const next = Math.hypot(x, z + 4) < 12 ? 'Central Plaza'
-              : Math.abs(x + 20) < 13 && Math.abs(z + 27) < 13 ? 'Academic Block'
-              : Math.abs(x - 21) < 13 && Math.abs(z + 29) < 13 ? 'Central Library'
-              : Math.abs(x + 21) < 12 && Math.abs(z - 27) < 12 ? 'Campus Cafeteria'
-              : Math.abs(x - 22) < 14 && Math.abs(z - 28) < 14 ? 'Auditorium'
-              : Math.abs(x) < 18 && Math.abs(z - 42) < 12 ? 'Admin Block'
-              : Math.abs(x - 60) < 72 && Math.abs(z + 65) < 58 ? 'Sports Facilities'
-              : 'Campus Walkway'
-            setLocation(current => current === next ? current : next)
-            let closest: Landmark | null = null
-            let closestDistance = Infinity
-            for (const landmark of LANDMARKS) {
-              const distance = Math.hypot(x - landmark.x, z - landmark.z)
-              if (distance < closestDistance) { closest = landmark; closestDistance = distance }
-            }
-            const candidate = closestDistance <= 8.5 ? closest : null
-            setNearby(current => current?.id === candidate?.id ? current : candidate)
-          }} />
-        </Physics>
-      </Canvas>
+            setLocation('GLA Auditorium · Event Hall')
+            return
+          }
+          if (zone === 'cafeteria') {
+            setCanExitCafeteria(Math.hypot(x, z - 8.2) < 2.4)
+            setCanClaimMeal(Math.hypot(x, z + 4.5) < 3.6 && Math.abs(x) < 5 && !mealClaimedToday)
+            setCanExitAcademic(false)
+            setCanExitLibrary(false)
+            setCanStudyLibrary(false)
+            setLocation('Campus Cafeteria · Food Court')
+            return
+          }
+          if (zone === 'library') {
+            setCanExitLibrary(Math.hypot(x, z - 8.2) < 2.2)
+            setCanStudyLibrary(Math.hypot(x, z - 3) < 4.4 && Math.abs(x) < 7)
+            setLocation('Central Library · Interior')
+            return
+          }
+          if (zone === 'academic') {
+            setCanExitAcademic(Math.hypot(x, z - 8.2) < 2.4)
+            setCanAttendClass(Math.hypot(x, z + 1.8) < 4.2 && Math.abs(x) < 7)
+            setCanExitLibrary(false)
+            setCanStudyLibrary(false)
+            setLocation('Academic Block · Classroom')
+            return
+          }
+          setCanExitAcademic(false)
+          setCanExitLibrary(false)
+          setCanStudyLibrary(false)
+          const px = Math.max(4, Math.min(96, ((x + 130) / 260) * 100))
+          const py = Math.max(4, Math.min(96, ((130 - z) / 260) * 100))
+          setMapPosition({ x: px, y: py })
+          const next = Math.hypot(x, z + 4) < 12 ? 'Central Plaza'
+            : Math.abs(x + 20) < 13 && Math.abs(z + 27) < 13 ? 'Academic Block'
+            : Math.abs(x - 21) < 13 && Math.abs(z + 29) < 13 ? 'Central Library'
+            : Math.abs(x + 21) < 12 && Math.abs(z - 27) < 12 ? 'Campus Cafeteria'
+            : Math.abs(x - 22) < 14 && Math.abs(z - 28) < 14 ? 'Auditorium'
+            : Math.abs(x) < 18 && Math.abs(z - 42) < 12 ? 'Admin Block'
+            : Math.abs(x - 60) < 72 && Math.abs(z + 65) < 58 ? 'Sports Facilities'
+            : 'Campus Walkway'
+          setLocation(current => current === next ? current : next)
+          let closest: Landmark | null = null
+          let closestDistance = Infinity
+          for (const landmark of LANDMARKS) {
+            const distance = Math.hypot(x - landmark.x, z - landmark.z)
+            if (distance < closestDistance) { closest = landmark; closestDistance = distance }
+          }
+          const candidate = closestDistance <= 8.5 ? closest : null
+          setNearby(current => current?.id === candidate?.id ? current : candidate)
+        }} />
+      </Suspense>}
     </div>
 
     {screen === 'intro' && <section className="intro-screen">

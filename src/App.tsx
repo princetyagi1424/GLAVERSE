@@ -22,7 +22,14 @@ export default function App() {
   const [move, setMove] = useState({ x: 0, y: 0 })
   const [location, setLocation] = useState('Central Plaza')
   const [nearby, setNearby] = useState<Landmark | null>(null)
-  const [discovered, setDiscovered] = useState<string[]>([])
+  const [discovered, setDiscovered] = useState<string[]>(() => {
+    try {
+      const saved = window.localStorage.getItem('glaverse-discovered-landmarks')
+      const parsed: unknown = saved ? JSON.parse(saved) : []
+      return Array.isArray(parsed) ? parsed.filter((id): id is string => LANDMARKS.some(item => item.id === id)) : []
+    } catch { return [] }
+  })
+  const interactRef = useRef<() => void>(() => {})
   const [discoveryMessage, setDiscoveryMessage] = useState('')
   const [mapPosition, setMapPosition] = useState({ x: 50, y: 50 })
   const joystick = useRef<HTMLDivElement>(null)
@@ -43,11 +50,11 @@ export default function App() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.code === 'Escape' && (screen === 'playing' || screen === 'paused')) togglePause()
-      if (event.code === 'KeyE' && screen === 'playing' && !event.repeat) interact()
+      if (event.code === 'KeyE' && screen === 'playing' && !event.repeat) interactRef.current()
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [screen, togglePause, interact])
+  }, [screen, togglePause])
   useEffect(() => {
     if (!discoveryMessage) return
     const timer = window.setTimeout(() => setDiscoveryMessage(''), 2600)
@@ -141,7 +148,7 @@ export default function App() {
       {nearby && <button className="interact-button" onClick={interact}><span> E </span> EXPLORE {nearby.name.toUpperCase()}</button>}
       {discoveryMessage && <div className="discovery-toast"><span>✦</span>{discoveryMessage}</div>}
       <button className="mobile-jump" aria-label="Jump" onPointerDown={event => { event.preventDefault(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true })) }} onPointerUp={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))} onPointerCancel={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))}>JUMP</button>
-      {showMap && <div className="map-panel"><div className="map-heading"><b>CAMPUS MAP</b><button aria-label="Close map" onClick={() => setShowMap(false)}><X size={16}/></button></div><div className="map-art"><div className="map-road road-a"/><div className="map-road road-b"/><div className="map-building map-library">LIBRARY</div><div className="map-building map-hall">ACADEMIC<br/>BLOCK</div><div className="map-building map-cafe">CAFÉ</div><div className="map-building map-auditorium">AUDITORIUM</div><div className="map-building map-plaza">PLAZA</div><div className="map-player" style={{ left: `${mapPosition.x}%`, top: `${mapPosition.y}%` }}>●</div></div><small>Live player position · Map coordinates match the current world blockout.</small></div>}
+      {showMap && <div className="map-panel"><div className="map-heading"><b>CAMPUS MAP</b><button aria-label="Close map" onClick={() => setShowMap(false)}><X size={16}/></button></div><div className="map-art"><div className="map-road road-a"/><div className="map-road road-b"/><div className="map-building map-library">LIBRARY</div><div className="map-building map-hall">ACADEMIC<br/>BLOCK</div><div className="map-building map-cafe">CAFÉ</div><div className="map-building map-auditorium">AUDITORIUM</div><div className="map-building map-plaza">PLAZA</div><div className="map-player" style={{ left: `${mapPosition.x}%`, top: `${mapPosition.y}%` }}>●</div></div><small>{discovered.length}/5 locations discovered · Progress saved on this device.</small></div>}
     </>}
     {screen === 'paused' && <div className="pause-overlay"><div className="pause-card"><div className="pause-kicker">GLAVERSE / PAUSED</div><h2>Take a moment.</h2><p>Your campus is waiting.</p><button className="primary-btn" onClick={togglePause}><Play size={16} fill="currentColor"/> Resume exploring</button><button className="secondary-btn" onClick={() => setScreen('intro')}>Return to title</button><div className="pause-settings"><span>GRAPHICS</span><button onClick={() => setQuality(value => value === 'balanced' ? 'performance' : 'balanced')}>{quality === 'balanced' ? 'BALANCED' : 'PERFORMANCE'}</button></div></div></div>}
     <div className="build-tag">GLAVERSE <span>EARLY ACCESS</span></div>

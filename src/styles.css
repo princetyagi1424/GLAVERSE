@@ -22,3 +22,6 @@
 
 /* Academic Block classroom mission */
 .academic-status{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);padding:11px 15px;border:1px solid rgba(164,232,216,.35);border-radius:8px;background:rgba(7,25,34,.82);color:#bdeee0;font:9px 'DM Mono',monospace;letter-spacing:.1em;backdrop-filter:blur(12px)}.academic-world-label{border-color:rgba(164,232,216,.65);color:#baf3e4;background:rgba(8,36,40,.92)}@media(max-width:700px){.academic-status{bottom:214px;max-width:calc(100% - 28px);font-size:8px}.study-counter{right:14px;bottom:18px}}
+
+/* Cafeteria daily reward */
+.cafeteria-world-label{border-color:rgba(255,214,164,.7);color:#ffe0b8;background:rgba(49,30,20,.92)}

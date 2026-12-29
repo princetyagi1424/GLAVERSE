@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
 
-type Props = { active: boolean; move: { x: number; y: number }; zone: 'campus' | 'library' | 'academic' | 'cafeteria'; onPosition: (x: number, z: number) => void }
+type Props = { active: boolean; move: { x: number; y: number }; zone: 'campus' | 'library' | 'academic' | 'cafeteria' | 'auditorium'; onPosition: (x: number, z: number) => void }
 
 export function Player({ active, move, zone, onPosition }: Props) {
   const body = useRef<RapierRigidBody>(null)
@@ -63,7 +63,7 @@ export function Player({ active, move, zone, onPosition }: Props) {
   }, [])
 
   useEffect(() => {
-    const next = zone === 'library' || zone === 'academic' || zone === 'cafeteria' ? { x: 0, y: 1.8, z: 3.8 } : previousZone.current === 'academic' ? { x: -20, y: 2.2, z: -17 } : previousZone.current === 'cafeteria' ? { x: -21, y: 2.2, z: 35 } : { x: 21, y: 2.2, z: -18 }
+    const next = zone === 'library' || zone === 'academic' || zone === 'cafeteria' || zone === 'auditorium' ? { x: 0, y: 1.8, z: 3.8 } : previousZone.current === 'academic' ? { x: -20, y: 2.2, z: -17 } : previousZone.current === 'cafeteria' ? { x: -21, y: 2.2, z: 35 } : previousZone.current === 'auditorium' ? { x: 22, y: 2.2, z: 37 } : { x: 21, y: 2.2, z: -18 }
     previousZone.current = zone
     body.current?.setTranslation(next, true)
     body.current?.setLinvel({ x: 0, y: 0, z: 0 }, true)

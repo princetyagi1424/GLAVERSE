@@ -3,9 +3,9 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
 
-type Props = { active: boolean; move: { x: number; y: number }; onPosition: (x: number, z: number) => void }
+type Props = { active: boolean; move: { x: number; y: number }; zone: 'campus' | 'library'; onPosition: (x: number, z: number) => void }
 
-export function Player({ active, move, onPosition }: Props) {
+export function Player({ active, move, zone, onPosition }: Props) {
   const body = useRef<RapierRigidBody>(null)
   const activeRef = useRef(active)
   activeRef.current = active
@@ -60,6 +60,16 @@ export function Player({ active, move, onPosition }: Props) {
       window.removeEventListener('blur', clear)
     }
   }, [])
+
+  useEffect(() => {
+    const next = zone === 'library' ? { x: 0, y: 1.8, z: 3.8 } : { x: 21, y: 2.2, z: -18 }
+    body.current?.setTranslation(next, true)
+    body.current?.setLinvel({ x: 0, y: 0, z: 0 }, true)
+    keys.current = {}
+    previousJump.current = false
+    orbit.current.yaw = 0
+    orbit.current.pitch = 0.08
+  }, [zone])
 
   useFrame((_, delta) => {
     if (!body.current) return

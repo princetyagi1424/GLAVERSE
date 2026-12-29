@@ -29,6 +29,8 @@ A browser-based 3D campus exploration experience built with React, TypeScript, V
 - Live location label and minimap marker tied to player world coordinates
 - Pause-safe controls and a mobile-first performance preset
 - Explorable Central Library reading hall with enter/exit transitions
+- Academic Block classroom interior with a real doorway opening, collision-aware walls, desks and smart board
+- One-time class attendance mission with local progress persistence
 - Timed 20-second library study sprint with locally saved session count
 - GitHub Actions TypeScript + Vite production build check
 

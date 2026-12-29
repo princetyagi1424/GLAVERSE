@@ -13,6 +13,7 @@ export default function App() {
   const [quality, setQuality] = useState<'balanced' | 'performance'>('balanced')
   const [move, setMove] = useState({ x: 0, y: 0 })
   const [location, setLocation] = useState('Central Plaza')
+  const [mapPosition, setMapPosition] = useState({ x: 50, y: 50 })
   const joystick = useRef<HTMLDivElement>(null)
   const activePointer = useRef<number | null>(null)
   const joyOrigin = useRef({ x: 0, y: 0 })
@@ -60,7 +61,18 @@ export default function App() {
         <Sparkles count={quality === 'balanced' ? 55 : 15} scale={[100, 16, 100]} size={2} speed={0.12} opacity={0.28} />
         <Physics paused={screen !== 'playing'} gravity={[0, -9.81, 0]}>
           <GameWorld onLocation={setLocation} />
-          <Player active={screen === 'playing'} move={move} />
+          <Player active={screen === 'playing'} move={move} onPosition={(x, z) => {
+            const px = Math.max(4, Math.min(96, ((x + 60) / 120) * 100))
+            const py = Math.max(4, Math.min(96, ((60 - z) / 120) * 100))
+            setMapPosition({ x: px, y: py })
+            const next = Math.hypot(x, z + 4) < 12 ? 'Central Plaza'
+              : Math.abs(x + 20) < 13 && Math.abs(z + 27) < 13 ? 'Academic Block'
+              : Math.abs(x - 21) < 13 && Math.abs(z + 29) < 13 ? 'Central Library'
+              : Math.abs(x + 21) < 12 && Math.abs(z - 27) < 12 ? 'Campus Cafeteria'
+              : Math.abs(x - 22) < 14 && Math.abs(z - 28) < 14 ? 'Auditorium'
+              : 'Campus Walkway'
+            setLocation(current => current === next ? current : next)
+          }} />
         </Physics>
       </Canvas>
     </div>
@@ -93,7 +105,7 @@ export default function App() {
       <div className="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span><kbd>SPACE</kbd><span>Jump</span><kbd>SHIFT</kbd><span>Sprint</span></div>
       <div className="joystick-wrap"><div ref={joystick} className="joystick" onPointerDown={joyStart} onPointerMove={joyMove} onPointerUp={joyEnd} onPointerCancel={joyEnd}><div className="joystick-knob" style={{ transform: `translate(${move.x * 34}px, ${move.y * 34}px)` }}/></div><span>MOVE</span></div>
       <button className="mobile-jump" aria-label="Jump" onPointerDown={event => { event.preventDefault(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true })) }} onPointerUp={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))} onPointerCancel={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))}>JUMP</button>
-      {showMap && <div className="map-panel"><div className="map-heading"><b>CAMPUS MAP</b><button aria-label="Close map" onClick={() => setShowMap(false)}><X size={16}/></button></div><div className="map-art"><div className="map-road road-a"/><div className="map-road road-b"/><div className="map-building map-library">LIBRARY</div><div className="map-building map-hall">ACADEMIC<br/>BLOCK</div><div className="map-building map-cafe">CAFÉ</div><div className="map-player">●</div></div><small>Illustrative campus map · Detailed navigation is being developed.</small></div>}
+      {showMap && <div className="map-panel"><div className="map-heading"><b>CAMPUS MAP</b><button aria-label="Close map" onClick={() => setShowMap(false)}><X size={16}/></button></div><div className="map-art"><div className="map-road road-a"/><div className="map-road road-b"/><div className="map-building map-library">LIBRARY</div><div className="map-building map-hall">ACADEMIC<br/>BLOCK</div><div className="map-building map-cafe">CAFÉ</div><div className="map-building map-auditorium">AUDITORIUM</div><div className="map-building map-plaza">PLAZA</div><div className="map-player" style={{ left: `${mapPosition.x}%`, top: `${mapPosition.y}%` }}>●</div></div><small>Live player position · Map coordinates match the current world blockout.</small></div>}
     </>}
     {screen === 'paused' && <div className="pause-overlay"><div className="pause-card"><div className="pause-kicker">GLAVERSE / PAUSED</div><h2>Take a moment.</h2><p>Your campus is waiting.</p><button className="primary-btn" onClick={togglePause}><Play size={16} fill="currentColor"/> Resume exploring</button><button className="secondary-btn" onClick={() => setScreen('intro')}>Return to title</button><div className="pause-settings"><span>GRAPHICS</span><button onClick={() => setQuality(value => value === 'balanced' ? 'performance' : 'balanced')}>{quality === 'balanced' ? 'BALANCED' : 'PERFORMANCE'}</button></div></div></div>}
     <div className="build-tag">GLAVERSE <span>EARLY ACCESS</span></div>

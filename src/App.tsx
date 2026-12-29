@@ -99,7 +99,13 @@ export default function App() {
       return
     }
     if (!nearby) return
-    if (nearby.id === 'auditorium') {\n      setDiscovered(current => current.includes('auditorium') ? current : [...current, 'auditorium'])\n      setZone('auditorium')\n      setDiscoveryMessage('ENTERING GLA AUDITORIUM')\n      return\n    }\n    if (nearby.id === 'cafeteria') {
+    if (nearby.id === 'auditorium') {
+      setDiscovered(current => current.includes('auditorium') ? current : [...current, 'auditorium'])
+      setZone('auditorium')
+      setDiscoveryMessage('ENTERING GLA AUDITORIUM')
+      return
+    }
+    if (nearby.id === 'cafeteria') {
       setDiscovered(current => current.includes('cafeteria') ? current : [...current, 'cafeteria'])
       setZone('cafeteria')
       setDiscoveryMessage('ENTERING CAMPUS CAFETERIA')

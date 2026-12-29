@@ -22,9 +22,10 @@ A browser-based 3D campus exploration experience built with React, TypeScript, V
 
 - Playable third-person 3D campus blockout
 - Physics-backed player capsule, collision geometry and jump input edge handling
-- Academic block, library, cafeteria, auditorium and central plaza
+- Academic block, library, cafeteria, auditorium, central plaza and a multi-sport outdoor precinct
 - Building facade details, windows, entrance canopies and floating location labels
 - Campus paths, roads, plaza, benches, planters, trees and streetlights
+- Provisional outdoor sports precinct with athletics oval, football pitch, basketball, lawn tennis and volleyball courts
 - Instanced tree geometry to reduce repeated-object draw calls
 - Live location label and minimap marker tied to player world coordinates
 - Pause-safe controls and a mobile-first performance preset
@@ -41,7 +42,7 @@ The default graphics preset is selected by input type: touch devices start in Pe
 
 ## Accuracy note
 
-The campus is currently a GLA-inspired fictional blockout. It is not represented as a surveyed or verified replica of the real GLA University campus. Exact building placement and signage require verified reference material. The auditorium interior now follows visual cues in the official GLA Information Brochure 2026, but its exact dimensions, seat count and complete room layout remain provisional pending full walkthrough evidence.
+The campus is currently a GLA-inspired blockout. It is not represented as a surveyed or verified replica of the real GLA University campus. Exact building placement and signage require verified reference material. The sports precinct is a playable visual blockout based on officially listed GLA sports; its exact site coordinates and court arrangement remain unverified. The auditorium interior now follows visual cues in the official GLA Information Brochure 2026, but its exact dimensions, seat count and complete room layout remain provisional pending full walkthrough evidence.
 
 ## Roadmap
 

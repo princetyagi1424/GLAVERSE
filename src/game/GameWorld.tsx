@@ -137,6 +137,102 @@ function AdminBlock() {
   </group>
 }
 
+/**
+ * Sports precinct blockout informed by GLA's official sports pages and
+ * 2026 brochure. Official material confirms a 20-acre sports arena and
+ * football, cricket, hockey, basketball, volleyball, athletics and lawn
+ * tennis facilities. Exact court arrangement and campus coordinates are
+ * not published in the sources reviewed; this playable layout is provisional.
+ */
+function SportsGrounds() {
+  const white = '#f4f1df'
+  const courtLine = (x: number, z: number, width: number, depth: number, key: string) =>
+    <mesh key={key} position={[x, 0.085, z]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[width, depth]} /><meshBasicMaterial color={white} />
+    </mesh>
+  return <group position={[60, 0, -65]}>
+    {/* Open precinct lawn and pedestrian apron. */}
+    <mesh receiveShadow position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[136, 110]} /><meshStandardMaterial color="#78966c" roughness={1} />
+    </mesh>
+    <mesh receiveShadow position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[130, 104]} /><meshStandardMaterial color="#829d72" roughness={1} />
+    </mesh>
+    {/* Oval athletics circuit around the main football field. */}
+    <mesh position={[-14, 0.07, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[100, 1, 66]}>
+      <ringGeometry args={[0.43, 0.5, 80]} /><meshStandardMaterial color="#a85e45" roughness={0.9} />
+    </mesh>
+    {[0.438, 0.454, 0.47, 0.486].map((radius, i) => <mesh key={i} position={[-14, 0.082 + i * 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[100, 1, 66]}>
+      <ringGeometry args={[radius, radius + 0.0018, 80]} /><meshBasicMaterial color="#f0e7d7" />
+    </mesh>)}
+    {/* Football / multi-use grass pitch with full readable markings. */}
+    <mesh receiveShadow position={[-14, 0.065, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[72, 42]} /><meshStandardMaterial color="#4c8a55" roughness={0.94} />
+    </mesh>
+    {courtLine(-14, 0, 0.16, 42, 'pitch-midline')}
+    <mesh position={[-14, 0.087, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[8.9, 9.08, 48]} /><meshBasicMaterial color={white} /></mesh>
+    {[-1, 1].map(side => <group key={side}>
+      {courtLine(-14, side * 16, 22, 0.14, 'box-'+side)}
+      {courtLine(-14, side * 20.9, 0.14, 0.14, 'goal-line-'+side)}
+      <mesh position={[-14, 0.085, side * 15.7]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[22, 0.14]} /><meshBasicMaterial color={white} /></mesh>
+      <mesh position={[-14, 0.086, side * 21.9]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[72, 0.14]} /><meshBasicMaterial color={white} /></mesh>
+      <group position={[-14, 0, side * 21.7]}>
+        {[-3.65, 3.65].map(x => <mesh key={x} castShadow position={[x, 1.22, 0]}><cylinderGeometry args={[0.075, 0.075, 2.44, 8]} /><meshStandardMaterial color="#f2f1e8" metalness={0.3} /></mesh>)}
+        <mesh castShadow position={[0, 2.44, 0]}><boxGeometry args={[7.45, 0.12, 0.12]} /><meshStandardMaterial color="#f2f1e8" metalness={0.3} /></mesh>
+        <mesh position={[0, 1.2, side * 1.25]}><planeGeometry args={[7.2, 2.3]} /><meshBasicMaterial color="#e7e9dc" transparent opacity={0.18} side={2} /></mesh>
+      </group>
+    </group>)}
+    {/* Basketball court: asphalt base, key, centre circle, boards and hoops. */}
+    <group position={[43, 0, -25]}>
+      <mesh receiveShadow position={[0, 0.07, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[28, 15]} /><meshStandardMaterial color="#b8794d" roughness={0.88} /></mesh>
+      <mesh position={[0, 0.086, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[2.8, 2.94, 40]} /><meshBasicMaterial color={white} /></mesh>
+      {courtLine(0, 0, 0.12, 15, 'basket-mid')}
+      {[-1, 1].map(side => <group key={side}>
+        <mesh position={[side * 11.2, 0.088, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[5.6, 7.2]} /><meshBasicMaterial color="#f0d7b8" transparent opacity={0.22} side={2} /></mesh>
+        <mesh position={[side * 13.1, 3.25, 0]}><boxGeometry args={[0.12, 1.05, 1.8]} /><meshStandardMaterial color="#e8eee9" roughness={0.4} /></mesh>
+        <mesh position={[side * 12.1, 2.9, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.46, 0.045, 8, 24]} /><meshStandardMaterial color="#e8a65b" metalness={0.4} /></mesh>
+        <mesh position={[side * 11.5, 2.55, 0]}><boxGeometry args={[0.08, 0.12, 0.08]} /><meshStandardMaterial color="#d8d9d4" /></mesh>
+      </group>)}
+      {[-14, 14].map(x => courtLine(x, 0, 0.12, 15, 'basket-edge-'+x))}
+      {[-7.5, 7.5].map(z => courtLine(0, z, 28, 0.12, 'basket-edge-z'+z))}
+      <Html position={[0, 5.5, -8.5]} center><div className="world-label">BASKETBALL COURT</div></Html>
+    </group>
+    {/* Lawn tennis court with net and posts. */}
+    <group position={[43, 0, 1]}>
+      <mesh receiveShadow position={[0, 0.07, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[25, 12]} /><meshStandardMaterial color="#477e72" roughness={0.9} /></mesh>
+      {courtLine(0, 0, 0.12, 12, 'tennis-net-line')}
+      {courtLine(0, -5.8, 25, 0.12, 'tennis-edge-a')}
+      {courtLine(0, 5.8, 25, 0.12, 'tennis-edge-b')}
+      {courtLine(-12.4, 0, 0.12, 12, 'tennis-edge-c')}
+      {courtLine(12.4, 0, 0.12, 12, 'tennis-edge-d')}
+      {courtLine(0, -4.2, 0.12, 8.4, 'tennis-service-a')}
+      {courtLine(0, 4.2, 0.12, 8.4, 'tennis-service-b')}
+      <mesh position={[0, 0.95, 0]}><planeGeometry args={[25, 0.85]} /><meshStandardMaterial color="#e3e5df" transparent opacity={0.72} side={2} /></mesh>
+      {[-12.6, 12.6].map(x => <mesh key={x} position={[x, 0.95, 0]}><cylinderGeometry args={[0.06, 0.06, 1.9, 8]} /><meshStandardMaterial color="#e7e8e2" metalness={0.35} /></mesh>)}
+      <Html position={[0, 4.8, -7.5]} center><div className="world-label">LAWN TENNIS</div></Html>
+    </group>
+    {/* Volleyball court and net. */}
+    <group position={[43, 0, 25]}>
+      <mesh receiveShadow position={[0, 0.07, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[18, 9]} /><meshStandardMaterial color="#b8a276" roughness={0.95} /></mesh>
+      {courtLine(0, 0, 0.12, 9, 'volley-mid')}
+      {courtLine(0, -4.4, 18, 0.12, 'volley-a')}
+      {courtLine(0, 4.4, 18, 0.12, 'volley-b')}
+      {courtLine(-8.9, 0, 0.12, 9, 'volley-c')}
+      {courtLine(8.9, 0, 0.12, 9, 'volley-d')}
+      <mesh position={[0, 1.2, 0]}><planeGeometry args={[18, 1.05]} /><meshStandardMaterial color="#f0eee7" transparent opacity={0.7} side={2} /></mesh>
+      {[-9, 9].map(x => <mesh key={x} position={[x, 1.2, 0]}><cylinderGeometry args={[0.055, 0.055, 2.4, 8]} /><meshStandardMaterial color="#e7e8e2" /></mesh>)}
+      <Html position={[0, 4.5, -6.2]} center><div className="world-label">VOLLEYBALL COURT</div></Html>
+    </group>
+    {/* Campus access walk, spectator benches and low perimeter planting. */}
+    <mesh receiveShadow position={[0, 0.045, 54]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[12, 5]} /><meshStandardMaterial color="#c7c5b9" roughness={0.96} /></mesh>
+    {[-48, 48].map(x => <group key={x} position={[x, 0, 43]}>
+      <mesh castShadow position={[0, 0.52, 0]}><boxGeometry args={[8, 0.18, 1.1]} /><meshStandardMaterial color="#886b4d" roughness={0.82} /></mesh>
+      {[-3.2, 3.2].map(dx => <mesh key={dx} position={[dx, 0.25, 0]}><boxGeometry args={[0.12, 0.5, 0.85]} /><meshStandardMaterial color="#59696b" metalness={0.25} /></mesh>)}
+    </group>)}
+    <Html position={[-14, 7, -34]} center distanceFactor={44}><div className="world-label">GLA SPORTS FACILITIES · OUTDOOR ARENA</div></Html>
+  </group>
+}
+
 function Lamp({ position }: { position: [number, number, number] }) {
   return <group position={position}>
     <mesh castShadow position={[0, 2, 0]}><cylinderGeometry args={[0.055, 0.08, 4, 8]} /><meshStandardMaterial color="#334252" metalness={0.65} /></mesh>
@@ -436,10 +532,14 @@ export function GameWorld({ onLocation, interior = false }: Props) {
   if (interior === 'library' || interior === true) return <LibraryInterior />
   return <>
     <RigidBody type="fixed" colliders="cuboid">
-      <mesh receiveShadow position={[0, -0.35, 0]}><boxGeometry args={[180, 0.7, 180]} /><meshStandardMaterial color="#7f9e76" roughness={1} /></mesh>
+      <mesh receiveShadow position={[0, -0.35, 0]}><boxGeometry args={[260, 0.7, 260]} /><meshStandardMaterial color="#7f9e76" roughness={1} /></mesh>
     </RigidBody>
-    <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}><planeGeometry args={[180, 180]} /><meshStandardMaterial color="#86a77a" roughness={1} /></mesh>
+    <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}><planeGeometry args={[260, 260]} /><meshStandardMaterial color="#86a77a" roughness={1} /></mesh>
     <Walkway />
+    {/* Sports access spur joins the existing campus cross-road. */}
+    <mesh receiveShadow position={[29, 0.024, -4]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[58, 8]} /><meshStandardMaterial color="#c4c3b4" roughness={0.95} /></mesh>
+    <mesh receiveShadow position={[58, 0.026, -7]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[8, 14]} /><meshStandardMaterial color="#c4c3b4" roughness={0.95} /></mesh>
+    <SportsGrounds />
     <CampusEntranceGate />
     <AdminBlock />
     <AcademicBuilding />

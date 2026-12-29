@@ -73,7 +73,7 @@ These are official Mathura-campus image assets embedded by the virtual-tour page
 - The official Central Library page describes a central library system supported by institute, department and hostel libraries. The 2026 brochure includes a Central Library interior photograph; it shows a large shared study area, bookshelves and blue seating. This is evidence for a reading-hall visual language, not a complete floor plan.
 - The official brochure identifies GD Subway as a campus lifestyle / retail and food hub. Do not model it as a generic cafeteria.
 - Official references currently collected are mostly static photographs. They do not, by themselves, prove exact building measurements, room dimensions, floor counts, structural layouts, material specifications or complete 360-degree coverage.
-- GD Subway (Dec 2026 blockout): four official photos show a covered retail concourse with polished tile, shopfront signage reading GD SUBWAY, THIKHANA, The Pizzeria Hub and FACULTY, plus seating and a mezzanine rail. The in-game exterior, stall count and world position `(0, -58)` are **PROVISIONAL**, not a surveyed plan.
+- GD Subway (Dec 2026 blockout): four official photos show a covered retail concourse with polished tile, shopfront signage reading GD SUBWAY, THIKHANA, The Pizzeria Hub and FACULTY, plus seating and a mezzanine rail. The in-game exterior, stall count and world position `x=-34, z=-36` (west of the central path, glass front facing +X) are **PROVISIONAL**, not a surveyed plan.
 
 ## Per-building production checklist
 

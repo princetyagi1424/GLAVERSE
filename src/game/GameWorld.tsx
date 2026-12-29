@@ -3,6 +3,7 @@ import { Html } from '@react-three/drei'
 import { RigidBody } from '@react-three/rapier'
 import { Benches, Planters, Trees } from './WorldProps'
 import { GDSubwayExterior, GDSubwayInterior } from './buildings/GDSubway'
+import { CampusWalkers } from './npcs/CampusWalkers'
 
 type Props = { onLocation: (name: string) => void; interior?: 'campus' | 'library' | 'academic' | 'cafeteria' | 'auditorium' | 'subway' | boolean }
 
@@ -549,6 +550,7 @@ export function GameWorld({ onLocation, interior = false }: Props) {
     <CafeteriaBuilding />
     <Building position={[22, 0, 28]} size={[20, 12, 14]} color="#b9c6cb" label="AUDITORIUM" accent="#3a5968" />
     <GDSubwayExterior />
+    <CampusWalkers />
     <group position={[0, 0, -4]}>
       <mesh receiveShadow position={[0, 0.06, 0]}><cylinderGeometry args={[10, 10, 0.12, 48]} /><meshStandardMaterial color="#c8c8b9" roughness={0.95} /></mesh>
       <mesh position={[0, 0.14, 0]}><cylinderGeometry args={[3.5, 3.5, 0.22, 32]} /><meshStandardMaterial color="#4b9b91" roughness={0.5} /></mesh>

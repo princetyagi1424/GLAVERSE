@@ -36,6 +36,6 @@
 .map-auditorium{left:58%;top:39%;right:auto;bottom:auto;transform:translate(-50%,-50%)}
 .map-plaza{left:50%;top:52%;right:auto;bottom:auto;transform:translate(-50%,-50%)}
 .map-sports{left:73%;top:75%;right:auto;bottom:auto;transform:translate(-50%,-50%)}
-.map-subway{left:50%;top:72%;width:52px;height:28px;right:auto;bottom:auto;transform:translate(-50%,-50%);background:#d7c4a4}
+.map-subway{left:41%;top:64%;width:52px;height:28px;right:auto;bottom:auto;transform:translate(-50%,-50%);background:#d7c4a4}
 
 .game-loading{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#91b9d1,#d6e4dc);color:#193b42;font:600 14px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;z-index:2}

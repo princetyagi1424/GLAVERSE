@@ -2,14 +2,12 @@ import { Html } from '@react-three/drei'
 import { RigidBody } from '@react-three/rapier'
 
 /**
- * GD Subway — PROVISIONAL blockout.
- * Evidence: official GLA infrastructure photos gd-subway.webp through gd-subway04.webp.
- * Those frames show a covered retail concourse: polished reddish tile, shopfronts
- * (GD SUBWAY, THIKHANA, The Pizzeria Hub), menu boards, seating and a mezzanine rail.
- * They do not establish measured width, stall count, or campus coordinates.
- * Stall names visible in those photos are used; arrangement is gameplay-scale.
+ * GD Subway — PROVISIONAL blockout, west of the central walk so the path stays open.
+ * Glass front faces +X toward a pedestrian spur.
+ * Evidence: official photos gd-subway.webp–04 and the infrastructure page description.
+ * Coordinates and stall arrangement are not surveyed.
  */
-const WORLD: [number, number, number] = [0, 0, -58]
+const WORLD: [number, number, number] = [-34, 0, -36]
 
 function Stall({ x, z, face, name, color }: { x: number; z: number; face: 1 | -1; name: string; color: string }) {
   return <group position={[x, 0, z]}>
@@ -26,17 +24,17 @@ function Stall({ x, z, face, name, color }: { x: number; z: number; face: 1 | -1
 
 export function GDSubwayExterior() {
   return <group position={WORLD}>
-    <mesh receiveShadow position={[0, 0.04, 4]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[10, 16]} /><meshStandardMaterial color="#c8c4b4" roughness={0.92} />
+    <mesh receiveShadow position={[12, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[22, 8]} /><meshStandardMaterial color="#c8c4b4" roughness={0.92} />
     </mesh>
-    <RigidBody type="fixed" colliders="cuboid" position={[0, 3.4, -2]}>
-      <mesh castShadow receiveShadow><boxGeometry args={[22, 6.8, 16]} /><meshStandardMaterial color="#e6e2d6" roughness={0.84} /></mesh>
+    <RigidBody type="fixed" colliders="cuboid" position={[0, 3.4, 0]}>
+      <mesh castShadow receiveShadow><boxGeometry args={[16, 6.8, 22]} /><meshStandardMaterial color="#e6e2d6" roughness={0.84} /></mesh>
     </RigidBody>
-    <mesh position={[0, 1.7, 6.08]}><boxGeometry args={[6.2, 3.2, 0.12]} /><meshStandardMaterial color="#8eb8c4" roughness={0.22} metalness={0.25} /></mesh>
-    <mesh castShadow position={[0, 3.45, 6.5]}><boxGeometry args={[8.4, 0.22, 1.6]} /><meshStandardMaterial color="#d9d4c6" roughness={0.7} /></mesh>
-    {[-3.4, 3.4].map(x => <mesh key={x} castShadow position={[x, 1.7, 6.9]}><boxGeometry args={[0.22, 3.4, 0.22]} /><meshStandardMaterial color="#efeae0" /></mesh>)}
-    <mesh position={[0, 5.15, 6.2]}><boxGeometry args={[7.2, 0.7, 0.08]} /><meshStandardMaterial color="#123a63" /></mesh>
-    <Html position={[0, 5.15, 6.35]} center distanceFactor={22}>
+    <mesh position={[8.08, 1.7, 0]}><boxGeometry args={[0.12, 3.2, 6.2]} /><meshStandardMaterial color="#8eb8c4" roughness={0.22} metalness={0.25} /></mesh>
+    <mesh castShadow position={[8.7, 3.45, 0]}><boxGeometry args={[1.6, 0.22, 8.4]} /><meshStandardMaterial color="#d9d4c6" roughness={0.7} /></mesh>
+    {[-3.4, 3.4].map(z => <mesh key={z} castShadow position={[9.1, 1.7, z]}><boxGeometry args={[0.22, 3.4, 0.22]} /><meshStandardMaterial color="#efeae0" /></mesh>)}
+    <mesh position={[8.2, 5.15, 0]}><boxGeometry args={[0.08, 0.7, 7.2]} /><meshStandardMaterial color="#123a63" /></mesh>
+    <Html position={[8.45, 5.15, 0]} center distanceFactor={22}>
       <div style={{ color: '#f4f7fb', background: '#123a63', padding: '6px 12px', font: '800 12px Manrope,sans-serif', letterSpacing: '.16em' }}>GD SUBWAY</div>
     </Html>
     <Html position={[0, 7.4, 0]} center distanceFactor={28}><div className="world-label">GD SUBWAY · CAMPUS HUB</div></Html>
@@ -81,4 +79,5 @@ export function GDSubwayInterior() {
   </>
 }
 
-export const GD_SUBWAY_WORLD = { x: 0, z: -58 }
+export const GD_SUBWAY_WORLD = { x: -34, z: -36 }
+export const GD_SUBWAY_DOOR = { x: -22, z: -36 }

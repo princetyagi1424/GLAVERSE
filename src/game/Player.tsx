@@ -70,7 +70,7 @@ export function Player({ active, move, zone, onPosition }: Props) {
       : previousZone.current === 'academic' ? { x: -20, y: 2.2, z: -17 }
       : previousZone.current === 'cafeteria' ? { x: -21, y: 2.2, z: 35 }
       : previousZone.current === 'auditorium' ? { x: 22, y: 2.2, z: 37 }
-      : previousZone.current === 'subway' ? { x: 0, y: 2.2, z: -48 }
+      : previousZone.current === 'subway' ? { x: -22, y: 2.2, z: -36 }
       : { x: 21, y: 2.2, z: -18 }
     previousZone.current = zone
     body.current?.setTranslation(next, true)

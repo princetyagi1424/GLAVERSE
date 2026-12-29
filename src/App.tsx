@@ -57,6 +57,21 @@ export default function App() {
 
   const start = useCallback(() => setScreen('playing'), [])
   const interact = useCallback(() => {
+    if (zone === 'auditorium') {
+      if (canAttendEvent && !eventAttended) {
+        setEventAttended(true)
+        try { window.localStorage.setItem('glaverse-auditorium-event', 'true') } catch { /* storage can be unavailable */ }
+        setDiscoveryMessage('CAMPUS EVENT ATTENDED · PROGRESS SAVED')
+        return
+      }
+      if (canExitAuditorium) {
+        setZone('campus')
+        setCanExitAuditorium(false)
+        setCanAttendEvent(false)
+        setDiscoveryMessage('RETURNED TO CAMPUS')
+      }
+      return
+    }
     if (zone === 'cafeteria') {
       if (canClaimMeal && !mealClaimedToday) {
         setMealTokens(current => current + 1)
@@ -204,6 +219,16 @@ export default function App() {
         <Physics paused={screen !== 'playing'} gravity={[0, -9.81, 0]}>
           <GameWorld onLocation={setLocation} interior={zone} />
           <Player active={screen === 'playing'} move={move} zone={zone} onPosition={(x, z) => {
+            if (zone === 'auditorium') {
+              setCanExitAuditorium(Math.hypot(x, z - 8.2) < 2.4)
+              setCanAttendEvent(Math.hypot(x, z + 1.4) < 3.8 && Math.abs(x) < 8)
+              setCanExitCafeteria(false)
+              setCanExitAcademic(false)
+              setCanExitLibrary(false)
+              setCanStudyLibrary(false)
+              setLocation('GLA Auditorium · Event Hall')
+              return
+            }
             if (zone === 'cafeteria') {
               setCanExitCafeteria(Math.hypot(x, z - 8.2) < 2.4)
               setCanClaimMeal(Math.hypot(x, z + 4.5) < 3.6 && Math.abs(x) < 5 && !mealClaimedToday)

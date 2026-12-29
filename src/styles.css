@@ -15,3 +15,7 @@
 
 /* Central Library interior */
 @media(max-width:700px){.interact-button{bottom:214px}}
+
+/* Library study activity HUD */
+.study-status{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 14px;border:1px solid rgba(164,232,216,.5);border-radius:9px;background:rgba(7,25,34,.9);color:#c9f5e8;backdrop-filter:blur(12px);font:10px 'DM Mono',monospace;letter-spacing:.08em}.study-status span{color:#9bdacb}.study-status b{font-size:16px;color:#fff}.study-status button{border:1px solid rgba(255,255,255,.2);border-radius:5px;background:transparent;color:#e7f6f1;padding:6px 8px;font:9px 'DM Mono',monospace}.study-counter{position:absolute;right:26px;bottom:28px;padding:10px 13px;border:1px solid rgba(164,232,216,.28);border-radius:8px;background:rgba(5,17,27,.68);color:#a9e8d8;font:9px 'DM Mono',monospace;letter-spacing:.1em}.study-counter b{margin-left:8px;color:#fff;font-size:13px}.study-world-label{border-color:rgba(164,232,216,.7);color:#baf3e4;background:rgba(8,36,40,.92)}
+@media(max-width:700px){.study-status{bottom:214px;max-width:calc(100% - 28px);gap:9px;font-size:8px}.study-counter{right:14px;bottom:18px}.hud-bottom-left{bottom:160px}}

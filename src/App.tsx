@@ -19,6 +19,12 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('intro')
   const [zone, setZone] = useState<'campus' | 'library'>('campus')
   const [canExitLibrary, setCanExitLibrary] = useState(false)
+  const [canStudyLibrary, setCanStudyLibrary] = useState(false)
+  const [studyActive, setStudyActive] = useState(false)
+  const [studySeconds, setStudySeconds] = useState(20)
+  const [studySessions, setStudySessions] = useState(() => {
+    try { return Math.max(0, Number(window.localStorage.getItem('glaverse-study-sessions')) || 0) } catch { return 0 }
+  })
   const [showMap, setShowMap] = useState(false)
   const [quality, setQuality] = useState<'balanced' | 'performance'>(() => window.matchMedia('(pointer: coarse)').matches ? 'performance' : 'balanced')
   const [move, setMove] = useState({ x: 0, y: 0 })
@@ -41,6 +47,14 @@ export default function App() {
   const start = useCallback(() => setScreen('playing'), [])
   const interact = useCallback(() => {
     if (zone === 'library') {
+      if (canStudyLibrary && !studyActive) {
+        setStudySeconds(20)
+        setStudyActive(true)
+        setDiscoveryMessage('STUDY SPRINT STARTED · 20 SECONDS')
+        return
+      }
+      if (!canExitLibrary) return
+      setStudyActive(false)
       setZone('campus')
       setCanExitLibrary(false)
       setDiscoveryMessage('RETURNED TO CAMPUS')
@@ -59,7 +73,7 @@ export default function App() {
     }
     setDiscovered(current => current.includes(nearby.id) ? current : [...current, nearby.id])
     setDiscoveryMessage(`LOCATION DISCOVERED · ${nearby.name}`)
-  }, [nearby, discovered, zone])
+  }, [nearby, discovered, zone, canStudyLibrary, studyActive, canExitLibrary])
   interactRef.current = interact
   const togglePause = useCallback(() => setScreen(current => current === 'playing' ? 'paused' : current === 'paused' ? 'playing' : current), [])
   useEffect(() => {
@@ -70,6 +84,20 @@ export default function App() {
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [screen, togglePause])
+  useEffect(() => {
+    try { window.localStorage.setItem('glaverse-study-sessions', String(studySessions)) } catch { /* storage can be unavailable */ }
+  }, [studySessions])
+  useEffect(() => {
+    if (!studyActive || screen !== 'playing') return
+    if (studySeconds <= 0) {
+      setStudyActive(false)
+      setStudySessions(current => current + 1)
+      setDiscoveryMessage('STUDY SPRINT COMPLETE · SESSION SAVED')
+      return
+    }
+    const timer = window.setTimeout(() => setStudySeconds(current => current - 1), 1000)
+    return () => window.clearTimeout(timer)
+  }, [studyActive, studySeconds, screen])
   useEffect(() => {
     if (!discoveryMessage) return
     const timer = window.setTimeout(() => setDiscoveryMessage(''), 2600)
@@ -111,11 +139,13 @@ export default function App() {
           <GameWorld onLocation={setLocation} interior={zone === 'library'} />
           <Player active={screen === 'playing'} move={move} zone={zone} onPosition={(x, z) => {
             if (zone === 'library') {
-              setCanExitLibrary(Math.hypot(x, z - 5.5) < 2.8)
+              setCanExitLibrary(Math.hypot(x, z - 8.2) < 2.2)
+              setCanStudyLibrary(Math.hypot(x, z - 3) < 4.4 && Math.abs(x) < 7)
               setLocation('Central Library · Interior')
               return
             }
             setCanExitLibrary(false)
+            setCanStudyLibrary(false)
             const px = Math.max(4, Math.min(96, ((x + 60) / 120) * 100))
             const py = Math.max(4, Math.min(96, ((60 - z) / 120) * 100))
             setMapPosition({ x: px, y: py })
@@ -166,8 +196,9 @@ export default function App() {
       <div className="hud-bottom-left"><div className="objective-label">CAMPUS DISCOVERY · {discovered.length}/5</div><b>{discovered.length === 5 ? 'Campus explorer complete' : 'Discover the campus'}</b><span>{discovered.length === 5 ? 'You have explored every landmark.' : 'Find a landmark and interact to discover it.'}</span><div className="objective-progress"><span style={{ width: `${discovered.length * 20}%` }} /></div></div>
       <div className="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span><kbd>SPACE</kbd><span>Jump</span><kbd>SHIFT</kbd><span>Sprint</span><span className="look-help">E INTERACT · MOUSE DRAG TO LOOK</span></div><div className="look-hint">DRAG TO LOOK</div>
       <div className="joystick-wrap"><div ref={joystick} className="joystick" onPointerDown={joyStart} onPointerMove={joyMove} onPointerUp={joyEnd} onPointerCancel={joyEnd}><div className="joystick-knob" style={{ transform: `translate(${move.x * 34}px, ${move.y * 34}px)` }}/></div><span>MOVE</span></div>
-      {zone === 'library' ? (canExitLibrary && <button className="interact-button" onClick={interact}><span> E </span> EXIT TO CAMPUS</button>) : (nearby && <button className="interact-button" onClick={interact}><span> E </span> {nearby.id === 'library' ? 'ENTER CENTRAL LIBRARY' : `EXPLORE ${nearby.name.toUpperCase()}`}</button>)}
+      {zone === 'library' ? (studyActive ? <div className="study-status"><span>FOCUS SESSION</span><b>00:{String(studySeconds).padStart(2, '0')}</b><button onClick={() => setStudyActive(false)}>CANCEL</button></div> : canStudyLibrary ? <button className="interact-button" onClick={interact}><span> E </span> START 20-SECOND STUDY SPRINT</button> : canExitLibrary ? <button className="interact-button" onClick={interact}><span> E </span> EXIT TO CAMPUS</button> : null) : (nearby && <button className="interact-button" onClick={interact}><span> E </span> {nearby.id === 'library' ? 'ENTER CENTRAL LIBRARY' : `EXPLORE ${nearby.name.toUpperCase()}`}</button>)}
       {discoveryMessage && <div className="discovery-toast"><span>✦</span>{discoveryMessage}</div>}
+      {zone === 'library' && <div className="study-counter">STUDY SESSIONS <b>{studySessions}</b></div>}
       <button className="mobile-jump" aria-label="Jump" onPointerDown={event => { event.preventDefault(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true })) }} onPointerUp={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))} onPointerCancel={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))}>JUMP</button>
       {showMap && <div className="map-panel"><div className="map-heading"><b>CAMPUS MAP</b><button aria-label="Close map" onClick={() => setShowMap(false)}><X size={16}/></button></div><div className="map-art"><div className="map-road road-a"/><div className="map-road road-b"/><div className={`map-building map-library ${discovered.includes('library') ? 'is-discovered' : ''}`}>LIBRARY</div><div className={`map-building map-hall ${discovered.includes('academic') ? 'is-discovered' : ''}`}>ACADEMIC<br/>BLOCK</div><div className={`map-building map-cafe ${discovered.includes('cafeteria') ? 'is-discovered' : ''}`}>CAFÉ</div><div className={`map-building map-auditorium ${discovered.includes('auditorium') ? 'is-discovered' : ''}`}>AUDITORIUM</div><div className={`map-building map-plaza ${discovered.includes('plaza') ? 'is-discovered' : ''}`}>PLAZA</div><div className="map-player" style={{ left: `${mapPosition.x}%`, top: `${mapPosition.y}%` }}>●</div></div><small>{discovered.length}/5 locations discovered · Progress saved on this device.</small></div>}
     </>}

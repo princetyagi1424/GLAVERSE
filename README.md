@@ -28,6 +28,8 @@ A browser-based 3D campus exploration experience built with React, TypeScript, V
 - Instanced tree geometry to reduce repeated-object draw calls
 - Live location label and minimap marker tied to player world coordinates
 - Pause-safe controls and a mobile-first performance preset
+- Explorable Central Library reading hall with enter/exit transitions
+- Timed 20-second library study sprint with locally saved session count
 - GitHub Actions TypeScript + Vite production build check
 
 ## Performance

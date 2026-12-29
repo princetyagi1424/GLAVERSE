@@ -7,6 +7,8 @@ type Props = { active: boolean; move: { x: number; y: number }; onPosition: (x: 
 
 export function Player({ active, move, onPosition }: Props) {
   const body = useRef<RapierRigidBody>(null)
+  const activeRef = useRef(active)
+  activeRef.current = active
   const avatar = useRef<THREE.Group>(null)
   const keys = useRef<Record<string, boolean>>({})
   const previousJump = useRef(false)
@@ -28,11 +30,11 @@ export function Player({ active, move, onPosition }: Props) {
     const up = (event: KeyboardEvent) => { keys.current[event.code] = false }
     const clear = () => { keys.current = {}; previousJump.current = false }
     const pointerDown = (event: PointerEvent) => {
-      if (!(event.target instanceof HTMLCanvasElement)) return
+      if (!activeRef.current || !(event.target instanceof HTMLCanvasElement)) return
       drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
     }
     const pointerMove = (event: PointerEvent) => {
-      if (!drag.current || drag.current.id !== event.pointerId || !active) return
+      if (!drag.current || drag.current.id !== event.pointerId || !activeRef.current) return
       const dx = event.clientX - drag.current.x
       const dy = event.clientY - drag.current.y
       drag.current.x = event.clientX

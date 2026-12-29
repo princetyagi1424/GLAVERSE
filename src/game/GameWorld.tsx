@@ -3,7 +3,7 @@ import { Html } from '@react-three/drei'
 import { RigidBody } from '@react-three/rapier'
 import { Benches, Planters, Trees } from './WorldProps'
 
-type Props = { onLocation: (name: string) => void; interior?: boolean }
+type Props = { onLocation: (name: string) => void; interior?: 'library' | 'academic' | boolean }
 
 function Building({ position, size, color, label, accent = '#294b5b' }: {
   position: [number, number, number]; size: [number, number, number]; color: string; label: string; accent?: string
@@ -51,6 +51,75 @@ function Walkway() {
   </>
 }
 
+
+function AcademicBuilding() {
+  const wall = '#d7d1c2'
+  return <group position={[-20, 0, -27]}>
+    <RigidBody type="fixed" colliders="cuboid" position={[0, 5.5, -7]}>
+      <mesh castShadow receiveShadow><boxGeometry args={[20, 11, 0.5]} /><meshStandardMaterial color="#c7bba5" roughness={0.84} /></mesh>
+    </RigidBody>
+    <RigidBody type="fixed" colliders="cuboid" position={[-9.75, 5.5, 0]}>
+      <mesh castShadow receiveShadow><boxGeometry args={[0.5, 11, 14]} /><meshStandardMaterial color="#c7bba5" roughness={0.84} /></mesh>
+    </RigidBody>
+    <RigidBody type="fixed" colliders="cuboid" position={[9.75, 5.5, 0]}>
+      <mesh castShadow receiveShadow><boxGeometry args={[0.5, 11, 14]} /><meshStandardMaterial color="#c7bba5" roughness={0.84} /></mesh>
+    </RigidBody>
+    {[-6.5, 6.5].map(x => <RigidBody key={x} type="fixed" colliders="cuboid" position={[x, 5.5, 6.75]}>
+      <mesh castShadow receiveShadow><boxGeometry args={[7, 11, 0.5]} /><meshStandardMaterial color="#c7bba5" roughness={0.84} /></mesh>
+    </RigidBody>)}
+    <RigidBody type="fixed" colliders="cuboid" position={[0, 10.7, 0]}>
+      <mesh><boxGeometry args={[20, 0.3, 14]} /><meshStandardMaterial color="#26384a" /></mesh>
+    </RigidBody>
+    <mesh position={[0, 11.08, 0]}><boxGeometry args={[20.5, 0.18, 14.5]} /><meshStandardMaterial color="#26384a" /></mesh>
+    <mesh castShadow position={[0, 1.65, 7.12]}><boxGeometry args={[3.6, 3.1, 0.22]} /><meshStandardMaterial color="#233b49" /></mesh>
+    <mesh castShadow position={[0, 3.25, 7.2]}><boxGeometry args={[4.8, 0.2, 0.35]} /><meshStandardMaterial color="#365e6b" metalness={0.25} /></mesh>
+    <mesh castShadow position={[0, 0.3, 8.1]}><boxGeometry args={[5.4, 0.16, 1.8]} /><meshStandardMaterial color="#d2d0c2" /></mesh>
+    {[-2.15, 2.15].map(x => <mesh key={x} castShadow position={[x, 1.6, 7.9]}><cylinderGeometry args={[0.12, 0.14, 2.8, 10]} /><meshStandardMaterial color="#d7d6c9" /></mesh>)}
+    <Html position={[0, 12.1, 7.1]} center distanceFactor={24}><div className="world-label">ACADEMIC BLOCK · MAIN ENTRANCE</div></Html>
+  </group>
+}
+
+function AcademicInterior() {
+  const rows = [-1.2, -3.8, -6.4]
+  return <>
+    <RigidBody type="fixed" colliders="cuboid" position={[0, -0.3, 0]}>
+      <mesh receiveShadow><boxGeometry args={[20, 0.6, 18]} /><meshStandardMaterial color="#a7a393" roughness={0.94} /></mesh>
+    </RigidBody>
+    {[
+      { p: [-10, 2.7, 0] as [number,number,number], s: [0.5, 5.4, 18] as [number,number,number] },
+      { p: [10, 2.7, 0] as [number,number,number], s: [0.5, 5.4, 18] as [number,number,number] },
+      { p: [0, 2.7, -9] as [number,number,number], s: [20, 5.4, 0.5] as [number,number,number] },
+      { p: [-6.5, 2.7, 9] as [number,number,number], s: [7, 5.4, 0.5] as [number,number,number] },
+      { p: [6.5, 2.7, 9] as [number,number,number], s: [7, 5.4, 0.5] as [number,number,number] }
+    ].map((item, i) => <RigidBody key={i} type="fixed" colliders="cuboid" position={item.p}>
+      <mesh castShadow receiveShadow><boxGeometry args={item.s} /><meshStandardMaterial color={wallColor(i)} roughness={0.9} /></mesh>
+    </RigidBody>)}
+    <mesh position={[0, 5.35, 0]}><boxGeometry args={[19.5, 0.2, 17.5]} /><meshStandardMaterial color="#344b55" /></mesh>
+    <mesh position={[0, 2.2, -8.68]}><boxGeometry args={[7.4, 1.5, 0.12]} /><meshStandardMaterial color="#234d5b" roughness={0.7} /></mesh>
+    <mesh position={[0, 2.2, -8.58]}><boxGeometry args={[6.7, 1.05, 0.03]} /><meshStandardMaterial color="#263b48" emissive="#102b35" emissiveIntensity={0.15} /></mesh>
+    <mesh position={[0, 3.15, -8.55]}><boxGeometry args={[3.5, 0.08, 0.08]} /><meshStandardMaterial color="#a1e1d2" emissive="#4c9b88" emissiveIntensity={0.4} /></mesh>
+    {rows.map((z, row) => Array.from({ length: 4 }, (_, col) => {
+      const x = -5.7 + col * 3.8
+      return <group key={row + '-' + col} position={[x, 0, z]}>
+        <RigidBody type="fixed" colliders="cuboid" position={[0, 0.82, 0]}>
+          <mesh castShadow receiveShadow><boxGeometry args={[1.7, 0.14, 0.85]} /><meshStandardMaterial color="#9a7958" roughness={0.76} /></mesh>
+        </RigidBody>
+        {[-0.65, 0.65].map(dx => <mesh key={dx} position={[dx, 0.4, 0]}><boxGeometry args={[0.09, 0.8, 0.72]} /><meshStandardMaterial color="#42535a" metalness={0.25} /></mesh>)}
+        <mesh position={[0, 0.93, -0.2]}><boxGeometry args={[0.48, 0.035, 0.3]} /><meshStandardMaterial color="#d7e5df" roughness={0.5} /></mesh>
+      </group>
+    })) }
+    <Html position={[0, 3.8, -8.3]} center><div className="world-label">CLASSROOM 101 · SMART BOARD</div></Html>
+    <Html position={[0, 2.15, -1.8]} center distanceFactor={18}><div className="world-label academic-world-label">ATTEND CLASS · INTERACT NEAR THE DESKS</div></Html>
+    <Html position={[0, 2.7, 7.7]} center><div className="world-label">CAMPUS EXIT</div></Html>
+    <ambientLight intensity={0.85} />
+    <pointLight position={[0, 4.5, -2]} intensity={28} distance={18} color="#f4e8d0" />
+    <pointLight position={[-7, 3.8, 4]} intensity={10} distance={10} color="#c7e9ff" />
+    <pointLight position={[7, 3.8, 4]} intensity={10} distance={10} color="#c7e9ff" />
+  </>
+}
+
+function wallColor(index: number) { return index % 2 ? '#d7d1c2' : '#d1cbbd' }
+
 function LibraryInterior() {
   const shelves = Array.from({ length: 6 }, (_, i) => -6.5 + i * 2.6)
   return <>
@@ -92,7 +161,8 @@ function LibraryInterior() {
 }
 
 export function GameWorld({ onLocation, interior = false }: Props) {
-  if (interior) return <LibraryInterior />
+  if (interior === 'academic') return <AcademicInterior />
+  if (interior === 'library' || interior === true) return <LibraryInterior />
   const lamps = useMemo(() => Array.from({ length: 16 }, (_, i) => [-28 + i * 3.7, 0, 8] as [number, number, number]), [])
   return <>
     <RigidBody type="fixed" colliders="cuboid">
@@ -100,7 +170,7 @@ export function GameWorld({ onLocation, interior = false }: Props) {
     </RigidBody>
     <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}><planeGeometry args={[180, 180]} /><meshStandardMaterial color="#86a77a" roughness={1} /></mesh>
     <Walkway />
-    <Building position={[-20, 0, -27]} size={[20, 11, 14]} color="#c7bba5" label="ACADEMIC BLOCK" accent="#365e6b" />
+    <AcademicBuilding />
     <Building position={[21, 0, -29]} size={[18, 9, 13]} color="#c9d0d0" label="CENTRAL LIBRARY" accent="#315a69" />
     <Building position={[-21, 0, 27]} size={[15, 7, 12]} color="#c6a98c" label="CAMPUS CAFETERIA" accent="#7c563c" />
     <Building position={[22, 0, 28]} size={[20, 12, 14]} color="#b9c6cb" label="AUDITORIUM" accent="#3a5968" />

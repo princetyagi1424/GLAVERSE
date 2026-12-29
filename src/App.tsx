@@ -7,26 +7,52 @@ import { Player } from './game/Player'
 import { Compass, Map, Pause, Play, Settings, X, Footprints, GraduationCap } from 'lucide-react'
 
 type Screen = 'intro' | 'playing' | 'paused'
+type Landmark = { id: string; name: string; detail: string; x: number; z: number }
+const LANDMARKS: Landmark[] = [
+  { id: 'plaza', name: 'Central Plaza', detail: 'The heart of campus. Your main meeting point.', x: 0, z: -4 },
+  { id: 'academic', name: 'Academic Block', detail: 'Learning spaces and classrooms shape the campus day.', x: -20, z: -18 },
+  { id: 'library', name: 'Central Library', detail: 'A quiet place to study, research and focus.', x: 21, z: -20 },
+  { id: 'cafeteria', name: 'Campus Cafeteria', detail: 'A social stop to recharge between classes.', x: -21, z: 35 },
+  { id: 'auditorium', name: 'Auditorium', detail: 'The campus venue for events and big moments.', x: 22, z: 37 },
+]
 export default function App() {
   const [screen, setScreen] = useState<Screen>('intro')
   const [showMap, setShowMap] = useState(false)
   const [quality, setQuality] = useState<'balanced' | 'performance'>(() => window.matchMedia('(pointer: coarse)').matches ? 'performance' : 'balanced')
   const [move, setMove] = useState({ x: 0, y: 0 })
   const [location, setLocation] = useState('Central Plaza')
+  const [nearby, setNearby] = useState<Landmark | null>(null)
+  const [discovered, setDiscovered] = useState<string[]>([])
+  const [discoveryMessage, setDiscoveryMessage] = useState('')
   const [mapPosition, setMapPosition] = useState({ x: 50, y: 50 })
   const joystick = useRef<HTMLDivElement>(null)
   const activePointer = useRef<number | null>(null)
   const joyOrigin = useRef({ x: 0, y: 0 })
 
   const start = useCallback(() => setScreen('playing'), [])
+  const interact = useCallback(() => {
+    if (!nearby) return
+    if (discovered.includes(nearby.id)) {
+      setDiscoveryMessage(`Already discovered: ${nearby.name}`)
+      return
+    }
+    setDiscovered(current => current.includes(nearby.id) ? current : [...current, nearby.id])
+    setDiscoveryMessage(`LOCATION DISCOVERED · ${nearby.name}`)
+  }, [nearby, discovered])
   const togglePause = useCallback(() => setScreen(current => current === 'playing' ? 'paused' : current === 'paused' ? 'playing' : current), [])
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.code === 'Escape' && (screen === 'playing' || screen === 'paused')) togglePause()
+      if (event.code === 'KeyE' && screen === 'playing' && !event.repeat) interact()
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [screen, togglePause])
+  }, [screen, togglePause, interact])
+  useEffect(() => {
+    if (!discoveryMessage) return
+    const timer = window.setTimeout(() => setDiscoveryMessage(''), 2600)
+    return () => window.clearTimeout(timer)
+  }, [discoveryMessage])
 
   const joyMove = (event: PointerEvent<HTMLDivElement>) => {
     if (activePointer.current !== event.pointerId) return
@@ -72,6 +98,14 @@ export default function App() {
               : Math.abs(x - 22) < 14 && Math.abs(z - 28) < 14 ? 'Auditorium'
               : 'Campus Walkway'
             setLocation(current => current === next ? current : next)
+            let closest: Landmark | null = null
+            let closestDistance = Infinity
+            for (const landmark of LANDMARKS) {
+              const distance = Math.hypot(x - landmark.x, z - landmark.z)
+              if (distance < closestDistance) { closest = landmark; closestDistance = distance }
+            }
+            const candidate = closestDistance <= 8.5 ? closest : null
+            setNearby(current => current?.id === candidate?.id ? current : candidate)
           }} />
         </Physics>
       </Canvas>
@@ -101,9 +135,11 @@ export default function App() {
     </header>}
 
     {screen === 'playing' && <>
-      <div className="hud-bottom-left"><div className="objective-label">CURRENT OBJECTIVE</div><b>Explore the campus</b><span>Walk around and discover new places.</span></div>
-      <div className="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span><kbd>SPACE</kbd><span>Jump</span><kbd>SHIFT</kbd><span>Sprint</span><span className="look-help">MOUSE DRAG · LOOK</span></div><div className="look-hint">DRAG TO LOOK</div>
+      <div className="hud-bottom-left"><div className="objective-label">CAMPUS DISCOVERY · {discovered.length}/5</div><b>{discovered.length === 5 ? 'Campus explorer complete' : 'Discover the campus'}</b><span>{discovered.length === 5 ? 'You have explored every landmark.' : 'Find a landmark and interact to discover it.'}</span><div className="objective-progress"><span style={{ width: `${discovered.length * 20}%` }} /></div></div>
+      <div className="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span><kbd>SPACE</kbd><span>Jump</span><kbd>SHIFT</kbd><span>Sprint</span><span className="look-help">E INTERACT · MOUSE DRAG TO LOOK</span></div><div className="look-hint">DRAG TO LOOK</div>
       <div className="joystick-wrap"><div ref={joystick} className="joystick" onPointerDown={joyStart} onPointerMove={joyMove} onPointerUp={joyEnd} onPointerCancel={joyEnd}><div className="joystick-knob" style={{ transform: `translate(${move.x * 34}px, ${move.y * 34}px)` }}/></div><span>MOVE</span></div>
+      {nearby && <button className="interact-button" onClick={interact}><span> E </span> EXPLORE {nearby.name.toUpperCase()}</button>}
+      {discoveryMessage && <div className="discovery-toast"><span>✦</span>{discoveryMessage}</div>}
       <button className="mobile-jump" aria-label="Jump" onPointerDown={event => { event.preventDefault(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true })) }} onPointerUp={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))} onPointerCancel={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))}>JUMP</button>
       {showMap && <div className="map-panel"><div className="map-heading"><b>CAMPUS MAP</b><button aria-label="Close map" onClick={() => setShowMap(false)}><X size={16}/></button></div><div className="map-art"><div className="map-road road-a"/><div className="map-road road-b"/><div className="map-building map-library">LIBRARY</div><div className="map-building map-hall">ACADEMIC<br/>BLOCK</div><div className="map-building map-cafe">CAFÉ</div><div className="map-building map-auditorium">AUDITORIUM</div><div className="map-building map-plaza">PLAZA</div><div className="map-player" style={{ left: `${mapPosition.x}%`, top: `${mapPosition.y}%` }}>●</div></div><small>Live player position · Map coordinates match the current world blockout.</small></div>}
     </>}

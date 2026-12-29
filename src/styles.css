@@ -38,3 +38,5 @@
 .map-sports{left:73%;top:75%;right:auto;bottom:auto;transform:translate(-50%,-50%)}
 
 .game-loading{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#91b9d1,#d6e4dc);color:#193b42;font:600 14px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;z-index:2}
+
+.map-gd-subway{width:64px;height:34px;left:68%;top:89%;transform:translate(-50%,-50%);background:#d7d0b5;border-color:#8e6d45;color:#3d463b;border-radius:3px;font-size:7px;box-shadow:0 0 0 2px rgba(242,139,50,.16)}

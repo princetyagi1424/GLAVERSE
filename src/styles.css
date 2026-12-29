@@ -12,3 +12,6 @@
 @media(max-width:700px){.interact-button{bottom:214px;max-width:calc(100% - 28px);white-space:nowrap;font-size:9px}.discovery-toast{top:150px;max-width:calc(100% - 28px);font-size:8px}.hud-bottom-left{bottom:160px;max-width:190px}}
 
 .map-building.is-discovered{background:#a6e2d1;border-color:#e0fff3;color:#123a35;box-shadow:0 0 12px rgba(152,235,211,.35)}
+
+/* Central Library interior */
+@media(max-width:700px){.interact-button{bottom:214px}}

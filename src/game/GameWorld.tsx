@@ -352,6 +352,96 @@ function AcademicInterior() {
 function wallColor(index: number) { return index % 2 ? '#d7d1c2' : '#d1cbbd' }
 
 
+/**
+ * GD Subway exterior blockout based on the official GLA 2026 brochure exterior
+ * photograph and the university's Campus Facilities description. The source
+ * confirms a glass-fronted retail/food hub, illuminated GD SUBWAY sign, outlet
+ * frontage and outdoor gathering space. The hidden floor plan and dimensions
+ * are not published, so this is an exterior-only gameplay blockout.
+ */
+function GDSubway() {
+  const shopBays = [-18, -9, 0, 9, 18]
+  return <group position={[46, 0, -104]}>
+    {/* Broad paved forecourt and approach apron facing the football ground. */}
+    <mesh receiveShadow position={[0, 0.035, 13.2]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[58, 10]} />
+      <meshStandardMaterial color="#b9b9ae" roughness={0.94} />
+    </mesh>
+    {/* Solid collision volume: the brochure confirms an exterior, not an interior plan. */}
+    <RigidBody type="fixed" colliders="cuboid" position={[0, 4, 0]}>
+      <mesh visible={false}><boxGeometry args={[48, 8, 16]} /><meshBasicMaterial transparent opacity={0} /></mesh>
+    </RigidBody>
+    <mesh castShadow receiveShadow position={[0, 4, 0]}>
+      <boxGeometry args={[48, 8, 16]} />
+      <meshStandardMaterial color="#e7e6df" roughness={0.82} />
+    </mesh>
+    {/* Long glass storefront elevation and slim dark structural mullions. */}
+    <mesh position={[0, 3.15, 8.06]}>
+      <boxGeometry args={[45.5, 5.4, 0.12]} />
+      <meshStandardMaterial color="#71949a" roughness={0.2} metalness={0.22} transparent opacity={0.68} />
+    </mesh>
+    {[-23, -14, -5, 4, 13, 22].map(x => <mesh key={x} position={[x, 3.2, 8.16]}>
+      <boxGeometry args={[0.18, 6.2, 0.22]} />
+      <meshStandardMaterial color="#35464a" metalness={0.58} roughness={0.38} />
+    </mesh>)}
+    {[0.65, 5.75].map(y => <mesh key={y} position={[0, y, 8.17]}>
+      <boxGeometry args={[46, 0.13, 0.2]} />
+      <meshStandardMaterial color="#35464a" metalness={0.52} roughness={0.4} />
+    </mesh>)}
+    {/* Glazed entry doors and reflected shop lighting. */}
+    <mesh position={[0, 2.35, 8.24]}>
+      <boxGeometry args={[3.1, 3.5, 0.08]} />
+      <meshStandardMaterial color="#b4c9c8" roughness={0.18} metalness={0.28} transparent opacity={0.72} />
+    </mesh>
+    <mesh position={[0, 2.35, 8.3]}>
+      <boxGeometry args={[0.07, 3.5, 0.08]} />
+      <meshStandardMaterial color="#e0e5df" metalness={0.62} />
+    </mesh>
+    {/* Individual outlet fascia panels; names stay within verified GLA facility uses. */}
+    {shopBays.map((x, i) => <group key={x} position={[x, 5.15, 8.25]}>
+      <mesh><boxGeometry args={[8.35, 0.82, 0.22]} /><meshStandardMaterial color={i % 2 ? "#263f48" : "#344c4d"} roughness={0.52} /></mesh>
+      <Html position={[0, 0, 0.16]} center distanceFactor={24}>
+        <div style={{ color: "#f5f2e9", font: "700 10px Arial,sans-serif", letterSpacing: ".09em", whiteSpace: "nowrap", textShadow: "0 1px 3px #102027" }}>
+          {i === 2 ? "THE FUSION BISTRO" : i === 0 ? "STUDENT STORES" : i === 1 ? "CAFÉ & JUICE" : i === 3 ? "DAILY ESSENTIALS" : "PLAY ZONE"}
+        </div>
+      </Html>
+    </group>)}
+    {/* Projecting canopy, warm soffit lights and the prominent illuminated identity sign. */}
+    <mesh castShadow position={[0, 6.35, 8.75]}>
+      <boxGeometry args={[49.5, 0.38, 2.1]} />
+      <meshStandardMaterial color="#d8d8d0" roughness={0.72} />
+    </mesh>
+    {Array.from({ length: 12 }, (_, i) => <mesh key={i} position={[-21 + i * 3.82, 6.12, 9.05]}>
+      <cylinderGeometry args={[0.075, 0.075, 0.045, 12]} />
+      <meshStandardMaterial color="#fff1cf" emissive="#ffdca3" emissiveIntensity={1.1} />
+    </mesh>)}
+    <mesh castShadow position={[0, 8.35, 0.1]}>
+      <boxGeometry args={[28, 2.05, 0.5]} />
+      <meshStandardMaterial color="#1d2e31" roughness={0.38} metalness={0.2} />
+    </mesh>
+    <Html position={[0, 8.35, 0.38]} center distanceFactor={30}>
+      <div style={{ display: "flex", alignItems: "center", gap: "9px", padding: "7px 18px", color: "#fff", background: "#182c30", border: "1px solid #d5c79a", boxShadow: "0 4px 18px #08151c88", font: "800 20px Arial,sans-serif", letterSpacing: ".12em", whiteSpace: "nowrap" }}>
+        <span style={{ color: "#f5f1e8" }}>GD</span><span style={{ color: "#f28b32" }}>SUBWAY</span>
+      </div>
+    </Html>
+    {/* Outdoor social seating and planted edges visible in the official exterior view. */}
+    {[-18, -6, 6, 18].map((x, i) => <group key={x} position={[x, 0, 14.5]}>
+      <mesh castShadow position={[0, 0.82, 0]}><cylinderGeometry args={[0.72, 0.72, 0.14, 20]} /><meshStandardMaterial color="#d9d5c8" roughness={0.55} /></mesh>
+      <mesh position={[0, 0.4, 0]}><cylinderGeometry args={[0.09, 0.12, 0.78, 10]} /><meshStandardMaterial color="#46585a" metalness={0.35} /></mesh>
+      {[-1, 1].map(side => <mesh key={side} castShadow position={[side * 1.1, 0.48, 0]}><boxGeometry args={[0.95, 0.12, 0.9]} /><meshStandardMaterial color={i % 2 ? "#6d7d76" : "#9a8061"} roughness={0.8} /></mesh>)}
+    </group>)}
+    {[-26, 26].map(x => <group key={x} position={[x, 0, 11]}>
+      <mesh receiveShadow position={[0, 0.42, 0]}><boxGeometry args={[2.2, 0.84, 1.5]} /><meshStandardMaterial color="#6c7967" roughness={0.95} /></mesh>
+      {[-0.55, 0, 0.55].map((dx, i) => <mesh key={i} castShadow position={[dx, 1.18 + (i % 2) * 0.22, 0]}><sphereGeometry args={[0.62, 10, 8]} /><meshStandardMaterial color="#557a58" roughness={0.95} /></mesh>)}
+    </group>)}
+    <Html position={[0, 10.1, 0]} center distanceFactor={34} occlude>
+      <div className="world-label">GD SUBWAY · CAMPUS LIFESTYLE HUB</div>
+    </Html>
+    <pointLight position={[-15, 5.5, 9]} intensity={18} distance={22} color="#ffe3b7" />
+    <pointLight position={[15, 5.5, 9]} intensity={18} distance={22} color="#ffe3b7" />
+  </group>
+}
+
 function CafeteriaBuilding() {
   return <group position={[-21, 0, 27]}>
     <RigidBody type="fixed" colliders="cuboid" position={[0, 3.5, -6]}>
@@ -540,6 +630,7 @@ export function GameWorld({ onLocation, interior = false }: Props) {
     <mesh receiveShadow position={[29, 0.024, -4]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[58, 8]} /><meshStandardMaterial color="#c4c3b4" roughness={0.95} /></mesh>
     <mesh receiveShadow position={[58, 0.026, -7]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[8, 14]} /><meshStandardMaterial color="#c4c3b4" roughness={0.95} /></mesh>
     <SportsGrounds />
+    <GDSubway />
     <CampusEntranceGate />
     <AdminBlock />
     <AcademicBuilding />

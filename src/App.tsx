@@ -4,47 +4,48 @@ import { Environment, Stars, Sparkles } from '@react-three/drei'
 import { Physics } from '@react-three/rapier'
 import { GameWorld } from './game/GameWorld'
 import { Player } from './game/Player'
-import { Compass, Map, Pause, Play, Settings, Volume2, VolumeX, X, Maximize2, Footprints, GraduationCap } from 'lucide-react'
+import { Compass, Map, Pause, Play, Settings, X, Footprints, GraduationCap } from 'lucide-react'
 
 type Screen = 'intro' | 'playing' | 'paused'
 export default function App() {
   const [screen, setScreen] = useState<Screen>('intro')
-  const [muted, setMuted] = useState(true)
   const [showMap, setShowMap] = useState(false)
   const [quality, setQuality] = useState<'balanced' | 'performance'>('balanced')
   const [move, setMove] = useState({ x: 0, y: 0 })
   const [location, setLocation] = useState('Central Plaza')
-  const [fps, setFps] = useState(60)
   const joystick = useRef<HTMLDivElement>(null)
   const activePointer = useRef<number | null>(null)
   const joyOrigin = useRef({ x: 0, y: 0 })
 
   const start = useCallback(() => setScreen('playing'), [])
-  const togglePause = useCallback(() => setScreen(s => s === 'playing' ? 'paused' : s === 'paused' ? 'playing' : s), [])
+  const togglePause = useCallback(() => setScreen(current => current === 'playing' ? 'paused' : current === 'paused' ? 'playing' : current), [])
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Escape' || e.key === 'Escape') togglePause()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.code === 'Escape' && (screen === 'playing' || screen === 'paused')) togglePause()
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [togglePause])
+  }, [screen, togglePause])
 
-  const joyStart = (e: PointerEvent<HTMLDivElement>) => {
-    activePointer.current = e.pointerId
-    e.currentTarget.setPointerCapture(e.pointerId)
-    const r = e.currentTarget.getBoundingClientRect()
-    joyOrigin.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 }
-    joyMove(e)
+  const joyMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (activePointer.current !== event.pointerId) return
+    const dx = event.clientX - joyOrigin.current.x
+    const dy = event.clientY - joyOrigin.current.y
+    const length = Math.max(1, Math.hypot(dx, dy))
+    const scale = Math.min(1, 38 / length)
+    setMove({ x: dx / length * scale, y: dy / length * scale })
   }
-  const joyMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (activePointer.current !== e.pointerId) return
-    const dx = e.clientX - joyOrigin.current.x, dy = e.clientY - joyOrigin.current.y
-    const len = Math.max(1, Math.hypot(dx, dy)), scale = Math.min(1, 38 / len)
-    setMove({ x: dx / len * scale, y: dy / len * scale })
+  const joyStart = (event: PointerEvent<HTMLDivElement>) => {
+    activePointer.current = event.pointerId
+    event.currentTarget.setPointerCapture(event.pointerId)
+    const rect = event.currentTarget.getBoundingClientRect()
+    joyOrigin.current = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+    joyMove(event)
   }
-  const joyEnd = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (activePointer.current !== e.pointerId) return
-    activePointer.current = null; setMove({ x: 0, y: 0 })
+  const joyEnd = (event: PointerEvent<HTMLDivElement>) => {
+    if (activePointer.current !== event.pointerId) return
+    activePointer.current = null
+    setMove({ x: 0, y: 0 })
   }
 
   return <main className="app-shell">
@@ -57,7 +58,7 @@ export default function App() {
         <Environment preset="city" />
         <Stars radius={100} depth={35} count={quality === 'balanced' ? 900 : 250} factor={2} fade speed={0.3} />
         <Sparkles count={quality === 'balanced' ? 55 : 15} scale={[100, 16, 100]} size={2} speed={0.12} opacity={0.28} />
-        <Physics gravity={[0, -9.81, 0]}>
+        <Physics paused={screen !== 'playing'} gravity={[0, -9.81, 0]}>
           <GameWorld onLocation={setLocation} />
           <Player active={screen === 'playing'} move={move} />
         </Physics>
@@ -81,9 +82,8 @@ export default function App() {
       <div className="hud-brand"><span className="brand-mark small">G</span><b>GLA<span className="brand-accent">VERSE</span></b></div>
       <div className="location-pill"><Compass size={15}/><span>{location}</span></div>
       <div className="hud-actions">
-        <button className="icon-btn" aria-label="Toggle map" onClick={() => setShowMap(v => !v)}><Map size={18}/></button>
-        <button className="icon-btn" aria-label="Settings" onClick={() => setQuality(q => q === 'balanced' ? 'performance' : 'balanced')}><Settings size={18}/></button>
-        <button className="icon-btn" aria-label="Toggle sound" onClick={() => setMuted(v => !v)}>{muted ? <VolumeX size={18}/> : <Volume2 size={18}/>}</button>
+        <button className="icon-btn" aria-label="Toggle map" onClick={() => setShowMap(value => !value)}><Map size={18}/></button>
+        <button className="icon-btn" aria-label="Toggle graphics quality" onClick={() => setQuality(value => value === 'balanced' ? 'performance' : 'balanced')}><Settings size={18}/></button>
         <button className="icon-btn pause-btn" aria-label="Pause" onClick={togglePause}><Pause size={18}/></button>
       </div>
     </header>}
@@ -92,10 +92,10 @@ export default function App() {
       <div className="hud-bottom-left"><div className="objective-label">CURRENT OBJECTIVE</div><b>Explore the campus</b><span>Walk around and discover new places.</span></div>
       <div className="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span><kbd>SPACE</kbd><span>Jump</span><kbd>SHIFT</kbd><span>Sprint</span></div>
       <div className="joystick-wrap"><div ref={joystick} className="joystick" onPointerDown={joyStart} onPointerMove={joyMove} onPointerUp={joyEnd} onPointerCancel={joyEnd}><div className="joystick-knob" style={{ transform: `translate(${move.x * 34}px, ${move.y * 34}px)` }}/></div><span>MOVE</span></div>
-      <button className="mobile-jump" onPointerDown={e => { e.preventDefault(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true })) }} onPointerUp={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))}>JUMP</button>
-      {showMap && <div className="map-panel"><div className="map-heading"><b>CAMPUS MAP</b><button onClick={() => setShowMap(false)}><X size={16}/></button></div><div className="map-art"><div className="map-road road-a"/><div className="map-road road-b"/><div className="map-building map-library">LIBRARY</div><div className="map-building map-hall">ACADEMIC<br/>BLOCK</div><div className="map-building map-cafe">CAFÉ</div><div className="map-player">●</div></div><small>Illustrative campus map · Phase 2 will add mapped destinations</small></div>}
+      <button className="mobile-jump" aria-label="Jump" onPointerDown={event => { event.preventDefault(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true })) }} onPointerUp={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))} onPointerCancel={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))}>JUMP</button>
+      {showMap && <div className="map-panel"><div className="map-heading"><b>CAMPUS MAP</b><button aria-label="Close map" onClick={() => setShowMap(false)}><X size={16}/></button></div><div className="map-art"><div className="map-road road-a"/><div className="map-road road-b"/><div className="map-building map-library">LIBRARY</div><div className="map-building map-hall">ACADEMIC<br/>BLOCK</div><div className="map-building map-cafe">CAFÉ</div><div className="map-player">●</div></div><small>Illustrative campus map · Detailed navigation is being developed.</small></div>}
     </>}
-    {screen === 'paused' && <div className="pause-overlay"><div className="pause-card"><div className="pause-kicker">GLAVERSE / PAUSED</div><h2>Take a moment.</h2><p>Your campus is waiting.</p><button className="primary-btn" onClick={togglePause}><Play size={16} fill="currentColor"/> Resume exploring</button><button className="secondary-btn" onClick={() => setScreen('intro')}>Return to title</button><div className="pause-settings"><span>GRAPHICS</span><button onClick={() => setQuality(q => q === 'balanced' ? 'performance' : 'balanced')}>{quality === 'balanced' ? 'BALANCED' : 'PERFORMANCE'}</button></div></div></div>}
+    {screen === 'paused' && <div className="pause-overlay"><div className="pause-card"><div className="pause-kicker">GLAVERSE / PAUSED</div><h2>Take a moment.</h2><p>Your campus is waiting.</p><button className="primary-btn" onClick={togglePause}><Play size={16} fill="currentColor"/> Resume exploring</button><button className="secondary-btn" onClick={() => setScreen('intro')}>Return to title</button><div className="pause-settings"><span>GRAPHICS</span><button onClick={() => setQuality(value => value === 'balanced' ? 'performance' : 'balanced')}>{quality === 'balanced' ? 'BALANCED' : 'PERFORMANCE'}</button></div></div></div>}
     <div className="build-tag">GLAVERSE <span>EARLY ACCESS</span></div>
   </main>
 }

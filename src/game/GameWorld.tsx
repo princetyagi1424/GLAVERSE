@@ -3,7 +3,7 @@ import { Html } from '@react-three/drei'
 import { RigidBody } from '@react-three/rapier'
 import { Benches, Planters, Trees } from './WorldProps'
 
-type Props = { onLocation: (name: string) => void; interior?: 'library' | 'academic' | boolean }
+type Props = { onLocation: (name: string) => void; interior?: 'campus' | 'library' | 'academic' | boolean }
 
 function Building({ position, size, color, label, accent = '#294b5b' }: {
   position: [number, number, number]; size: [number, number, number]; color: string; label: string; accent?: string

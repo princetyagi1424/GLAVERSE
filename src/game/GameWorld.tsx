@@ -396,11 +396,12 @@ function LibraryInterior() {
 }
 
 export function GameWorld({ onLocation, interior = false }: Props) {
+  // Keep hooks unconditional: this component stays mounted while zones switch.
+  const lamps = useMemo(() => Array.from({ length: 16 }, (_, i) => [-28 + i * 3.7, 0, 8] as [number, number, number]), [])
   if (interior === 'auditorium') return <AuditoriumInterior />
   if (interior === 'cafeteria') return <CafeteriaInterior />
   if (interior === 'academic') return <AcademicInterior />
   if (interior === 'library' || interior === true) return <LibraryInterior />
-  const lamps = useMemo(() => Array.from({ length: 16 }, (_, i) => [-28 + i * 3.7, 0, 8] as [number, number, number]), [])
   return <>
     <RigidBody type="fixed" colliders="cuboid">
       <mesh receiveShadow position={[0, -0.35, 0]}><boxGeometry args={[180, 0.7, 180]} /><meshStandardMaterial color="#7f9e76" roughness={1} /></mesh>

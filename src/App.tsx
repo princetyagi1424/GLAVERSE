@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { Environment, Stars, Sparkles } from '@react-three/drei'
+import { Stars, Sparkles } from '@react-three/drei'
 import { Physics } from '@react-three/rapier'
 import { GameWorld } from './game/GameWorld'
 import { Player } from './game/Player'
@@ -10,7 +10,7 @@ type Screen = 'intro' | 'playing' | 'paused'
 export default function App() {
   const [screen, setScreen] = useState<Screen>('intro')
   const [showMap, setShowMap] = useState(false)
-  const [quality, setQuality] = useState<'balanced' | 'performance'>('balanced')
+  const [quality, setQuality] = useState<'balanced' | 'performance'>(() => window.matchMedia('(pointer: coarse)').matches ? 'performance' : 'balanced')
   const [move, setMove] = useState({ x: 0, y: 0 })
   const [location, setLocation] = useState('Central Plaza')
   const [mapPosition, setMapPosition] = useState({ x: 50, y: 50 })
@@ -51,12 +51,12 @@ export default function App() {
 
   return <main className="app-shell">
     <div className="game-backdrop">
-      <Canvas shadows dpr={quality === 'balanced' ? [1, 1.5] : [0.8, 1]} camera={{ position: [0, 5, 10], fov: 55 }} gl={{ antialias: quality === 'balanced', powerPreference: 'high-performance' }}>
+      <Canvas shadows={quality === 'balanced'} dpr={quality === 'balanced' ? [1, 1.5] : [0.8, 1]} camera={{ position: [0, 5, 10], fov: 55 }} gl={{ antialias: quality === 'balanced', powerPreference: 'high-performance' }}>
         <color attach="background" args={['#91b9d1']} />
         <fog attach="fog" args={['#a9c9d7', 45, 145]} />
         <ambientLight intensity={0.72} />
-        <directionalLight position={[35, 55, 20]} intensity={2.2} castShadow shadow-mapSize={[quality === 'balanced' ? 2048 : 1024, quality === 'balanced' ? 2048 : 1024]} shadow-camera-far={150} shadow-camera-left={-70} shadow-camera-right={70} shadow-camera-top={70} shadow-camera-bottom={-70} />
-        <Environment preset="city" />
+        <hemisphereLight args={['#d8efff', '#56664b', 1.05]} />
+        <directionalLight position={[35, 55, 20]} intensity={2.2} castShadow={quality === 'balanced'} shadow-mapSize={[quality === 'balanced' ? 2048 : 1024, quality === 'balanced' ? 2048 : 1024]} shadow-camera-far={150} shadow-camera-left={-70} shadow-camera-right={70} shadow-camera-top={70} shadow-camera-bottom={-70} />
         <Stars radius={100} depth={35} count={quality === 'balanced' ? 900 : 250} factor={2} fade speed={0.3} />
         <Sparkles count={quality === 'balanced' ? 55 : 15} scale={[100, 16, 100]} size={2} speed={0.12} opacity={0.28} />
         <Physics paused={screen !== 'playing'} gravity={[0, -9.81, 0]}>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 
 type Place = { id: string; name: string; category: string; x: number; y: number; color: string; note: string }
 const places: Place[] = [
@@ -84,7 +84,7 @@ export default function App() {
       <aside className="side-panel">
         <div className="side-heading"><div><p className="eyebrow">CAMPUS DIRECTORY</p><h2>Locations</h2></div><span className="count-pill">09</span></div>
         <div className="place-list">{places.map((place,i)=><button key={place.id} className={`place-row ${selected.id===place.id?'active':''}`} onClick={()=>setSelected(place)}><span className="place-index">{String(i+1).padStart(2,'0')}</span><span className="place-copy"><b>{place.name}</b><small>{place.category}</small></span><span className="place-arrow">↗</span></button>)}</div>
-        <div className="selected-card"><span className="selected-kicker">SELECTED LOCATION</span><h3>{selected.name}</h3><p>{selected.note}</p><span className="category-tag" style={{'--tag-color':selected.color} as React.CSSProperties}>{selected.category}</span></div>
+        <div className="selected-card"><span className="selected-kicker">SELECTED LOCATION</span><h3>{selected.name}</h3><p>{selected.note}</p><span className="category-tag" style={{'--tag-color':selected.color} as CSSProperties}>{selected.category}</span></div>
         <div className="player-controls"><div className="control-label"><span>PLAYER MARKER</span><button onClick={()=>setShowPlayer(v=>!v)}>{showPlayer?'HIDE':'SHOW'}</button></div><div className="dpad"><button aria-label="Move up" onClick={()=>move(0,-18)}>↑</button><div><button aria-label="Move left" onClick={()=>move(-18,0)}>←</button><button aria-label="Move down" onClick={()=>move(0,18)}>↓</button><button aria-label="Move right" onClick={()=>move(18,0)}>→</button></div></div></div>
       </aside>
     </section>

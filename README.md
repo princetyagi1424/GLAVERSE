@@ -31,7 +31,7 @@ A browser-based 3D campus exploration experience built with React, TypeScript, V
 - Explorable Central Library reading hall with enter/exit transitions
 - Academic Block classroom interior with a real doorway opening, collision-aware walls, desks and smart board
 - One-time class attendance mission with local progress persistence
-- Explorable cafeteria food court with counter, seating, daily meal reward and locally saved campus tokens
+- Explorable cafeteria food court with counter, seating, daily meal reward and locally saved campus tokens\n- Reference-led auditorium interior blockout with amphitheatre-style tiered seating, front presentation stage, lectern, side windows/blinds and event-attendance interaction
 - Timed 20-second library study sprint with locally saved session count
 - GitHub Actions TypeScript + Vite production build check
 
@@ -41,7 +41,7 @@ The default graphics preset is selected by input type: touch devices start in Pe
 
 ## Accuracy note
 
-The campus is currently a GLA-inspired fictional blockout. It is not represented as a surveyed or verified replica of the real GLA University campus. Exact building placement and signage require verified reference material.
+The campus is currently a GLA-inspired fictional blockout. It is not represented as a surveyed or verified replica of the real GLA University campus. Exact building placement and signage require verified reference material. The auditorium interior now follows visual cues in the official GLA Information Brochure 2026, but its exact dimensions, seat count and complete room layout remain provisional pending full walkthrough evidence.
 
 ## Roadmap
 

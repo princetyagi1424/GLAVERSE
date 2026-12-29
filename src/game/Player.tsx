@@ -19,6 +19,7 @@ export function Player({ active, move, zone, onPosition }: Props) {
   const positionClock = useRef(0)
   const orbit = useRef({ yaw: 0, pitch: 0.08 })
   const drag = useRef<{ id: number; x: number; y: number } | null>(null)
+  const previousZone = useRef<'campus' | 'library' | 'academic'>(zone)
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
@@ -62,7 +63,8 @@ export function Player({ active, move, zone, onPosition }: Props) {
   }, [])
 
   useEffect(() => {
-    const next = zone === 'library' ? { x: 0, y: 1.8, z: 3.8 } : zone === 'academic' ? { x: 0, y: 1.8, z: 3.8 } : { x: 21, y: 2.2, z: -18 }
+    const next = zone === 'library' || zone === 'academic' ? { x: 0, y: 1.8, z: 3.8 } : previousZone.current === 'academic' ? { x: -20, y: 2.2, z: -17 } : { x: 21, y: 2.2, z: -18 }
+    previousZone.current = zone
     body.current?.setTranslation(next, true)
     body.current?.setLinvel({ x: 0, y: 0, z: 0 }, true)
     keys.current = {}

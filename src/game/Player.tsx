@@ -3,9 +3,9 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { CapsuleCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
 
-type Props = { active: boolean; move: { x: number; y: number } }
+type Props = { active: boolean; move: { x: number; y: number }; onPosition: (x: number, z: number) => void }
 
-export function Player({ active, move }: Props) {
+export function Player({ active, move, onPosition }: Props) {
   const body = useRef<RapierRigidBody>(null)
   const avatar = useRef<THREE.Group>(null)
   const keys = useRef<Record<string, boolean>>({})
@@ -14,6 +14,7 @@ export function Player({ active, move }: Props) {
   const direction = useRef(new THREE.Vector3())
   const cameraTarget = useRef(new THREE.Vector3())
   const lookTarget = useRef(new THREE.Vector3())
+  const positionClock = useRef(0)
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
@@ -74,6 +75,11 @@ export function Player({ active, move }: Props) {
       }
     }
 
+    positionClock.current += delta
+    if (active && positionClock.current >= 0.2) {
+      positionClock.current = 0
+      onPosition(position.x, position.z)
+    }
     lookTarget.current.set(position.x, position.y + 0.95, position.z)
     cameraTarget.current.set(position.x, position.y + 4.6, position.z + 7.2)
     camera.position.lerp(cameraTarget.current, 1 - Math.exp(-4.2 * delta))

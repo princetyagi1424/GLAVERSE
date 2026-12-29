@@ -76,6 +76,12 @@ export default function App() {
       return
     }
     if (!nearby) return
+    if (nearby.id === 'academic') {
+      setDiscovered(current => current.includes('academic') ? current : [...current, 'academic'])
+      setZone('academic')
+      setDiscoveryMessage('ENTERING ACADEMIC BLOCK')
+      return
+    }
     if (nearby.id === 'library') {
       setDiscovered(current => current.includes('library') ? current : [...current, 'library'])
       setZone('library')

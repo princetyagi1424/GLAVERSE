@@ -19,7 +19,7 @@ export function Player({ active, move, zone, onPosition }: Props) {
   const positionClock = useRef(0)
   const orbit = useRef({ yaw: 0, pitch: 0.08 })
   const drag = useRef<{ id: number; x: number; y: number } | null>(null)
-  const previousZone = useRef<'campus' | 'library' | 'academic' | 'cafeteria'>(zone)
+  const previousZone = useRef<'campus' | 'library' | 'academic' | 'cafeteria' | 'auditorium'>(zone)
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {

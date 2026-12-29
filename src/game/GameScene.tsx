@@ -4,7 +4,7 @@ import { Physics } from '@react-three/rapier'
 import { GameWorld } from './GameWorld'
 import { Player } from './Player'
 
-type Zone = 'campus' | 'library' | 'academic' | 'cafeteria' | 'auditorium'
+type Zone = 'campus' | 'library' | 'academic' | 'cafeteria' | 'auditorium' | 'subway'
 type Quality = 'balanced' | 'performance'
 type Props = {
   quality: Quality

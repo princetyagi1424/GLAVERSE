@@ -13,10 +13,11 @@ const LANDMARKS: Landmark[] = [
   { id: 'cafeteria', name: 'Campus Cafeteria', detail: 'A social stop to recharge between classes.', x: -21, z: 35 },
   { id: 'auditorium', name: 'Auditorium', detail: 'The campus venue for events and big moments.', x: 22, z: 37 },
   { id: 'sports', name: 'Sports Facilities', detail: 'Outdoor sports grounds with athletics, football and court sports.', x: 60, z: -65 },
+  { id: 'subway', name: 'GD Subway', detail: 'Covered campus retail concourse. Placement and stall layout are provisional.', x: 0, z: -50 },
 ]
 export default function App() {
   const [screen, setScreen] = useState<Screen>('intro')
-  const [zone, setZone] = useState<'campus' | 'library' | 'academic' | 'cafeteria' | 'auditorium'>('campus')
+  const [zone, setZone] = useState<'campus' | 'library' | 'academic' | 'cafeteria' | 'auditorium' | 'subway'>('campus')
   const [canExitLibrary, setCanExitLibrary] = useState(false)
   const [canStudyLibrary, setCanStudyLibrary] = useState(false)
   const [canAttendClass, setCanAttendClass] = useState(false)
@@ -27,6 +28,9 @@ export default function App() {
   const [canExitAuditorium, setCanExitAuditorium] = useState(false)
   const [canAttendEvent, setCanAttendEvent] = useState(false)
   const [eventAttended, setEventAttended] = useState(() => { try { return window.localStorage.getItem('glaverse-auditorium-event') === 'true' } catch { return false } })
+  const [canOrderSubway, setCanOrderSubway] = useState(false)
+  const [canExitSubway, setCanExitSubway] = useState(false)
+  const [subwayOrdered, setSubwayOrdered] = useState(() => { try { return window.localStorage.getItem('glaverse-subway-order') === 'true' } catch { return false } })
   const [mealTokens, setMealTokens] = useState(() => { try { return Math.max(0, Number(window.localStorage.getItem('glaverse-meal-tokens')) || 0) } catch { return 0 } })
   const [mealClaimedToday, setMealClaimedToday] = useState(() => { try { return window.localStorage.getItem('glaverse-meal-claim-day') === localDayKey() } catch { return false } })
   const [studyActive, setStudyActive] = useState(false)
@@ -55,6 +59,22 @@ export default function App() {
 
   const start = useCallback(() => setScreen('playing'), [])
   const interact = useCallback(() => {
+    if (zone === 'subway') {
+      if (canOrderSubway && !subwayOrdered) {
+        setSubwayOrdered(true)
+        setMealTokens(current => current + 1)
+        try { window.localStorage.setItem('glaverse-subway-order', 'true') } catch { /* storage can be unavailable */ }
+        setDiscoveryMessage('STALL ORDER PLACED · +1 CAMPUS TOKEN')
+        return
+      }
+      if (canExitSubway) {
+        setZone('campus')
+        setCanExitSubway(false)
+        setCanOrderSubway(false)
+        setDiscoveryMessage('RETURNED TO CAMPUS')
+      }
+      return
+    }
     if (zone === 'auditorium') {
       if (canAttendEvent && !eventAttended) {
         setEventAttended(true)
@@ -112,6 +132,12 @@ export default function App() {
       return
     }
     if (!nearby) return
+    if (nearby.id === 'subway') {
+      setDiscovered(current => current.includes('subway') ? current : [...current, 'subway'])
+      setZone('subway')
+      setDiscoveryMessage('ENTERING GD SUBWAY')
+      return
+    }
     if (nearby.id === 'auditorium') {
       setDiscovered(current => current.includes('auditorium') ? current : [...current, 'auditorium'])
       setZone('auditorium')
@@ -142,7 +168,7 @@ export default function App() {
     }
     setDiscovered(current => current.includes(nearby.id) ? current : [...current, nearby.id])
     setDiscoveryMessage(`LOCATION DISCOVERED · ${nearby.name}`)
-  }, [nearby, discovered, zone, canStudyLibrary, studyActive, canExitLibrary, canAttendClass, attendanceComplete, canExitAcademic, canClaimMeal, mealClaimedToday, canExitCafeteria, canAttendEvent, eventAttended, canExitAuditorium])
+  }, [nearby, discovered, zone, canStudyLibrary, studyActive, canExitLibrary, canAttendClass, attendanceComplete, canExitAcademic, canClaimMeal, mealClaimedToday, canExitCafeteria, canAttendEvent, eventAttended, canExitAuditorium, canOrderSubway, subwayOrdered, canExitSubway])
   interactRef.current = interact
   const togglePause = useCallback(() => setScreen(current => current === 'playing' ? 'paused' : current === 'paused' ? 'playing' : current), [])
   useEffect(() => {
@@ -208,6 +234,12 @@ export default function App() {
     <div className="game-backdrop">
       {screen !== 'intro' && <Suspense fallback={<div className="game-loading" role="status">Loading campus world…</div>}>
         <GameScene quality={quality} screen={screen} zone={zone} move={move} onLocation={setLocation} onPosition={(x, z) => {
+          if (zone === 'subway') {
+            setCanExitSubway(Math.hypot(x, z - 8.2) < 2.4)
+            setCanOrderSubway(Math.hypot(x, z + 6.2) < 3.2 && Math.abs(x) < 4 && !subwayOrdered)
+            setLocation('GD Subway · Retail Concourse')
+            return
+          }
           if (zone === 'auditorium') {
             setCanExitAuditorium(Math.hypot(x, z - 8.2) < 2.4)
             setCanAttendEvent(Math.hypot(x, z + 1.4) < 3.8 && Math.abs(x) < 8)
@@ -254,6 +286,7 @@ export default function App() {
             : Math.abs(x - 22) < 14 && Math.abs(z - 28) < 14 ? 'Auditorium'
             : Math.abs(x) < 18 && Math.abs(z - 42) < 12 ? 'Admin Block'
             : Math.abs(x - 60) < 72 && Math.abs(z + 65) < 58 ? 'Sports Facilities'
+            : Math.abs(x) < 12 && Math.abs(z + 58) < 12 ? 'GD Subway'
             : 'Campus Walkway'
           setLocation(current => current === next ? current : next)
           let closest: Landmark | null = null
@@ -292,16 +325,16 @@ export default function App() {
     </header>}
 
     {screen === 'playing' && <>
-      <div className="hud-bottom-left"><div className="objective-label">CAMPUS DISCOVERY · {discovered.length}/7</div><b>{discovered.length === 7 ? 'Campus explorer complete' : 'Discover the campus'}</b><span>{discovered.length === 7 ? 'You have explored every landmark.' : 'Find a landmark and interact to discover it.'}</span><div className="objective-progress"><span style={{ width: `${discovered.length / 7 * 100}%` }} /></div></div>
+      <div className="hud-bottom-left"><div className="objective-label">CAMPUS DISCOVERY · {discovered.length}/{LANDMARKS.length}</div><b>{discovered.length === LANDMARKS.length ? 'Campus explorer complete' : 'Discover the campus'}</b><span>{discovered.length === LANDMARKS.length ? 'You have explored every landmark.' : 'Find a landmark and interact to discover it.'}</span><div className="objective-progress"><span style={{ width: `${discovered.length / LANDMARKS.length * 100}%` }} /></div></div>
       <div className="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span><kbd>SPACE</kbd><span>Jump</span><kbd>SHIFT</kbd><span>Sprint</span><span className="look-help">E INTERACT · MOUSE DRAG TO LOOK</span></div><div className="look-hint">DRAG TO LOOK</div>
       <div className="joystick-wrap"><div ref={joystick} className="joystick" onPointerDown={joyStart} onPointerMove={joyMove} onPointerUp={joyEnd} onPointerCancel={joyEnd}><div className="joystick-knob" style={{ transform: `translate(${move.x * 34}px, ${move.y * 34}px)` }}/></div><span>MOVE</span></div>
-      {zone === 'auditorium' ? (canAttendEvent && !eventAttended ? <button className="interact-button" onClick={interact}><span> E </span> ATTEND CAMPUS EVENT</button> : canExitAuditorium ? <button className="interact-button" onClick={interact}><span> E </span> EXIT TO CAMPUS</button> : <div className="academic-status">{eventAttended ? 'EVENT ATTENDANCE RECORDED' : 'MOVE TOWARD THE SEATING AREA'}</div>) : zone === 'cafeteria' ? (canClaimMeal && !mealClaimedToday ? <button className="interact-button" onClick={interact}><span> E </span> CLAIM DAILY CAMPUS MEAL</button> : canExitCafeteria ? <button className="interact-button" onClick={interact}><span> E </span> EXIT TO CAMPUS</button> : <div className="academic-status">{mealClaimedToday ? 'DAILY MEAL ALREADY CLAIMED' : 'VISIT THE FOOD COUNTER'}</div>) : zone === 'academic' ? (canAttendClass && !attendanceComplete ? <button className="interact-button" onClick={interact}><span> E </span> START COMPUTER LAB SESSION</button> : canExitAcademic ? <button className="interact-button" onClick={interact}><span> E </span> EXIT TO CAMPUS</button> : <div className="academic-status">{attendanceComplete ? 'LAB SESSION RECORDED' : 'FIND A COMPUTER WORKSTATION'}</div>) : zone === 'library' ? (studyActive ? <div className="study-status"><span>FOCUS SESSION</span><b>00:{String(studySeconds).padStart(2, '0')}</b><button onClick={() => setStudyActive(false)}>CANCEL</button></div> : canStudyLibrary ? <button className="interact-button" onClick={interact}><span> E </span> START 20-SECOND STUDY SPRINT</button> : canExitLibrary ? <button className="interact-button" onClick={interact}><span> E </span> EXIT TO CAMPUS</button> : null) : (nearby && <button className="interact-button" onClick={interact}><span> E </span> {nearby.id === 'library' ? 'ENTER CENTRAL LIBRARY' : nearby.id === 'cafeteria' ? 'ENTER CAMPUS CAFETERIA' : nearby.id === 'auditorium' ? 'ENTER GLA AUDITORIUM' : nearby.id === 'academic' ? 'ENTER ACADEMIC BLOCK' : `EXPLORE ${nearby.name.toUpperCase()}`}</button>)}
+      {zone === 'subway' ? (canOrderSubway && !subwayOrdered ? <button className="interact-button" onClick={interact}><span> E </span> ORDER AT THE COUNTER</button> : canExitSubway ? <button className="interact-button" onClick={interact}><span> E </span> EXIT TO CAMPUS</button> : <div className="academic-status">{subwayOrdered ? 'STALL ORDER SAVED' : 'WALK TO THE ORDER COUNTER'}</div>) : zone === 'auditorium' ? (canAttendEvent && !eventAttended ? <button className="interact-button" onClick={interact}><span> E </span> ATTEND CAMPUS EVENT</button> : canExitAuditorium ? <button className="interact-button" onClick={interact}><span> E </span> EXIT TO CAMPUS</button> : <div className="academic-status">{eventAttended ? 'EVENT ATTENDANCE RECORDED' : 'MOVE TOWARD THE SEATING AREA'}</div>) : zone === 'cafeteria' ? (canClaimMeal && !mealClaimedToday ? <button className="interact-button" onClick={interact}><span> E </span> CLAIM DAILY CAMPUS MEAL</button> : canExitCafeteria ? <button className="interact-button" onClick={interact}><span> E </span> EXIT TO CAMPUS</button> : <div className="academic-status">{mealClaimedToday ? 'DAILY MEAL ALREADY CLAIMED' : 'VISIT THE FOOD COUNTER'}</div>) : zone === 'academic' ? (canAttendClass && !attendanceComplete ? <button className="interact-button" onClick={interact}><span> E </span> START COMPUTER LAB SESSION</button> : canExitAcademic ? <button className="interact-button" onClick={interact}><span> E </span> EXIT TO CAMPUS</button> : <div className="academic-status">{attendanceComplete ? 'LAB SESSION RECORDED' : 'FIND A COMPUTER WORKSTATION'}</div>) : zone === 'library' ? (studyActive ? <div className="study-status"><span>FOCUS SESSION</span><b>00:{String(studySeconds).padStart(2, '0')}</b><button onClick={() => setStudyActive(false)}>CANCEL</button></div> : canStudyLibrary ? <button className="interact-button" onClick={interact}><span> E </span> START 20-SECOND STUDY SPRINT</button> : canExitLibrary ? <button className="interact-button" onClick={interact}><span> E </span> EXIT TO CAMPUS</button> : null) : (nearby && <button className="interact-button" onClick={interact}><span> E </span> {nearby.id === 'library' ? 'ENTER CENTRAL LIBRARY' : nearby.id === 'cafeteria' ? 'ENTER CAMPUS CAFETERIA' : nearby.id === 'auditorium' ? 'ENTER GLA AUDITORIUM' : nearby.id === 'academic' ? 'ENTER ACADEMIC BLOCK' : nearby.id === 'subway' ? 'ENTER GD SUBWAY' : `EXPLORE ${nearby.name.toUpperCase()}`}</button>)}
       {discoveryMessage && <div className="discovery-toast"><span>✦</span>{discoveryMessage}</div>}
-      {zone === 'cafeteria' && <div className="study-counter">MEAL TOKENS <b>{mealTokens}</b></div>}
+      {zone === 'subway' && <div className="study-counter">SUBWAY ORDER <b>{subwayOrdered ? 'DONE' : 'OPEN'}</b></div>}
       {zone === 'academic' && <div className="study-counter">CLASS ATTENDANCE <b>{attendanceComplete ? '1/1' : '0/1'}</b></div>}
       {zone === 'library' && <div className="study-counter">STUDY SESSIONS <b>{studySessions}</b></div>}
       <button className="mobile-jump" aria-label="Jump" onPointerDown={event => { event.preventDefault(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true })) }} onPointerUp={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))} onPointerCancel={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))}>JUMP</button>
-      {showMap && <div className="map-panel"><div className="map-heading"><b>CAMPUS MAP</b><button aria-label="Close map" onClick={() => setShowMap(false)}><X size={16}/></button></div><div className="map-art"><div className="map-road road-a"/><div className="map-road road-b"/><div className={`map-building map-library ${discovered.includes('library') ? 'is-discovered' : ''}`}>LIBRARY</div><div className={`map-building map-hall ${discovered.includes('academic') ? 'is-discovered' : ''}`}>ACADEMIC<br/>BLOCK</div><div className={`map-building map-admin ${discovered.includes('admin') ? 'is-discovered' : ''}`}>ADMIN<br/>BLOCK</div><div className={`map-building map-cafe ${discovered.includes('cafeteria') ? 'is-discovered' : ''}`}>CAFÉ</div><div className={`map-building map-auditorium ${discovered.includes('auditorium') ? 'is-discovered' : ''}`}>AUDITORIUM</div><div className={`map-building map-plaza ${discovered.includes('plaza') ? 'is-discovered' : ''}`}>PLAZA</div><div className={`map-building map-sports ${discovered.includes('sports') ? 'is-discovered' : ''}`}>SPORTS<br/>ARENA</div><div className="map-player" style={{ left: `${mapPosition.x}%`, top: `${mapPosition.y}%` }}>●</div></div><small>{discovered.length}/7 locations discovered · Progress saved on this device.</small></div>}
+      {showMap && <div className="map-panel"><div className="map-heading"><b>CAMPUS MAP</b><button aria-label="Close map" onClick={() => setShowMap(false)}><X size={16}/></button></div><div className="map-art"><div className="map-road road-a"/><div className="map-road road-b"/><div className={`map-building map-library ${discovered.includes('library') ? 'is-discovered' : ''}`}>LIBRARY</div><div className={`map-building map-hall ${discovered.includes('academic') ? 'is-discovered' : ''}`}>ACADEMIC<br/>BLOCK</div><div className={`map-building map-admin ${discovered.includes('admin') ? 'is-discovered' : ''}`}>ADMIN<br/>BLOCK</div><div className={`map-building map-cafe ${discovered.includes('cafeteria') ? 'is-discovered' : ''}`}>CAFÉ</div><div className={`map-building map-auditorium ${discovered.includes('auditorium') ? 'is-discovered' : ''}`}>AUDITORIUM</div><div className={`map-building map-plaza ${discovered.includes('plaza') ? 'is-discovered' : ''}`}>PLAZA</div><div className={`map-building map-sports ${discovered.includes('sports') ? 'is-discovered' : ''}`}>SPORTS<br/>ARENA</div><div className={`map-building map-subway ${discovered.includes('subway') ? 'is-discovered' : ''}`}>GD<br/>SUBWAY</div><div className="map-player" style={{ left: `${mapPosition.x}%`, top: `${mapPosition.y}%` }}>●</div></div><small>{discovered.length}/{LANDMARKS.length} locations discovered · Progress saved on this device.</small></div>}
     </>}
     {screen === 'paused' && <div className="pause-overlay"><div className="pause-card"><div className="pause-kicker">GLAVERSE / PAUSED</div><h2>Take a moment.</h2><p>Your campus is waiting.</p><button className="primary-btn" onClick={togglePause}><Play size={16} fill="currentColor"/> Resume exploring</button><button className="secondary-btn" onClick={() => setScreen('intro')}>Return to title</button><div className="pause-settings"><span>GRAPHICS</span><button onClick={() => setQuality(value => value === 'balanced' ? 'performance' : 'balanced')}>{quality === 'balanced' ? 'BALANCED' : 'PERFORMANCE'}</button></div></div></div>}
     <div className="build-tag">GLAVERSE <span>EARLY ACCESS</span></div>

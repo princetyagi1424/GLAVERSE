@@ -2,23 +2,46 @@
 
 A browser-based 3D campus exploration experience built with React, TypeScript, Vite, Three.js, React Three Fiber and Rapier physics.
 
-## Development
+## Run locally
 
-- Node.js 20+
+- Node.js 22+
 - `npm install`
 - `npm run dev`
 - `npm run build`
 
 ## Controls
 
-- WASD / Arrow keys: move
+- WASD / Arrow keys: move relative to the camera
+- Mouse drag on the game canvas: orbit the third-person camera
 - Shift: sprint
 - Space: jump
 - Escape: pause / resume
-- Mobile: on-screen joystick and jump control
+- Mobile: left virtual joystick to move, right-side screen drag to look, Jump button to jump
 
-## Project status
+## Current implementation
 
-Phase 1 foundation: playable 3D scene, third-person character, physics body, campus blockout, responsive HUD, pause/settings and mobile controls. Campus detail, accurate navigation/minimap, interaction system, audio, and further polish are planned for later phases.
+- Playable third-person 3D campus blockout
+- Physics-backed player capsule, collision geometry and jump input edge handling
+- Academic block, library, cafeteria, auditorium and central plaza
+- Building facade details, windows, entrance canopies and floating location labels
+- Campus paths, roads, plaza, benches, planters, trees and streetlights
+- Instanced tree geometry to reduce repeated-object draw calls
+- Live location label and minimap marker tied to player world coordinates
+- Pause-safe controls and a mobile-first performance preset
+- GitHub Actions TypeScript + Vite production build check
 
-This is a GLA-inspired fictional campus environment, not a verified architectural replica of the real campus.
+## Performance
+
+The default graphics preset is selected by input type: touch devices start in Performance mode, while pointer devices start in Balanced mode. Performance mode disables realtime shadow maps and lowers pixel ratio / decorative particle counts. Repeated trees use instanced meshes. Further LOD, asset streaming and mobile-device profiling are planned.
+
+## Accuracy note
+
+The campus is currently a GLA-inspired fictional blockout. It is not represented as a surveyed or verified replica of the real GLA University campus. Exact building placement and signage require verified reference material.
+
+## Roadmap
+
+1. Core playable foundation and controls
+2. Campus environment, landmark navigation and interaction polish
+3. Missions, campus activities, discoverables and progression
+4. Audio, visual polish, accessibility and device QA
+5. Optimization, final QA and deployment

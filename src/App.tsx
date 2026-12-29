@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Stars, Sparkles } from '@react-three/drei'
 import { Physics } from '@react-three/rapier'
@@ -29,7 +29,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey, true)
   }, [togglePause])
 
-  const joyStart = (e: React.PointerEvent<HTMLDivElement>) => {
+  const joyStart = (e: PointerEvent<HTMLDivElement>) => {
     activePointer.current = e.pointerId
     e.currentTarget.setPointerCapture(e.pointerId)
     const r = e.currentTarget.getBoundingClientRect()

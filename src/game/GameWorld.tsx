@@ -371,8 +371,20 @@ function GDSubway() {
     <RigidBody type="fixed" colliders="cuboid" position={[0, 4, 0]}>
       <mesh visible={false}><boxGeometry args={[48, 8, 16]} /><meshBasicMaterial transparent opacity={0} /></mesh>
     </RigidBody>
-    <mesh castShadow receiveShadow position={[0, 4, 0]}>
-      <boxGeometry args={[48, 8, 16]} />
+    <mesh castShadow receiveShadow position={[0, 4, -7.8]}>
+      <boxGeometry args={[48, 8, 0.4]} />
+      <meshStandardMaterial color="#e7e6df" roughness={0.82} />
+    </mesh>
+    {[-23.8, 23.8].map(x => <mesh key={x} castShadow receiveShadow position={[x, 4, 0]}>
+      <boxGeometry args={[0.4, 8, 16]} />
+      <meshStandardMaterial color="#e7e6df" roughness={0.82} />
+    </mesh>)}
+    <mesh castShadow receiveShadow position={[0, 8.08, 0]}>
+      <boxGeometry args={[48.4, 0.35, 16.4]} />
+      <meshStandardMaterial color="#f0eee7" roughness={0.78} />
+    </mesh>
+    <mesh castShadow position={[0, 7.05, 8.02]}>
+      <boxGeometry args={[48, 1.85, 0.35]} />
       <meshStandardMaterial color="#e7e6df" roughness={0.82} />
     </mesh>
     {/* Long glass storefront elevation and slim dark structural mullions. */}
@@ -415,11 +427,11 @@ function GDSubway() {
       <cylinderGeometry args={[0.075, 0.075, 0.045, 12]} />
       <meshStandardMaterial color="#fff1cf" emissive="#ffdca3" emissiveIntensity={1.1} />
     </mesh>)}
-    <mesh castShadow position={[0, 8.35, 0.1]}>
-      <boxGeometry args={[28, 2.05, 0.5]} />
+    <mesh castShadow position={[0, 8.42, 8.22]}>
+      <boxGeometry args={[28, 1.6, 0.5]} />
       <meshStandardMaterial color="#1d2e31" roughness={0.38} metalness={0.2} />
     </mesh>
-    <Html position={[0, 8.35, 0.38]} center distanceFactor={30}>
+    <Html position={[0, 8.42, 8.52]} center distanceFactor={30}>
       <div style={{ display: "flex", alignItems: "center", gap: "9px", padding: "7px 18px", color: "#fff", background: "#182c30", border: "1px solid #d5c79a", boxShadow: "0 4px 18px #08151c88", font: "800 20px Arial,sans-serif", letterSpacing: ".12em", whiteSpace: "nowrap" }}>
         <span style={{ color: "#f5f1e8" }}>GD</span><span style={{ color: "#f28b32" }}>SUBWAY</span>
       </div>

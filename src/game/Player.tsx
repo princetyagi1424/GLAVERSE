@@ -15,6 +15,8 @@ export function Player({ active, move, onPosition }: Props) {
   const cameraTarget = useRef(new THREE.Vector3())
   const lookTarget = useRef(new THREE.Vector3())
   const positionClock = useRef(0)
+  const orbit = useRef({ yaw: 0, pitch: 0.08 })
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null)
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
@@ -25,12 +27,34 @@ export function Player({ active, move, onPosition }: Props) {
     }
     const up = (event: KeyboardEvent) => { keys.current[event.code] = false }
     const clear = () => { keys.current = {}; previousJump.current = false }
+    const pointerDown = (event: PointerEvent) => {
+      if (!(event.target instanceof HTMLCanvasElement)) return
+      drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
+    }
+    const pointerMove = (event: PointerEvent) => {
+      if (!drag.current || drag.current.id !== event.pointerId || !active) return
+      const dx = event.clientX - drag.current.x
+      const dy = event.clientY - drag.current.y
+      drag.current.x = event.clientX
+      drag.current.y = event.clientY
+      orbit.current.yaw -= dx * 0.004
+      orbit.current.pitch = THREE.MathUtils.clamp(orbit.current.pitch + dy * 0.003, -0.22, 0.48)
+    }
+    const pointerUp = (event: PointerEvent) => { if (drag.current?.id === event.pointerId) drag.current = null }
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
+    window.addEventListener('pointerdown', pointerDown)
+    window.addEventListener('pointermove', pointerMove)
+    window.addEventListener('pointerup', pointerUp)
+    window.addEventListener('pointercancel', pointerUp)
     window.addEventListener('blur', clear)
     return () => {
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
+      window.removeEventListener('pointerdown', pointerDown)
+      window.removeEventListener('pointermove', pointerMove)
+      window.removeEventListener('pointerup', pointerUp)
+      window.removeEventListener('pointercancel', pointerUp)
       window.removeEventListener('blur', clear)
     }
   }, [])
@@ -49,7 +73,8 @@ export function Player({ active, move, onPosition }: Props) {
       const key = keys.current
       const forward = (key.KeyW || key.ArrowUp ? 1 : 0) - (key.KeyS || key.ArrowDown ? 1 : 0) - move.y
       const side = (key.KeyD || key.ArrowRight ? 1 : 0) - (key.KeyA || key.ArrowLeft ? 1 : 0) + move.x
-      direction.current.set(side, 0, -forward)
+      const yaw = orbit.current.yaw
+      direction.current.set(side * Math.cos(yaw) - forward * Math.sin(yaw), 0, -side * Math.sin(yaw) - forward * Math.cos(yaw))
       if (direction.current.lengthSq() > 1) direction.current.normalize()
 
       const sprinting = key.ShiftLeft || key.ShiftRight
@@ -81,7 +106,11 @@ export function Player({ active, move, onPosition }: Props) {
       onPosition(position.x, position.z)
     }
     lookTarget.current.set(position.x, position.y + 0.95, position.z)
-    cameraTarget.current.set(position.x, position.y + 4.6, position.z + 7.2)
+    cameraTarget.current.set(
+      position.x + Math.sin(orbit.current.yaw) * 7.2,
+      position.y + 4.6 + orbit.current.pitch * 3,
+      position.z + Math.cos(orbit.current.yaw) * 7.2
+    )
     camera.position.lerp(cameraTarget.current, 1 - Math.exp(-4.2 * delta))
     camera.lookAt(lookTarget.current)
 

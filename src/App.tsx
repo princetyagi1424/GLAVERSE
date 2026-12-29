@@ -17,6 +17,8 @@ const LANDMARKS: Landmark[] = [
 ]
 export default function App() {
   const [screen, setScreen] = useState<Screen>('intro')
+  const [zone, setZone] = useState<'campus' | 'library'>('campus')
+  const [canExitLibrary, setCanExitLibrary] = useState(false)
   const [showMap, setShowMap] = useState(false)
   const [quality, setQuality] = useState<'balanced' | 'performance'>(() => window.matchMedia('(pointer: coarse)').matches ? 'performance' : 'balanced')
   const [move, setMove] = useState({ x: 0, y: 0 })
@@ -38,14 +40,26 @@ export default function App() {
 
   const start = useCallback(() => setScreen('playing'), [])
   const interact = useCallback(() => {
+    if (zone === 'library') {
+      setZone('campus')
+      setCanExitLibrary(false)
+      setDiscoveryMessage('RETURNED TO CAMPUS')
+      return
+    }
     if (!nearby) return
+    if (nearby.id === 'library') {
+      setDiscovered(current => current.includes('library') ? current : [...current, 'library'])
+      setZone('library')
+      setDiscoveryMessage('ENTERING CENTRAL LIBRARY')
+      return
+    }
     if (discovered.includes(nearby.id)) {
       setDiscoveryMessage(`Already discovered: ${nearby.name}`)
       return
     }
     setDiscovered(current => current.includes(nearby.id) ? current : [...current, nearby.id])
     setDiscoveryMessage(`LOCATION DISCOVERED · ${nearby.name}`)
-  }, [nearby, discovered])
+  }, [nearby, discovered, zone])
   const togglePause = useCallback(() => setScreen(current => current === 'playing' ? 'paused' : current === 'paused' ? 'playing' : current), [])
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -93,8 +107,14 @@ export default function App() {
         <Stars radius={100} depth={35} count={quality === 'balanced' ? 900 : 250} factor={2} fade speed={0.3} />
         <Sparkles count={quality === 'balanced' ? 55 : 15} scale={[100, 16, 100]} size={2} speed={0.12} opacity={0.28} />
         <Physics paused={screen !== 'playing'} gravity={[0, -9.81, 0]}>
-          <GameWorld onLocation={setLocation} />
-          <Player active={screen === 'playing'} move={move} onPosition={(x, z) => {
+          <GameWorld onLocation={setLocation} interior={zone === 'library'} />
+          <Player active={screen === 'playing'} move={move} zone={zone} onPosition={(x, z) => {
+            if (zone === 'library') {
+              setCanExitLibrary(Math.hypot(x, z - 5.5) < 2.8)
+              setLocation('Central Library · Interior')
+              return
+            }
+            setCanExitLibrary(false)
             const px = Math.max(4, Math.min(96, ((x + 60) / 120) * 100))
             const py = Math.max(4, Math.min(96, ((60 - z) / 120) * 100))
             setMapPosition({ x: px, y: py })
@@ -145,7 +165,7 @@ export default function App() {
       <div className="hud-bottom-left"><div className="objective-label">CAMPUS DISCOVERY · {discovered.length}/5</div><b>{discovered.length === 5 ? 'Campus explorer complete' : 'Discover the campus'}</b><span>{discovered.length === 5 ? 'You have explored every landmark.' : 'Find a landmark and interact to discover it.'}</span><div className="objective-progress"><span style={{ width: `${discovered.length * 20}%` }} /></div></div>
       <div className="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span><kbd>SPACE</kbd><span>Jump</span><kbd>SHIFT</kbd><span>Sprint</span><span className="look-help">E INTERACT · MOUSE DRAG TO LOOK</span></div><div className="look-hint">DRAG TO LOOK</div>
       <div className="joystick-wrap"><div ref={joystick} className="joystick" onPointerDown={joyStart} onPointerMove={joyMove} onPointerUp={joyEnd} onPointerCancel={joyEnd}><div className="joystick-knob" style={{ transform: `translate(${move.x * 34}px, ${move.y * 34}px)` }}/></div><span>MOVE</span></div>
-      {nearby && <button className="interact-button" onClick={interact}><span> E </span> EXPLORE {nearby.name.toUpperCase()}</button>}
+      {zone === 'library' ? (canExitLibrary && <button className="interact-button" onClick={interact}><span> E </span> EXIT TO CAMPUS</button>) : (nearby && <button className="interact-button" onClick={interact}><span> E </span> {nearby.id === 'library' ? 'ENTER CENTRAL LIBRARY' : `EXPLORE ${nearby.name.toUpperCase()}`}</button>)}
       {discoveryMessage && <div className="discovery-toast"><span>✦</span>{discoveryMessage}</div>}
       <button className="mobile-jump" aria-label="Jump" onPointerDown={event => { event.preventDefault(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true })) }} onPointerUp={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))} onPointerCancel={() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }))}>JUMP</button>
       {showMap && <div className="map-panel"><div className="map-heading"><b>CAMPUS MAP</b><button aria-label="Close map" onClick={() => setShowMap(false)}><X size={16}/></button></div><div className="map-art"><div className="map-road road-a"/><div className="map-road road-b"/><div className="map-building map-library">LIBRARY</div><div className="map-building map-hall">ACADEMIC<br/>BLOCK</div><div className="map-building map-cafe">CAFÉ</div><div className="map-building map-auditorium">AUDITORIUM</div><div className="map-building map-plaza">PLAZA</div><div className="map-player" style={{ left: `${mapPosition.x}%`, top: `${mapPosition.y}%` }}>●</div></div><small>{discovered.length}/5 locations discovered · Progress saved on this device.</small></div>}

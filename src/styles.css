@@ -4,3 +4,5 @@
 @media(hover:none) and (pointer:coarse){.control-hint{display:none}}
 .world-label{padding:5px 9px;border:1px solid rgba(190,230,222,.45);border-radius:4px;background:rgba(8,28,39,.88);color:#dff7ef;font:700 10px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.12em;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.22);pointer-events:none}
 .map-player{transform:translate(-50%,-50%);z-index:5;transition:left .18s linear,top .18s linear;line-height:1}.map-auditorium{width:70px;height:34px;right:18px;bottom:22px}.map-plaza{width:42px;height:30px;left:42%;top:42%;border-radius:50%;background:#b9c7ae}
+.look-help{margin-left:8px;padding-left:12px;border-left:1px solid rgba(255,255,255,.16);font:9px "DM Mono",monospace;letter-spacing:.08em;color:#9bdacb}.look-hint{display:none}
+@media(max-width:700px){.look-hint{display:block;position:absolute;right:18px;bottom:142px;padding:8px 11px;border:1px solid rgba(255,255,255,.15);border-radius:7px;background:rgba(5,17,27,.58);color:#b6e8dc;font:9px "DM Mono",monospace;letter-spacing:.1em;backdrop-filter:blur(10px)}}

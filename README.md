@@ -31,6 +31,7 @@ A browser-based 3D campus exploration experience built with React, TypeScript, V
 - Explorable Central Library reading hall with enter/exit transitions
 - Academic Block classroom interior with a real doorway opening, collision-aware walls, desks and smart board
 - One-time class attendance mission with local progress persistence
+- Explorable cafeteria food court with counter, seating, daily meal reward and locally saved campus tokens
 - Timed 20-second library study sprint with locally saved session count
 - GitHub Actions TypeScript + Vite production build check
 

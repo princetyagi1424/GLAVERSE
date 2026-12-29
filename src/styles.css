@@ -27,3 +27,12 @@
 .cafeteria-world-label{border-color:rgba(255,214,164,.7);color:#ffe0b8;background:rgba(49,30,20,.92)}
 
 .map-sports{width:72px;height:44px;right:8px;top:6px;background:#a5b78a;border-radius:3px;border-style:dashed}
+
+/* Keep the schematic map aligned to the current 260m world-coordinate frame. */
+.map-library{left:58%;top:61%;right:auto;bottom:auto;transform:translate(-50%,-50%)}
+.map-hall{left:42%;top:60%;right:auto;bottom:auto;transform:translate(-50%,-50%)}
+.map-admin{left:50%;top:34%;right:auto;bottom:auto;transform:translate(-50%,-50%)}
+.map-cafe{left:42%;top:40%;right:auto;bottom:auto;transform:translate(-50%,-50%)}
+.map-auditorium{left:58%;top:39%;right:auto;bottom:auto;transform:translate(-50%,-50%)}
+.map-plaza{left:50%;top:52%;right:auto;bottom:auto;transform:translate(-50%,-50%)}
+.map-sports{left:73%;top:75%;right:auto;bottom:auto;transform:translate(-50%,-50%)}

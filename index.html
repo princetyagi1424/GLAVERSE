@@ -264,7 +264,8 @@ syncGateHud();
 
 function resetPlayer(){
  player.root.position.set(0,0,12);player.root.rotation.y=Math.PI;player.yaw=Math.PI;
- player.verticalVelocity=0;player.grounded=true;
+ player.velocity.set(0,0,0);player.verticalVelocity=0;player.grounded=true;
+ player.phase=0;player.landingSquash=0;player.body.position.y=0;
  cameraState.yawTarget=0;cameraState.pitchTarget=THREE.MathUtils.degToRad(18);cameraState.distanceTarget=6.5;
  showToast('Player reset at Main Gate entrance');
 }
@@ -451,6 +452,7 @@ function movePlayer(dt){
  const airborne=!player.grounded;
  player.landingSquash=Math.max(0,player.landingSquash-dt*5.5);
  const squash=player.landingSquash;
+ if(actualSpeed>0.18)player.phase+=dt*THREE.MathUtils.lerp(7.2,12.8,speedBlend);
 
  if(airborne){
   player.body.position.y=0;

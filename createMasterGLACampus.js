@@ -226,7 +226,7 @@ export function createMasterGLACampus(camera, controls) {
 
   const whiteWall = new THREE.MeshStandardMaterial({ color: 0xf8f9fb, bumpMap: stuccoBump, bumpScale: 0.01, roughness: 0.72 });
   const trimStone = new THREE.MeshStandardMaterial({ color: 0xe3e7ee, bumpMap: stuccoBump, bumpScale: 0.008, roughness: 0.68 });
-  const blackGranite = new THREE.MeshStandardMaterial({ map: graniteMap, bumpMap: graniteMap, bumpScale: 0.005, roughness: 0.2, metalness: 0.25 });
+  const blackGranite = new THREE.MeshStandardMaterial({ map: graniteMap, bumpMap: graniteMap, bumpScale: 0.005, roughness: 0.22, metalness: 0.25 });
   const graniteGroove = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.4, metalness: 0.2 });
   const ironBlue = new THREE.MeshStandardMaterial({ color: 0x244975, roughness: 0.32, metalness: 0.72 });
   const signBlue3D = new THREE.MeshStandardMaterial({ color: 0x0a41b5, roughness: 0.24, metalness: 0.45 });
@@ -303,7 +303,7 @@ busGroup.add(w);
 });
 campusGroup.add(busGroup);
 
-// Across-Highway Local Shops/Dhaba Stalls (Seen at top of Aerial View 1!)
+// Across-Highway Local Shops/Dhaba Stalls (Seen at top of campus overview 1!)
 [-18, -6, 8, 20].forEach((sx, i) => {
 const shop = new THREE.Group();
 shop.position.set(sx, 0, 41.0);
@@ -804,7 +804,7 @@ addBox(adminGroup, 6.8, 5.8, 0.32, 0, 2.9, 6.8, glassMat);
 addBox(adminGroup, 7.25, 0.22, 0.42, 0, 5.95, 6.75, trimStone);
 addBox(adminGroup, 0.18, 5.9, 0.38, -3.55, 2.95, 6.75, trimStone);
 addBox(adminGroup, 0.18, 5.9, 0.38, 3.55, 2.95, 6.75, trimStone);
-addBox(adminGroup, 7.0, 0.24, 0.75, 0, 0.12, 7.15, adminStepMat);
+addBox(adminGroup, 7.0, 0.24, 0.75, 0, 0.12, 7.15, trimStone);
 
 const crestMesh = new THREE.Mesh(
 new THREE.PlaneGeometry(2.6, 2.6),
@@ -1028,6 +1028,8 @@ function clampPlayerPosition(pos) {
   // The front steps remain walkable; the solid building footprint remains blocked.
   resolveRect(-8.5, -172.0, 3.5, 11.0, 24.0);
   resolveRect(8.5, -172.0, 3.5, 11.0, 24.0);
+  resolveRect(-5.2, -159.8, 1.4, 2.4, 24.0);
+  resolveRect(5.2, -159.8, 1.4, 2.4, 24.0);
   resolveRect(0.0, -180.4, 5.0, 2.6, 24.0);
   resolveOrientedRect(-21.0, -167.8, 11.6, 8.4, 0.38, 24.0);
   resolveOrientedRect(21.0, -167.8, 11.6, 8.4, -0.38, 24.0);

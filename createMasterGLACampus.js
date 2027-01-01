@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // ============================================================================
 // 1. PROCEDURAL PBR TEXTURES & CANVAS GRAPHICS
@@ -69,46 +70,6 @@ function createSignTex(bg, fg, border, lines, fontSize = 54, w = 1024, h = 512) 
   return tex;
 }
 
-function createWaypointTex(label) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, 512, 256);
-
-  // Orange 3D Chevron Arrow (Exact match to GLA 360 Tour UI!)
-  ctx.fillStyle = '#ff7b00';
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.moveTo(256, 24);
-  ctx.lineTo(326, 94);
-  ctx.lineTo(292, 94);
-  ctx.lineTo(292, 134);
-  ctx.lineTo(220, 134);
-  ctx.lineTo(220, 94);
-  ctx.lineTo(186, 94);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // Dark pill background for crisp text readability
-  ctx.fillStyle = 'rgba(15, 23, 35, 0.78)';
-  ctx.beginPath();
-  ctx.roundRect(40, 152, 432, 64, 16);
-  ctx.fill();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 30px Arial, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(label, 256, 184);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.anisotropy = 8;
-  return tex;
-}
-
 function createGLACrestTex() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -174,10 +135,10 @@ export function setupMasterEnvironment(scene, renderer) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.1;
 
   scene.background = new THREE.Color(0x9ec7eb);
-  scene.fog = new THREE.Fog(0xd8e8f5, 110, 380);
+  scene.fog = new THREE.Fog(0xdceaf7, 190, 460);
 
   const skyGeo = new THREE.SphereGeometry(360, 32, 20);
   const skyMat = new THREE.ShaderMaterial({
@@ -185,7 +146,7 @@ export function setupMasterEnvironment(scene, renderer) {
     depthWrite: false,
     fog: false,
     uniforms: {
-      topColor: { value: new THREE.Color(0x4787c7) },
+      topColor: { value: new THREE.Color(0x3b7ec4) },
       horizonColor: { value: new THREE.Color(0xdceaf6) },
       bottomColor: { value: new THREE.Color(0xcfdbe5) },
     },
@@ -228,8 +189,24 @@ export function setupMasterEnvironment(scene, renderer) {
   sunLight.shadow.camera.right = d;
   sunLight.shadow.camera.top = d;
   sunLight.shadow.camera.bottom = -d;
-  sunLight.shadow.bias = -0.0004;
+  sunLight.shadow.bias = -0.00035;
+  sunLight.shadow.normalBias = 0.025;
   scene.add(sunLight);
+
+  // Procedural image-based lighting for PBR glass, granite and metal.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const roomEnvironment = new RoomEnvironment();
+  const environmentTarget = pmrem.fromScene(roomEnvironment, 0.04);
+  scene.environment = environmentTarget.texture;
+  roomEnvironment.traverse((object) => {
+    if (object.geometry) object.geometry.dispose();
+    if (object.material) {
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      materials.forEach((material) => material.dispose());
+    }
+  });
+  pmrem.dispose();
 }
 
 // ============================================================================
@@ -755,27 +732,8 @@ for (let wz = -18; wz <= 18; wz += 6) {
 campusGroup.add(acadBlock);
 
 // ==========================================================================
-// 5. INTERACTIVE 3D GROUND NAVIGATION ARROWS (EXACT MATCH TO GLA 360 TOUR!)
-// ==========================================================================
-const waypoints = [
-{ label: 'Way To Administrative Block', pos: [0, 1.2, -116], camPos: [0, 3.2, -112], target: [0, 6.0, -165] },
-{ label: 'Way To Outside', pos: [-5.5, 1.2, -16], camPos: [-4.5, 2.6, 14], target: [0, 4.5, 0] },
-{ label: 'Way To ATM', pos: [14.5, 1.2, -124], camPos: [16.0, 2.6, -88], target: [30.0, 2.4, -88] },
-{ label: 'Way To Cafeteria-1', pos: [-14.5, 1.2, -28], camPos: [-16.0, 2.6, -28], target: [-30.0, 2.4, -28] },
-];
+// Ground navigation arrows removed; player movement is the navigation system.
 
-const waypointMeshes = [];
-waypoints.forEach((wp) => {
-const spriteMat = new THREE.SpriteMaterial({ map: createWaypointTex(wp.label), transparent: true, depthTest: false });
-const sprite = new THREE.Sprite(spriteMat);
-sprite.position.set(...wp.pos);
-sprite.scale.set(4.8, 2.4, 1);
-sprite.userData = wp;
-campusGroup.add(sprite);
-waypointMeshes.push(sprite);
-});
-
-// ==========================================================================
 // 6. ARTICULATED WALKING STUDENTS + REAL-TIME UPDATE & FLY-TO NAVIGATION
 // ==========================================================================
 const students = [];
@@ -819,22 +777,6 @@ students.push(st);
 
 let gatesOpen = true;
 let elapsed = 0;
-let flyTarget = null;
-
-function flyToPreset(camArr, lookArr, duration = 3.8) {
-  flyTarget = {
-    fromCam: camera.position.clone(),
-    fromLook: controls.target.clone(),
-    cam: new THREE.Vector3(...camArr),
-    look: new THREE.Vector3(...lookArr),
-    elapsed: 0,
-    duration: Math.max(0.25, duration)
-  };
-}
-
-function cancelFlyTo() {
-  flyTarget = null;
-}
 
 function toggleGates(forceOpen) {
   gatesOpen = typeof forceOpen === 'boolean' ? forceOpen : !gatesOpen;
@@ -877,23 +819,11 @@ st.rotation.y = Math.PI;
 }
 });
 
-// 5. Time-based smooth camera Fly-To Transition (smoothstep easing).
-if (flyTarget && camera && controls) {
-  flyTarget.elapsed += dt;
-  const t = THREE.MathUtils.clamp(flyTarget.elapsed / flyTarget.duration, 0, 1);
-  const ease = t * t * (3 - 2 * t);
-  camera.position.lerpVectors(flyTarget.fromCam, flyTarget.cam, ease);
-  controls.target.lerpVectors(flyTarget.fromLook, flyTarget.look, ease);
-  if (t >= 1) {
-    camera.position.copy(flyTarget.cam);
-    controls.target.copy(flyTarget.look);
-    flyTarget = null;
-  }
-}
+
 }
 
 function clampPlayerPosition(pos) {
-  const radius = 0.62;
+  const radius = 0.46;
   pos.x = THREE.MathUtils.clamp(pos.x, -68.0, 68.0);
   pos.z = THREE.MathUtils.clamp(pos.z, -194.0, 60.0);
 
@@ -952,10 +882,18 @@ function clampPlayerPosition(pos) {
     pos.x = pos.x >= 0 ? 1.55 : -1.55;
   }
 
+  // Closed iron gate leaves block player passage until the doors swing open.
+  if (!gatesOpen && (!Number.isFinite(pos.y) || pos.y < 2.9) &&
+      Math.abs(pos.z - 0.42) < radius + 0.08 &&
+      Math.abs(pos.x) > 1.45 && Math.abs(pos.x) < 10.55) {
+    pos.z = pos.z >= 0.42 ? 0.42 + radius + 0.08 : 0.42 - radius - 0.08;
+  }
+
   // Main gate pillars + security structures (their full upper height is solid).
   resolveRect(-12.05, 0.0, 1.95, 1.29, 11.5);
   resolveRect(0.0, 0.0, 1.34, 1.29, 11.5);
   resolveRect(11.2, 0.0, 1.19, 1.29, 11.5);
+  resolveRect(-8.6, -3.8, 1.65, 2.0, 5.0);
   resolveRect(8.6, -3.8, 1.65, 2.0, 5.0);
 
   // Cafeteria-1 and ATM/Bank walls; aerial cameras remain clear above roof height.
@@ -989,5 +927,5 @@ function clampPlayerPosition(pos) {
   pos.z = THREE.MathUtils.clamp(pos.z, -194.0, 60.0);
 }
 
-return { campusGroup, waypointMeshes, toggleGates, flyToPreset, updateCampus, clampPlayerPosition, getGatesOpen: () => gatesOpen, getIsFlying: () => Boolean(flyTarget), cancelFlyTo };
+return { campusGroup, toggleGates, updateCampus, clampPlayerPosition, getGatesOpen: () => gatesOpen };
 }

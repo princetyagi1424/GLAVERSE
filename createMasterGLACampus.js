@@ -877,8 +877,8 @@ function clampPlayerPosition(pos) {
   pos.z = THREE.MathUtils.clamp(pos.z, -154.0, 22.0);
 
   // Keep the player in either carriageway, never inside the raised centre divider.
-  if (pos.z < -7.0 && pos.z > -110.0 && Math.abs(pos.x) < 1.25) {
-    pos.x = pos.x >= 0 ? 1.25 : -1.25;
+  if (pos.z < -7.0 && pos.z > -110.0 && Math.abs(pos.x) < 1.5) {
+    pos.x = pos.x >= 0 ? 1.5 : -1.5;
   }
 
   // Axis-aligned exclusion zones for solid architectural footprints.
@@ -901,10 +901,10 @@ function clampPlayerPosition(pos) {
   };
 
   // Three granite gate pillars and the two security structures.
-  resolveRect(-11.2, 0.0, 1.19, 1.29);
+  // The left pillar and attached guard room share one continuous exclusion footprint.
+  resolveRect(-12.05, 0.0, 1.95, 1.29);
   resolveRect(0.0, 0.0, 1.34, 1.29);
   resolveRect(11.2, 0.0, 1.19, 1.29);
-  resolveRect(-13.1, 0.0, 0.9, 1.15);
   resolveRect(8.6, -3.8, 1.35, 1.7);
 
   // Building footprints at Cafeteria-1 and the ATM / Bank.

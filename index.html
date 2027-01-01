@@ -29,6 +29,23 @@ button.primary{background:#174b88;border-color:#b5d4ea}
 #loading small{display:block;margin-top:9px;font-size:10px;font-weight:600;letter-spacing:.06em;color:#5c706c}
 #loading.hide{opacity:0;pointer-events:none}
 @media(max-width:650px){.topbar{top:10px;left:10px;right:10px}.brand{font-size:9px;padding:9px}.place{font-size:8px;padding:9px}.bottombar{left:10px;right:10px;bottom:10px}.help{font-size:8px;padding:8px}.actions{gap:5px}button{font-size:8px;padding:10px 9px}}
+
+/* Campus quick navigation */
+.quick-panel{position:absolute;z-index:5;top:82px;right:18px;width:238px;padding:13px;border:1px solid rgba(229,241,239,.24);border-radius:15px;background:rgba(9,22,27,.82);box-shadow:0 16px 42px rgba(0,0,0,.24);backdrop-filter:blur(14px);color:#edf6f2;pointer-events:auto}
+.quick-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;font-size:10px;font-weight:900;letter-spacing:.16em}
+.quick-head small{font-size:8px;color:#9ec9b6;letter-spacing:.12em}
+.quick-jumps{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.quick-panel button{padding:10px 8px;border-radius:9px;font-size:8px;letter-spacing:.08em;line-height:1.25}
+.quick-panel button:hover{background:#24554d}
+.quick-panel .wide{grid-column:1/-1}
+.zoom-caption{display:flex;justify-content:space-between;align-items:center;margin:13px 2px 7px;color:#b9cbc5;font-size:8px;font-weight:900;letter-spacing:.14em}
+.zoom-control{display:grid;grid-template-columns:30px 1fr 30px;align-items:center;gap:7px}
+.zoom-control button{padding:7px 0;font-size:14px;line-height:1}
+.zoom-control input{width:100%;accent-color:#81c6a1;cursor:pointer}
+.quick-panel .gate-toggle{margin-top:10px;width:100%;background:rgba(37,87,69,.8);border-color:rgba(157,226,183,.45)}
+.quick-panel .gate-toggle.closed{background:rgba(94,47,42,.84);border-color:rgba(255,185,158,.4)}
+@media(max-width:720px){.quick-panel{top:66px;right:8px;width:174px;padding:9px;border-radius:12px}.quick-head{font-size:8px;margin-bottom:8px}.quick-panel button{font-size:7px;padding:8px 5px}.zoom-caption{margin-top:9px;font-size:7px}.zoom-control{grid-template-columns:25px 1fr 25px;gap:4px}.zoom-control button{font-size:12px;padding:6px 0}.bottombar{right:8px;left:8px}.help{max-width:55%;font-size:7px}}
+
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -41,12 +58,31 @@ button.primary{background:#174b88;border-color:#b5d4ea}
     <div class="brand">GLAVERSE <span>/ MAIN GATE</span></div>
     <div class="place" id="locationBadge">GLA UNIVERSITY • MAIN GATE</div>
   </header>
+
+  <aside class="quick-panel" aria-label="GLA campus quick navigation">
+    <div class="quick-head"><span>CAMPUS NAVIGATION</span><small>LIVE</small></div>
+    <div class="quick-jumps">
+      <button type="button" data-jump="admin">ADMIN BLOCK</button>
+      <button type="button" data-jump="outside">OUTSIDE GATE</button>
+      <button type="button" data-jump="atm">ATM & BANK</button>
+      <button type="button" data-jump="cafe">CAFETERIA-1</button>
+      <button type="button" class="wide" data-jump="gate">MAIN GATE VIEW</button>
+    </div>
+    <div class="zoom-caption"><span>CAMERA ZOOM</span><span id="zoomReadout">26m</span></div>
+    <div class="zoom-control">
+      <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+      <input id="zoomRange" type="range" min="8" max="110" step="1" value="26" aria-label="Camera zoom distance">
+      <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+    </div>
+    <button type="button" id="toggleGates" class="gate-toggle wide">GATES: OPEN · E</button>
+  </aside>
+
   <footer class="bottombar">
     <div class="help"><strong>DRAG</strong> LOOK AROUND &nbsp;·&nbsp; <strong>SCROLL</strong> ZOOM<br><strong>W A S D</strong> WALK &nbsp;·&nbsp; <strong>E</strong> GATES &nbsp;·&nbsp; <strong>R</strong> RESET</div>
     <div class="actions"><button id="enterCampus" class="primary">ENTER CAMPUS</button><button id="resetView">RESET VIEW</button></div>
   </footer>
   <div id="toast" role="status" aria-live="polite"></div>
-  <div id="loading">RECONSTRUCTING GLA MAIN GATE<small>Loading architectural geometry, surfaces and daylight…</small></div>
+  <div id="loading">LOADING GLA CAMPUS WORLD<small>Preparing architecture, animation and interactive navigation…</small></div>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -82,6 +118,97 @@ const {
 } = campusRuntime;
 scene.add(campusGroup);
 
+// 3D ground navigation markers are part of the world and have independent raycast targets.
+function createGroundNavigation(sceneRoot) {
+  const navGroup = new THREE.Group();
+  navGroup.name = "GLA_Ground_Navigation_Arrows";
+  const pickTargets = [];
+  const entries = [
+    { key:"admin", label:"WAY TO ADMINISTRATIVE BLOCK", x:-5.2, z:-16.0, angle:0 },
+    { key:"outside", label:"WAY TO OUTSIDE", x:-5.2, z:-7.1, angle:Math.PI },
+    { key:"cafe", label:"WAY TO CAFETERIA-1", x:-9.1, z:-29.0, angle:-Math.PI/2 },
+    { key:"atm", label:"WAY TO ATM", x:9.1, z:-82.0, angle:Math.PI/2 }
+  ];
+  entries.forEach((entry) => {
+    const marker = new THREE.Group();
+    marker.position.set(entry.x, 0, entry.z);
+    marker.rotation.y = entry.angle;
+
+    const pad = new THREE.Mesh(
+      new THREE.CircleGeometry(1.55, 40),
+      new THREE.MeshBasicMaterial({ color:0x082f2d, transparent:true, opacity:0.82, depthWrite:false, side:THREE.DoubleSide })
+    );
+    pad.rotation.x = -Math.PI/2;
+    pad.position.y = 0.075;
+    pad.renderOrder = 5;
+    pad.userData.navKey = entry.key;
+    marker.add(pad);
+    pickTargets.push(pad);
+
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(1.36, 1.48, 40),
+      new THREE.MeshBasicMaterial({ color:0x86d8ad, transparent:true, opacity:0.95, side:THREE.DoubleSide, depthWrite:false })
+    );
+    ring.rotation.x = -Math.PI/2;
+    ring.position.y = 0.095;
+    ring.userData.navKey = entry.key;
+    marker.add(ring);
+    pickTargets.push(ring);
+
+    const arrowShape = new THREE.Shape();
+    arrowShape.moveTo(0, 1.9);
+    arrowShape.lineTo(0.95, 0.55);
+    arrowShape.lineTo(0.38, 0.55);
+    arrowShape.lineTo(0.38, -1.1);
+    arrowShape.lineTo(-0.38, -1.1);
+    arrowShape.lineTo(-0.38, 0.55);
+    arrowShape.lineTo(-0.95, 0.55);
+    arrowShape.closePath();
+    const arrow = new THREE.Mesh(
+      new THREE.ShapeGeometry(arrowShape),
+      new THREE.MeshBasicMaterial({ color:0xe1fff0, side:THREE.DoubleSide, depthWrite:false })
+    );
+    arrow.geometry.rotateX(-Math.PI/2);
+    arrow.position.y = 0.13;
+    arrow.renderOrder = 6;
+    arrow.userData.navKey = entry.key;
+    marker.add(arrow);
+    pickTargets.push(arrow);
+
+    const labelCanvas = document.createElement("canvas");
+    labelCanvas.width = 1024;
+    labelCanvas.height = 160;
+    const ctx = labelCanvas.getContext("2d");
+    ctx.fillStyle = "rgba(7,22,25,0.96)";
+    ctx.fillRect(0,0,1024,160);
+    ctx.strokeStyle = "#8cdcb4";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(8,8,1008,144);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 49px Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(entry.label,512,82);
+    const labelTex = new THREE.CanvasTexture(labelCanvas);
+    labelTex.colorSpace = THREE.SRGBColorSpace;
+    const label = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.2,0.82),
+      new THREE.MeshBasicMaterial({ map:labelTex, transparent:true, side:THREE.DoubleSide, depthWrite:false })
+    );
+    label.rotation.x = -Math.PI/2;
+    label.position.set(0,0.105,-2.6);
+    label.renderOrder = 6;
+    label.userData.navKey = entry.key;
+    marker.add(label);
+    pickTargets.push(label);
+
+    navGroup.add(marker);
+  });
+  sceneRoot.add(navGroup);
+  return { group:navGroup, pickTargets };
+}
+const groundNavigation = createGroundNavigation(scene);
+
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 5.1, 0);
 controls.enableDamping = true;
@@ -89,7 +216,7 @@ controls.dampingFactor = 0.065;
 controls.enablePan = true;
 controls.panSpeed = 0.55;
 controls.minDistance = 7.5;
-controls.maxDistance = 53;
+controls.maxDistance = 110;
 controls.minPolarAngle = 0.48;
 controls.maxPolarAngle = 1.48;
 controls.maxAzimuthAngle = 1.35;
@@ -127,11 +254,79 @@ function glideIntoCampus(){
   );
   showToast('Entering GLA Central Campus');
 }
+function syncGateButton(){
+  const button=document.getElementById('toggleGates');
+  const opened=getGatesOpen();
+  button.textContent=opened?'GATES: OPEN · E':'GATES: CLOSED · E';
+  button.classList.toggle('closed',!opened);
+}
 function enterCampus(){
   toggleGates(true);
+  syncGateButton();
   glideIntoCampus();
 }
 document.getElementById('enterCampus').addEventListener('click',enterCampus);
+document.getElementById('toggleGates').addEventListener('click',()=>{
+  toggleGates();
+  syncGateButton();
+  showToast(getGatesOpen()?'Main gates opening':'Main gates closing');
+});
+syncGateButton();
+
+const zoomRange=document.getElementById('zoomRange');
+const zoomReadout=document.getElementById('zoomReadout');
+function setZoomDistance(distance){
+  const next=THREE.MathUtils.clamp(distance,Number(zoomRange.min),Number(zoomRange.max));
+  const direction=camera.position.clone().sub(controls.target).normalize();
+  if(tween){tween=null;controls.enabled=true;}
+  camera.position.copy(controls.target.clone().addScaledVector(direction,next));
+  controls.update();
+  zoomRange.value=String(Math.round(next));
+  zoomReadout.textContent=Math.round(next)+'m';
+}
+zoomRange.addEventListener('input',()=>setZoomDistance(Number(zoomRange.value)));
+document.getElementById('zoomOut').addEventListener('click',()=>setZoomDistance(camera.position.distanceTo(controls.target)+5));
+document.getElementById('zoomIn').addEventListener('click',()=>setZoomDistance(camera.position.distanceTo(controls.target)-5));
+
+const jumpTargets={
+  admin:{position:new THREE.Vector3(-5.4,7.2,-116),target:new THREE.Vector3(-3.5,3.0,-132),duration:5.2,control:new THREE.Vector3(-7.0,8.2,-54),message:'Administrative Block · Central Roundabout'},
+  outside:{position:new THREE.Vector3(-5.4,7.0,27),target:new THREE.Vector3(-5.4,3.5,7),duration:4.2,control:new THREE.Vector3(-6.0,10.0,2),message:'Outside Gate · NH-19 Highway'},
+  cafe:{position:new THREE.Vector3(-20.5,8.0,-16),target:new THREE.Vector3(-28,3.0,-28),duration:4.2,control:new THREE.Vector3(-14.0,11.0,-18),message:'Cafeteria-1'},
+  atm:{position:new THREE.Vector3(19.0,8.0,-69),target:new THREE.Vector3(28,3.0,-85),duration:4.2,control:new THREE.Vector3(13.0,11.0,-72),message:'ATM & Bank'}
+};
+function navigateTo(key){
+  if(key==='gate'){resetCamera();return;}
+  const target=jumpTargets[key];
+  if(!target)return;
+  if(key==='admin')toggleGates(true);
+  if(key==='outside')toggleGates(true);
+  syncGateButton();
+  flyTo(target.position,target.target,target.duration,target.control);
+  showToast('Navigating to '+target.message);
+}
+document.querySelectorAll('[data-jump]').forEach(button=>{
+  button.addEventListener('click',()=>navigateTo(button.dataset.jump));
+});
+
+// Raycast ground arrows on pointer taps; camera drags remain OrbitControls gestures.
+const navRaycaster=new THREE.Raycaster();
+const navPointer=new THREE.Vector2();
+let navPointerDown=null;
+renderer.domElement.addEventListener('pointerdown',event=>{
+  navPointerDown={x:event.clientX,y:event.clientY};
+});
+renderer.domElement.addEventListener('pointerup',event=>{
+  if(!navPointerDown)return;
+  const moved=Math.hypot(event.clientX-navPointerDown.x,event.clientY-navPointerDown.y);
+  navPointerDown=null;
+  if(moved>7)return;
+  const rect=renderer.domElement.getBoundingClientRect();
+  navPointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+  navPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+  navRaycaster.setFromCamera(navPointer,camera);
+  const hit=navRaycaster.intersectObjects(groundNavigation.pickTargets,false)[0];
+  if(hit&&hit.object.userData.navKey)navigateTo(hit.object.userData.navKey);
+});
 function resetCamera(){
   flyTo(initialCamera,initialTarget,4.0,new THREE.Vector3(-7.0,7.8,2.0));
   showToast('Front entrance view restored');
@@ -147,6 +342,7 @@ addEventListener('keydown',e=>{
   if(k==='r')resetCamera();
   if(k==='e'&&!e.repeat){
     const opened=toggleGates();
+    syncGateButton();
     if(opened) glideIntoCampus();
     else showToast('Main gates closing');
   }
@@ -221,13 +417,18 @@ function updateTween(dt){
   if(t>=1){tween=null;controls.enabled=true;controls.update();}
 }
 function updateLocationTracker(){
-  const z=camera.position.z;
-  const label=z>-15
-    ? 'GLA UNIVERSITY • MAIN GATE'
-    : z>-95
-      ? 'CENTRAL AVENUE • CAMPUS DRIVEWAY'
-      : 'ADMIN BLOCK • CENTRAL ROUNDABOUT';
+  const p=camera.position;
+  const nearCafe=Math.hypot(p.x+28,p.z+28)<20;
+  const nearAtm=Math.hypot(p.x-28,p.z+85)<20;
+  const label=nearCafe?'CAFETERIA-1 • FOOD COURT'
+    :nearAtm?'ATM & BANK • STUDENT CENTRE'
+    :p.z>-15?'GLA UNIVERSITY • MAIN GATE'
+    :p.z>-108?'CENTRAL AVENUE • CAMPUS DRIVEWAY'
+    :'ADMIN BLOCK • CENTRAL ROUNDABOUT';
   locationBadge.textContent=label;
+  const distance=camera.position.distanceTo(controls.target);
+  zoomRange.value=String(Math.round(THREE.MathUtils.clamp(distance,8,110)));
+  zoomReadout.textContent=Math.round(distance)+'m';
 }
 
 function animate(){
@@ -239,6 +440,11 @@ function animate(){
   controls.update();
   updateLocationTracker();
   renderer.render(scene,camera);
+  if(!hasRendered){
+    hasRendered=true;
+    loadingNode.classList.add('hide');
+    setTimeout(()=>loadingNode.remove(),600);
+  }
 }
 function resize(){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
@@ -247,7 +453,7 @@ function resize(){
 }
 addEventListener('resize',resize);
 renderer.compile(scene,camera);
-loadingNode.classList.add('hide');setTimeout(()=>loadingNode.remove(),600);
+let hasRendered=false;
 animate();
 
 </script>

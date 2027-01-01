@@ -46,6 +46,43 @@ button.primary{background:#174b88;border-color:#b5d4ea}
 .quick-panel .gate-toggle.closed{background:rgba(94,47,42,.84);border-color:rgba(255,185,158,.4)}
 @media(max-width:720px){.quick-panel{top:66px;right:8px;width:174px;padding:9px;border-radius:12px}.quick-head{font-size:8px;margin-bottom:8px}.quick-panel button{font-size:7px;padding:8px 5px}.zoom-caption{margin-top:9px;font-size:7px}.zoom-control{grid-template-columns:25px 1fr 25px;gap:4px}.zoom-control button{font-size:12px;padding:6px 0}.bottombar{right:8px;left:8px}.help{max-width:55%;font-size:7px}}
 
+
+.quick-panel{max-height:calc(100dvh - 112px);overflow:auto;overscroll-behavior:contain}
+.quick-panel::-webkit-scrollbar{width:4px}
+.quick-panel::-webkit-scrollbar-thumb{background:#ffffff30;border-radius:8px}
+.aerial-actions{display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px}
+.quick-panel .aerial-btn{width:100%;background:rgba(27,65,83,.88);border-color:rgba(135,196,230,.42);font-size:8px}
+.quick-panel .aerial-btn:hover{background:#275a75}
+#zoomRange{touch-action:pan-y}
+.joystick{display:none;position:absolute;z-index:5;left:15px;bottom:calc(92px + env(safe-area-inset-bottom));width:120px;align-items:center;justify-content:center;pointer-events:auto;user-select:none;-webkit-user-select:none;touch-action:none}
+.joystick-label{position:absolute;top:-17px;left:0;right:0;text-align:center;color:#eff8f4;font-size:8px;font-weight:900;letter-spacing:.2em;text-shadow:0 2px 6px #000}
+.joystick-base{position:relative;width:112px;height:112px;border:1px solid rgba(255,255,255,.34);border-radius:50%;background:radial-gradient(circle,rgba(122,171,157,.17),rgba(8,24,28,.58));box-shadow:0 10px 28px #0005,inset 0 0 24px #ffffff12;backdrop-filter:blur(8px);touch-action:none}
+.joystick-base:before,.joystick-base:after{content:"";position:absolute;background:#ffffff18;pointer-events:none}
+.joystick-base:before{left:50%;top:12%;bottom:12%;width:1px}
+.joystick-base:after{top:50%;left:12%;right:12%;height:1px}
+.joystick-knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border:1px solid rgba(255,255,255,.56);border-radius:50%;background:linear-gradient(145deg,rgba(194,231,216,.82),rgba(48,111,94,.84));box-shadow:0 5px 16px #0008,inset 0 1px 3px #ffffff80;transform:translate(0,0);will-change:transform;pointer-events:none}
+@media (pointer:coarse),(max-width:760px){
+  .joystick{display:flex}
+  .quick-panel{top:66px;right:8px;width:min(194px,52vw);padding:9px}
+  .quick-jumps{gap:5px}
+  .quick-panel button{font-size:7px;padding:8px 5px}
+  .quick-panel .aerial-btn{font-size:7px}
+  .quick-head{font-size:8px;margin-bottom:8px}
+  .zoom-caption{margin-top:9px;font-size:7px}
+  .zoom-control{grid-template-columns:25px 1fr 25px;gap:4px}
+  .zoom-control button{font-size:12px;padding:6px 0}
+  .bottombar{left:8px;right:8px;bottom:8px;align-items:flex-end}
+  .help{font-size:7px;padding:7px 8px;max-width:48%}
+  .actions{gap:4px}
+  .actions button{font-size:7px;padding:9px 7px}
+}
+@media (max-height:560px) and (pointer:coarse){
+  .joystick{bottom:70px;width:92px}
+  .joystick-base{width:86px;height:86px}
+  .joystick-knob{width:38px;height:38px;margin:-19px 0 0 -19px}
+  .quick-panel{max-height:calc(100dvh - 80px)}
+}
+
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -68,7 +105,11 @@ button.primary{background:#174b88;border-color:#b5d4ea}
       <button type="button" data-jump="cafe">CAFETERIA-1</button>
       <button type="button" class="wide" data-jump="gate">MAIN GATE VIEW</button>
     </div>
-    <div class="zoom-caption"><span>CAMERA ZOOM</span><span id="zoomReadout">26m</span></div>
+    <div class="aerial-actions">
+      <button type="button" class="aerial-btn" data-aerial="gate">AERIAL VIEW 1 (GATE)</button>
+      <button type="button" class="aerial-btn" data-aerial="campus">AERIAL VIEW 2 (CAMPUS)</button>
+    </div>
+    <div class="zoom-caption"><span>CAMERA ZOOM · 4–65m</span><span id="zoomReadout">25.7m</span></div>
     <div class="zoom-control">
       <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
       <input id="zoomRange" type="range" min="8" max="110" step="1" value="26" aria-label="Camera zoom distance">
@@ -77,6 +118,12 @@ button.primary{background:#174b88;border-color:#b5d4ea}
     <button type="button" id="toggleGates" class="gate-toggle wide">GATES: OPEN · E</button>
   </aside>
 
+  <div class="joystick" id="mobileJoystick" aria-label="Touch movement joystick">
+    <span class="joystick-label">MOVE</span>
+    <div class="joystick-base" id="joystickBase">
+      <div class="joystick-knob" id="joystickKnob"></div>
+    </div>
+  </div>
   <footer class="bottombar">
     <div class="help"><strong>DRAG</strong> LOOK AROUND &nbsp;·&nbsp; <strong>SCROLL</strong> ZOOM<br><strong>W A S D</strong> WALK &nbsp;·&nbsp; <strong>E</strong> GATES &nbsp;·&nbsp; <strong>R</strong> RESET</div>
     <div class="actions"><button id="enterCampus" class="primary">ENTER CAMPUS</button><button id="resetView">RESET VIEW</button></div>
@@ -96,6 +143,7 @@ const loadingNode = document.getElementById('loading');
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(43, innerWidth / innerHeight, 0.1, 700);
+camera.fov = THREE.MathUtils.clamp(camera.fov, 34, 56);
 camera.position.set(0, 7.0, 25.5);
 
 const renderer = new THREE.WebGLRenderer({
@@ -117,15 +165,16 @@ setupMasterEnvironment(scene, renderer);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 5.1, 0);
 controls.enableDamping = true;
-controls.dampingFactor = 0.065;
+controls.dampingFactor = 0.075;
 controls.enablePan = true;
-controls.panSpeed = 0.55;
-controls.minDistance = 7.5;
-controls.maxDistance = 110;
-controls.minPolarAngle = 0.42;
-controls.maxPolarAngle = 1.52;
-controls.maxAzimuthAngle = 1.55;
-controls.minAzimuthAngle = -1.55;
+controls.panSpeed = 0.48;
+controls.enableZoom = false; // Custom, damped dolly owns wheel/slider/button zoom.
+controls.minDistance = 4;
+controls.maxDistance = 65;
+controls.minPolarAngle = 0.28;
+controls.maxPolarAngle = 1.54;
+controls.maxAzimuthAngle = Math.PI * 0.98;
+controls.minAzimuthAngle = -Math.PI * 0.98;
 controls.screenSpacePanning = false;
 
 const campusRuntime = createMasterGLACampus(camera, controls);
@@ -151,10 +200,7 @@ function showToast(message) {
 
 const initialCamera = new THREE.Vector3(0, 7.0, 25.5);
 const initialTarget = new THREE.Vector3(0, 5.1, 0);
-
-const waypointByLabel = new Map(
-  waypointMeshes.map(sprite => [sprite.userData.label, sprite.userData])
-);
+const waypointByLabel = new Map(waypointMeshes.map(sprite => [sprite.userData.label, sprite.userData]));
 
 function navigateWaypoint(label) {
   const waypoint = waypointByLabel.get(label);
@@ -162,7 +208,7 @@ function navigateWaypoint(label) {
     showToast('Navigation point is unavailable');
     return;
   }
-  flyToPreset(waypoint.camPos, waypoint.target);
+  flyToPreset(waypoint.camPos, waypoint.target, 3.9);
   showToast('Navigating · ' + label);
 }
 
@@ -174,7 +220,7 @@ function navigateTo(key) {
     cafe: 'Way To Cafeteria-1'
   };
   if (key === 'gate') {
-    flyToPreset(initialCamera.toArray(), initialTarget.toArray());
+    flyToPreset(initialCamera.toArray(), initialTarget.toArray(), 3.2);
     showToast('Main gate view restored');
     return;
   }
@@ -185,14 +231,27 @@ document.querySelectorAll('[data-jump]').forEach(button => {
   button.addEventListener('click', () => navigateTo(button.dataset.jump));
 });
 
+// Two requested aerial drone presets.
+const aerialPresets = {
+  gate: { camera: [24, 24, 26], target: [0, 2, -25], duration: 4.8, label: 'AERIAL VIEW 1 · MAIN GATE' },
+  campus: { camera: [0, 38, -82], target: [0, 3, -155], duration: 5.6, label: 'AERIAL VIEW 2 · FULL CAMPUS' }
+};
+document.querySelectorAll('[data-aerial]').forEach(button => {
+  button.addEventListener('click', () => {
+    const preset = aerialPresets[button.dataset.aerial];
+    if (!preset) return;
+    flyToPreset(preset.camera, preset.target, preset.duration);
+    showToast(preset.label);
+  });
+});
+
 document.getElementById('enterCampus').addEventListener('click', () => {
   toggleGates(true);
   syncGateButton();
   navigateWaypoint('Way To Administrative Block');
 });
-
 document.getElementById('resetView').addEventListener('click', () => {
-  flyToPreset(initialCamera.toArray(), initialTarget.toArray());
+  flyToPreset(initialCamera.toArray(), initialTarget.toArray(), 3.5);
   showToast('Main gate view restored');
 });
 
@@ -209,54 +268,141 @@ document.getElementById('toggleGates').addEventListener('click', () => {
 });
 syncGateButton();
 
-// Zoom controls share the same distance range as OrbitControls.
+// Damped distance zoom: all input devices change a target distance, never the
+// camera position abruptly. The real camera distance eases toward that target.
+const ZOOM_MIN = 4;
+const ZOOM_MAX = 65;
+const ZOOM_DAMPING = 8.5;
 const zoomRange = document.getElementById('zoomRange');
 const zoomReadout = document.getElementById('zoomReadout');
-function setZoomDistance(distance) {
-  const next = THREE.MathUtils.clamp(distance, 8, 110);
-  const direction = camera.position.clone().sub(controls.target).normalize();
-  cancelFlyTo();
-  camera.position.copy(controls.target.clone().addScaledVector(direction, next));
-  controls.update();
-  zoomRange.value = String(Math.round(next));
-  zoomReadout.textContent = Math.round(next) + 'm';
-}
-zoomRange.addEventListener('input', () => setZoomDistance(Number(zoomRange.value)));
-document.getElementById('zoomOut').addEventListener('click', () => {
-  setZoomDistance(camera.position.distanceTo(controls.target) + 5);
-});
-document.getElementById('zoomIn').addEventListener('click', () => {
-  setZoomDistance(camera.position.distanceTo(controls.target) - 5);
-});
+let zoomTargetDistance = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target), ZOOM_MIN, ZOOM_MAX);
+zoomRange.min = String(ZOOM_MIN);
+zoomRange.max = String(ZOOM_MAX);
+zoomRange.value = String(Math.round(zoomTargetDistance));
 
-// Click/tap raycasting for the exact 3D waypoint sprites supplied in Master Code.
-// A drag remains an OrbitControls gesture and does not trigger navigation.
+function setZoomTarget(distance) {
+  zoomTargetDistance = THREE.MathUtils.clamp(distance, ZOOM_MIN, ZOOM_MAX);
+  if (getIsFlying()) cancelFlyTo();
+  zoomRange.value = String(Math.round(zoomTargetDistance));
+}
+zoomRange.addEventListener('input', () => setZoomTarget(Number(zoomRange.value)));
+document.getElementById('zoomOut').addEventListener('click', () => setZoomTarget(zoomTargetDistance + 3.5));
+document.getElementById('zoomIn').addEventListener('click', () => setZoomTarget(zoomTargetDistance - 3.5));
+
+renderer.domElement.addEventListener('wheel', event => {
+  event.preventDefault();
+  setZoomTarget(zoomTargetDistance + event.deltaY * 0.035);
+}, { passive: false });
+
+function updateDampedZoom(dt) {
+  if (getIsFlying()) {
+    zoomTargetDistance = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target), ZOOM_MIN, ZOOM_MAX);
+    return;
+  }
+  const offset = camera.position.clone().sub(controls.target);
+  const currentDistance = offset.length();
+  if (currentDistance < 1e-5) return;
+  const alpha = 1 - Math.exp(-ZOOM_DAMPING * dt);
+  const nextDistance = THREE.MathUtils.clamp(
+    currentDistance + (zoomTargetDistance - currentDistance) * alpha,
+    ZOOM_MIN,
+    ZOOM_MAX
+  );
+  offset.multiplyScalar(nextDistance / currentDistance);
+  camera.position.copy(controls.target.clone().add(offset));
+}
+
+// Waypoint hover + click raycasting. Dragging the camera does not activate markers.
 const navRaycaster = new THREE.Raycaster();
 const navPointer = new THREE.Vector2();
 let pointerDown = null;
+let hoveredWaypoint = null;
+
+function findWaypointAt(clientX, clientY) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  navPointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  navPointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  navRaycaster.setFromCamera(navPointer, camera);
+  return navRaycaster.intersectObjects(waypointMeshes, false)[0]?.object ?? null;
+}
 
 renderer.domElement.addEventListener('pointerdown', event => {
   pointerDown = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
 });
+renderer.domElement.addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch') return;
+  const hit = findWaypointAt(event.clientX, event.clientY);
+  if (hoveredWaypoint && hoveredWaypoint !== hit) {
+    hoveredWaypoint.scale.set(4.8, 2.4, 1);
+  }
+  hoveredWaypoint = hit;
+  if (hoveredWaypoint) hoveredWaypoint.scale.set(5.35, 2.68, 1);
+  renderer.domElement.style.cursor = hoveredWaypoint ? 'pointer' : 'grab';
+});
+renderer.domElement.addEventListener('pointerleave', () => {
+  if (hoveredWaypoint) hoveredWaypoint.scale.set(4.8, 2.4, 1);
+  hoveredWaypoint = null;
+  renderer.domElement.style.cursor = 'grab';
+});
 renderer.domElement.addEventListener('pointerup', event => {
   if (!pointerDown || pointerDown.pointerId !== event.pointerId) return;
-  const movement = Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y);
+  const moved = Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y);
   pointerDown = null;
-  if (movement > 7) return;
-
-  const rect = renderer.domElement.getBoundingClientRect();
-  navPointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-  navPointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-  navRaycaster.setFromCamera(navPointer, camera);
-  const intersections = navRaycaster.intersectObjects(waypointMeshes, false);
-  if (intersections.length) {
-    const label = intersections[0].object.userData.label;
-    navigateWaypoint(label);
-  }
+  if (moved > 7) return;
+  const hit = findWaypointAt(event.clientX, event.clientY);
+  if (hit?.userData?.label) navigateWaypoint(hit.userData.label);
 });
 renderer.domElement.addEventListener('pointercancel', () => { pointerDown = null; });
 
-// Desktop WASD movement retained; collision correction is delegated to the Master Code.
+// Touch joystick: visible on touch/mobile layouts and combined with keyboard input.
+const joystickBase = document.getElementById('joystickBase');
+const joystickKnob = document.getElementById('joystickKnob');
+const joystickState = { x: 0, y: 0, active: false, pointerId: null };
+let joystickMaxOffset = 34;
+
+function updateJoystickFromPointer(event) {
+  const rect = joystickBase.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const max = Math.min(rect.width, rect.height) * 0.36;
+  const dx = event.clientX - cx;
+  const dy = event.clientY - cy;
+  const length = Math.hypot(dx, dy);
+  const scale = length > max ? max / length : 1;
+  const limitedX = dx * scale;
+  const limitedY = dy * scale;
+  joystickState.x = limitedX / max;
+  joystickState.y = limitedY / max;
+  joystickMaxOffset = max;
+  joystickKnob.style.transform = `translate(${limitedX}px,${limitedY}px)`;
+}
+function resetJoystick() {
+  joystickState.x = 0;
+  joystickState.y = 0;
+  joystickState.active = false;
+  joystickState.pointerId = null;
+  joystickKnob.style.transform = 'translate(0,0)';
+}
+joystickBase.addEventListener('pointerdown', event => {
+  event.preventDefault();
+  joystickState.active = true;
+  joystickState.pointerId = event.pointerId;
+  joystickBase.setPointerCapture(event.pointerId);
+  updateJoystickFromPointer(event);
+});
+joystickBase.addEventListener('pointermove', event => {
+  if (joystickState.active && event.pointerId === joystickState.pointerId) {
+    event.preventDefault();
+    updateJoystickFromPointer(event);
+  }
+});
+joystickBase.addEventListener('pointerup', event => {
+  if (event.pointerId === joystickState.pointerId) resetJoystick();
+});
+joystickBase.addEventListener('pointercancel', resetJoystick);
+joystickBase.addEventListener('lostpointercapture', resetJoystick);
+
+// Desktop WASD and mobile joystick share one collision-aware movement pipeline.
 const keyState = Object.create(null);
 addEventListener('keydown', event => {
   if (event.target instanceof HTMLElement &&
@@ -272,12 +418,15 @@ addEventListener('keydown', event => {
     showToast(getGatesOpen() ? 'Main gates opening' : 'Main gates closing');
   }
   if (key === 'r' && !event.repeat) {
-    flyToPreset(initialCamera.toArray(), initialTarget.toArray());
+    flyToPreset(initialCamera.toArray(), initialTarget.toArray(), 3.5);
     showToast('Main gate view restored');
   }
 });
 addEventListener('keyup', event => { keyState[event.key.toLowerCase()] = false; });
-addEventListener('blur', () => { Object.keys(keyState).forEach(key => { keyState[key] = false; }); });
+addEventListener('blur', () => {
+  Object.keys(keyState).forEach(key => { keyState[key] = false; });
+  resetJoystick();
+});
 
 function updateWalk(dt) {
   if (getIsFlying()) return;
@@ -285,21 +434,23 @@ function updateWalk(dt) {
   const forward = new THREE.Vector3();
   camera.getWorldDirection(forward);
   forward.y = 0;
+  if (forward.lengthSq() < 1e-6) return;
   forward.normalize();
-
   const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0,1,0)).normalize();
   const move = new THREE.Vector3();
+
   if (keyState.w || keyState.arrowup) move.add(forward);
   if (keyState.s || keyState.arrowdown) move.sub(forward);
   if (keyState.d || keyState.arrowright) move.add(right);
   if (keyState.a || keyState.arrowleft) move.sub(right);
-  if (move.lengthSq() === 0) {
-    clampPlayerPosition(camera.position);
-    return;
+  if (joystickState.active) {
+    move.addScaledVector(right, joystickState.x);
+    move.addScaledVector(forward, -joystickState.y);
   }
 
+  if (move.lengthSq() === 0) return;
   move.normalize().multiplyScalar(5.2 * dt);
-  const steps = Math.max(1, Math.ceil(move.length() / 0.18));
+  const steps = Math.max(1, Math.ceil(move.length() / 0.12));
   const stepX = move.x / steps;
   const stepZ = move.z / steps;
   const startPosition = camera.position.clone();
@@ -320,19 +471,36 @@ function updateWalk(dt) {
   controls.target.add(camera.position.clone().sub(startPosition));
 }
 
+// OrbitControls can rotate/pan the camera through scene geometry. Correct the
+// camera and its target together so the view vector stays stable after collision.
+function resolveCameraCollision() {
+  const candidate = camera.position.clone();
+  clampPlayerPosition(candidate);
+  const correction = candidate.sub(camera.position);
+  if (correction.lengthSq() > 1e-8) {
+    camera.position.add(correction);
+    controls.target.add(correction);
+  }
+}
+
 function updateLocationTracker() {
   const p = camera.position;
-  const cafeNear = Math.hypot(p.x + 30, p.z + 28) < 22;
-  const atmNear = Math.hypot(p.x - 30, p.z + 88) < 22;
-  locationBadge.textContent = cafeNear ? 'CAFETERIA-1 • FOOD COURT'
-    : atmNear ? 'ATM & BANK • STUDENT CENTRE'
-    : p.z > -14 ? 'GLA UNIVERSITY • MAIN GATE'
-    : p.z > -112 ? 'CENTRAL AVENUE • CAMPUS DRIVEWAY'
-    : 'ADMIN BLOCK • CENTRAL ROUNDABOUT';
+  const cafeNear = Math.hypot(p.x + 30, p.z + 28) < 24;
+  const atmNear = Math.hypot(p.x - 30, p.z + 88) < 24;
+  const adminNear = p.z < -116;
+  const gateNear = p.z > -7;
+
+  locationBadge.textContent = cafeNear ? 'CAFETERIA-1 PLAZA'
+    : atmNear ? 'ATM & BANK'
+    : adminNear ? 'ADMINISTRATIVE BLOCK & ROUNDABOUT'
+    : gateNear ? 'MAIN GATE'
+    : 'CENTRAL AVENUE';
 
   const distance = camera.position.distanceTo(controls.target);
-  zoomRange.value = String(Math.round(THREE.MathUtils.clamp(distance, 8, 110)));
-  zoomReadout.textContent = Math.round(distance) + 'm';
+  zoomReadout.textContent = distance.toFixed(1) + 'm';
+  if (document.activeElement !== zoomRange) {
+    zoomRange.value = String(Math.round(zoomTargetDistance));
+  }
 }
 
 const clock = new THREE.Clock();
@@ -342,6 +510,9 @@ function animate() {
   const deltaTime = Math.min(clock.getDelta(), 0.05);
   updateCampus(deltaTime);
   updateWalk(deltaTime);
+  controls.update();
+  updateDampedZoom(deltaTime);
+  resolveCameraCollision();
   controls.update();
   updateLocationTracker();
   renderer.render(scene, camera);

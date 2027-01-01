@@ -127,11 +127,6 @@ export function createCentralCampusPlaza() {
   );
   arch.position.set(0, 9.1, 11.15);
   arch.castShadow = true;
-  plazaGroup.add(arch);
-  // Keep the arch ring attached to the administrative block's coordinate frame.
-  arch.position.z += adminGroup.position.z;
-  // Re-parenting after the world-space placement keeps its transform stable.
-  plazaGroup.remove(arch);
   adminGroup.add(arch);
   
   // Four grand front pillars flanking the entrance

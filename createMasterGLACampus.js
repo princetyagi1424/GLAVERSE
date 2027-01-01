@@ -241,8 +241,8 @@ export function createMasterGLACampus() {
     stall.add(sign);
     campusGroup.add(stall);
   };
-  addRoadsideStall(27, 20.5, "TEA & SNACKS", 0x176b50);
-  addRoadsideStall(-31, 20.5, "FRESH JUICE", 0x9a4a28);
+  addRoadsideStall(27, 40.5, "TEA & SNACKS", 0x176b50);
+  addRoadsideStall(-31, 40.5, "FRESH JUICE", 0x9a4a28);
 
   // Main Dual-Lane Concrete Avenue from Gate (Z = 0) to Roundabout Plaza (Z = -108)
   addBox(campusGroup, 26.0, 0.1, 114.0, 0, -0.01, -55.0, roadMat);
@@ -569,11 +569,11 @@ archShape.absarc(0, 6.25, 6.25, Math.PI, 0, true);
 archShape.lineTo(6.25, 0);
 archShape.lineTo(-6.25, 0);
 const archOpening = new THREE.Path();
-archOpening.moveTo(-4.2, 0);
-archOpening.lineTo(-4.2, 5.95);
-archOpening.absarc(0, 5.95, 4.2, Math.PI, 0, true);
-archOpening.lineTo(4.2, 0);
-archOpening.lineTo(-4.2, 0);
+archOpening.moveTo(4.2, 0.08);
+archOpening.lineTo(4.2, 5.95);
+archOpening.absarc(0, 5.95, 4.2, 0, Math.PI, false);
+archOpening.lineTo(-4.2, 0.08);
+archOpening.lineTo(4.2, 0.08);
 archShape.holes.push(archOpening);
 const archGeometry = new THREE.ExtrudeGeometry(archShape, {
   depth: 4.5,

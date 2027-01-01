@@ -872,18 +872,59 @@ if (camera.position.distanceTo(flyTarget.cam) < 0.25) flyTarget = null;
 }
 
 function clampPlayerPosition(pos) {
-pos.x = THREE.MathUtils.clamp(pos.x, -35.0, 35.0);
-pos.z = THREE.MathUtils.clamp(pos.z, -154.0, 22.0);
-if (pos.z < -7.0 && pos.z > -110.0 && Math.abs(pos.x) < 1.25) {
-pos.x = pos.x >= 0 ? 1.25 : -1.25;
-}
-const dx = pos.x;
-const dz = pos.z - rz;
-const dist = Math.hypot(dx, dz);
-if (dist < 10.0 && dist > 0.001) {
-pos.x = (dx / dist) * 10.0;
-pos.z = rz + (dz / dist) * 10.0;
-}
+  const radius = 0.55;
+  pos.x = THREE.MathUtils.clamp(pos.x, -35.0, 35.0);
+  pos.z = THREE.MathUtils.clamp(pos.z, -154.0, 22.0);
+
+  // Keep the player in either carriageway, never inside the raised centre divider.
+  if (pos.z < -7.0 && pos.z > -110.0 && Math.abs(pos.x) < 1.25) {
+    pos.x = pos.x >= 0 ? 1.25 : -1.25;
+  }
+
+  // Axis-aligned exclusion zones for solid architectural footprints.
+  const resolveRect = (cx, cz, halfWidth, halfDepth) => {
+    const minX = cx - halfWidth - radius;
+    const maxX = cx + halfWidth + radius;
+    const minZ = cz - halfDepth - radius;
+    const maxZ = cz + halfDepth + radius;
+    if (pos.x <= minX || pos.x >= maxX || pos.z <= minZ || pos.z >= maxZ) return;
+
+    const distances = [
+      { d: pos.x - minX, axis: "x", value: minX - 0.02 },
+      { d: maxX - pos.x, axis: "x", value: maxX + 0.02 },
+      { d: pos.z - minZ, axis: "z", value: minZ - 0.02 },
+      { d: maxZ - pos.z, axis: "z", value: maxZ + 0.02 }
+    ];
+    distances.sort((a, b) => a.d - b.d);
+    const nearest = distances[0];
+    pos[nearest.axis] = nearest.value;
+  };
+
+  // Three granite gate pillars and the two security structures.
+  resolveRect(-11.2, 0.0, 1.19, 1.29);
+  resolveRect(0.0, 0.0, 1.34, 1.29);
+  resolveRect(11.2, 0.0, 1.19, 1.29);
+  resolveRect(-13.1, 0.0, 0.9, 1.15);
+  resolveRect(8.6, -3.8, 1.35, 1.7);
+
+  // Building footprints at Cafeteria-1 and the ATM / Bank.
+  resolveRect(-30.0, -28.0, 7.6, 9.6);
+  resolveRect(30.0, -88.0, 6.5, 8.5);
+
+  // Keep clear of the planted red-sandstone roundabout.
+  const dx = pos.x;
+  const dz = pos.z - rz;
+  const dist = Math.hypot(dx, dz);
+  if (dist < 10.0 && dist > 0.001) {
+    pos.x = (dx / dist) * 10.0;
+    pos.z = rz + (dz / dist) * 10.0;
+  } else if (dist <= 0.001) {
+    pos.x = 10.0;
+    pos.z = rz;
+  }
+
+  pos.x = THREE.MathUtils.clamp(pos.x, -35.0, 35.0);
+  pos.z = THREE.MathUtils.clamp(pos.z, -154.0, 22.0);
 }
 
 return { campusGroup, waypointMeshes, toggleGates, flyToPreset, updateCampus, clampPlayerPosition, getGatesOpen: () => gatesOpen, getIsFlying: () => Boolean(flyTarget), cancelFlyTo };

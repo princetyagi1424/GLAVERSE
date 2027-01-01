@@ -1,44 +1,42 @@
 import * as THREE from 'three';
 
 // ============================================================================
-// 1. PROCEDURAL PBR TEXTURES & SIGNAGE GENERATORS
+// 1. PROCEDURAL PBR TEXTURES & CANVAS GRAPHICS
 // ============================================================================
-function createNoiseTexture(baseHex, variance, repeatX = 1, repeatY = 1) {
+function createPBRNoise(baseHex, variance, rx = 1, ry = 1) {
   const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   const base = new THREE.Color(baseHex);
-  const imgData = ctx.createImageData(size, size);
-
-  for (let i = 0; i < imgData.data.length; i += 4) {
+  const img = ctx.createImageData(size, size);
+  for (let i = 0; i < img.data.length; i += 4) {
     const n = (Math.random() - 0.5) * variance;
-    imgData.data[i] = Math.min(255, Math.max(0, base.r * 255 + n));
-    imgData.data[i + 1] = Math.min(255, Math.max(0, base.g * 255 + n));
-    imgData.data[i + 2] = Math.min(255, Math.max(0, base.b * 255 + n));
-    imgData.data[i + 3] = 255;
+    img.data[i] = Math.min(255, Math.max(0, base.r * 255 + n));
+    img.data[i + 1] = Math.min(255, Math.max(0, base.g * 255 + n));
+    img.data[i + 2] = Math.min(255, Math.max(0, base.b * 255 + n));
+    img.data[i + 3] = 255;
   }
-  ctx.putImageData(imgData, 0, 0);
-
+  ctx.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(repeatX, repeatY);
+  tex.repeat.set(rx, ry);
   tex.anisotropy = 8;
   return tex;
 }
 
-function createGraniteTexture() {
+function createGraniteTex() {
   const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#171b21';
+  ctx.fillStyle = '#181c22';
   ctx.fillRect(0, 0, size, size);
-  for (let i = 0; i < 3400; i++) {
-    ctx.fillStyle = Math.random() > 0.5 ? '#2d3540' : '#0c0e12';
+  for (let i = 0; i < 3600; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? '#2f3742' : '#0b0d10';
     ctx.fillRect(Math.random() * size, Math.random() * size, 2, 2);
   }
   const tex = new THREE.CanvasTexture(canvas);
@@ -48,30 +46,102 @@ function createGraniteTexture() {
   return tex;
 }
 
-function createSignTexture(bgColor, textColor, borderColor, lines, fontSize = 54, w = 1024, h = 512) {
+function createSignTex(bg, fg, border, lines, fontSize = 54, w = 1024, h = 512) {
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = bgColor;
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
-  if (borderColor) {
-    ctx.strokeStyle = borderColor;
+  if (border) {
+    ctx.strokeStyle = border;
     ctx.lineWidth = 14;
     ctx.strokeRect(16, 16, w - 32, h - 32);
   }
-  ctx.fillStyle = textColor;
+  ctx.fillStyle = fg;
   ctx.font = `bold ${fontSize}px Arial, Helvetica, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const startY = h / 2 - ((lines.length - 1) * (fontSize * 1.32)) / 2;
-  lines.forEach((line, idx) => ctx.fillText(line, w / 2, startY + idx * (fontSize * 1.32)));
+  lines.forEach((l, idx) => ctx.fillText(l, w / 2, startY + idx * (fontSize * 1.32)));
   const tex = new THREE.CanvasTexture(canvas);
   tex.anisotropy = 8;
   return tex;
 }
 
-function createIndianFlagTexture() {
+function createWaypointTex(label) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 512, 256);
+
+  // Orange 3D Chevron Arrow (Exact match to GLA 360 Tour UI!)
+  ctx.fillStyle = '#ff7b00';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(256, 24);
+  ctx.lineTo(326, 94);
+  ctx.lineTo(292, 94);
+  ctx.lineTo(292, 134);
+  ctx.lineTo(220, 134);
+  ctx.lineTo(220, 94);
+  ctx.lineTo(186, 94);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Dark pill background for crisp text readability
+  ctx.fillStyle = 'rgba(15, 23, 35, 0.78)';
+  ctx.beginPath();
+  ctx.roundRect(40, 152, 432, 64, 16);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 30px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, 256, 184);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function createGLACrestTex() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 512, 512);
+  ctx.fillStyle = '#0e6b38';
+  ctx.strokeStyle = '#d4af37';
+  ctx.lineWidth = 18;
+  ctx.beginPath();
+  ctx.moveTo(96, 70);
+  ctx.lineTo(416, 70);
+  ctx.lineTo(416, 270);
+  ctx.quadraticCurveTo(416, 410, 256, 460);
+  ctx.quadraticCurveTo(96, 410, 96, 270);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#f5d061';
+  ctx.font = 'bold 92px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('GLA', 256, 235);
+  ctx.font = 'bold 34px Arial, sans-serif';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('UNIVERSITY', 256, 305);
+  ctx.font = 'bold 26px Arial, sans-serif';
+  ctx.fillStyle = '#f5d061';
+  ctx.fillText('MATHURA', 256, 355);
+  return new THREE.CanvasTexture(canvas);
+}
+
+function createFlagTex() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 340;
@@ -82,7 +152,6 @@ function createIndianFlagTexture() {
   ctx.fillRect(0, 113, 512, 114);
   ctx.fillStyle = '#138808';
   ctx.fillRect(0, 227, 512, 113);
-  // Ashoka Chakra
   ctx.strokeStyle = '#000080';
   ctx.lineWidth = 5;
   ctx.beginPath();
@@ -99,44 +168,62 @@ function createIndianFlagTexture() {
 }
 
 // ============================================================================
-// 2. SKY DOME & DAYLIGHT RENDERER SETUP
+// 2. SKY DOME & LIGHTING SETUP
 // ============================================================================
 export function setupMasterEnvironment(scene, renderer) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.12;
 
-  const skyCanvas = document.createElement('canvas');
-  skyCanvas.width = 32;
-  skyCanvas.height = 512;
-  const sCtx = skyCanvas.getContext('2d');
-  const grad = sCtx.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0.0, '#4f8ec9');
-  grad.addColorStop(0.42, '#a8cce8');
-  grad.addColorStop(0.55, '#e3ecf5');
-  grad.addColorStop(1.0, '#d5dee6');
-  sCtx.fillStyle = grad;
-  sCtx.fillRect(0, 0, 32, 512);
+  scene.background = new THREE.Color(0x9ec7eb);
+  scene.fog = new THREE.Fog(0xd8e8f5, 110, 380);
 
-  const skyDome = new THREE.Mesh(
-    new THREE.SphereGeometry(380, 32, 24),
-    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(skyCanvas), side: THREE.BackSide, depthWrite: false })
-  );
-  scene.add(skyDome);
-  scene.fog = new THREE.FogExp2(0xdce7f2, 0.0042);
+  const skyGeo = new THREE.SphereGeometry(360, 32, 20);
+  const skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    uniforms: {
+      topColor: { value: new THREE.Color(0x4787c7) },
+      horizonColor: { value: new THREE.Color(0xdceaf6) },
+      bottomColor: { value: new THREE.Color(0xcfdbe5) },
+    },
+    vertexShader: `
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 topColor;
+      uniform vec3 horizonColor;
+      uniform vec3 bottomColor;
+      varying vec3 vWorldPos;
+      void main() {
+        float h = normalize(vWorldPos).y;
+        vec3 col = h >= 0.0
+          ? mix(horizonColor, topColor, pow(h, 0.55))
+          : mix(horizonColor, bottomColor, min(1.0, -h * 4.0));
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+  scene.add(new THREE.Mesh(skyGeo, skyMat));
 
-  const hemiLight = new THREE.HemisphereLight(0xf6faff, 0x6f7566, 0.95);
-  hemiLight.position.set(0, 70, 0);
+  const hemiLight = new THREE.HemisphereLight(0xf7fbff, 0x878c7d, 1.05);
+  hemiLight.position.set(0, 80, 0);
   scene.add(hemiLight);
 
-  const sunLight = new THREE.DirectionalLight(0xfffaf0, 2.05);
-  sunLight.position.set(42, 62, 48);
+  const sunLight = new THREE.DirectionalLight(0xfffaf0, 1.95);
+  sunLight.position.set(48, 72, 54);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(2048, 2048);
   sunLight.shadow.camera.near = 2;
-  sunLight.shadow.camera.far = 260;
-  const d = 75;
+  sunLight.shadow.camera.far = 300;
+  const d = 95;
   sunLight.shadow.camera.left = -d;
   sunLight.shadow.camera.right = d;
   sunLight.shadow.camera.top = d;
@@ -146,154 +233,167 @@ export function setupMasterEnvironment(scene, renderer) {
 }
 
 // ============================================================================
-// 3. EXACT GLA UNIVERSITY CAMPUS BUILDER (FROM AERIAL & 360° PHOTO DATA)
+// 3. COMPLETE A-TO-Z GLA UNIVERSITY CAMPUS WORLD
 // ============================================================================
-export function createMasterGLACampus() {
+export function createMasterGLACampus(camera, controls) {
   const campusGroup = new THREE.Group();
-  campusGroup.name = 'GLA_University_Mathura_Exact_3D';
+  campusGroup.name = 'GLA_University_Mathura_Complete_World';
 
-  // --- PBR Material Library ---
-  const stuccoBump = createNoiseTexture('#808080', 28, 4, 4);
-  const graniteMap = createGraniteTexture();
-  const roadTex = createNoiseTexture('#cfc9be', 18, 28, 52);
-  const asphaltTex = createNoiseTexture('#3a3d42', 22, 40, 10);
-  const grassTex = createNoiseTexture('#386629', 32, 60, 60);
+  // --- Materials ---
+  const stuccoBump = createPBRNoise('#808080', 26, 4, 4);
+  const graniteMap = createGraniteTex();
+  const roadTex = createPBRNoise('#d2ccc0', 16, 26, 56);
+  const asphaltTex = createPBRNoise('#3c4047', 20, 48, 12);
+  const grassTex = createPBRNoise('#3d6e2c', 30, 70, 70);
+  const cropTex = createPBRNoise('#4e8c32', 42, 40, 40);
 
-  const whiteConcrete = new THREE.MeshStandardMaterial({ color: 0xf8f9fb, bumpMap: stuccoBump, bumpScale: 0.012, roughness: 0.75 });
-  const trimConcrete = new THREE.MeshStandardMaterial({ color: 0xe3e6ec, bumpMap: stuccoBump, bumpScale: 0.01, roughness: 0.7 });
-  const blackGranite = new THREE.MeshStandardMaterial({ map: graniteMap, bumpMap: graniteMap, bumpScale: 0.006, roughness: 0.2, metalness: 0.28 });
+  const whiteWall = new THREE.MeshStandardMaterial({ color: 0xf8f9fb, bumpMap: stuccoBump, bumpScale: 0.01, roughness: 0.72 });
+  const trimStone = new THREE.MeshStandardMaterial({ color: 0xe3e7ee, bumpMap: stuccoBump, bumpScale: 0.008, roughness: 0.68 });
+  const blackGranite = new THREE.MeshStandardMaterial({ map: graniteMap, bumpMap: graniteMap, bumpScale: 0.005, roughness: 0.2, metalness: 0.25 });
   const graniteGroove = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.4, metalness: 0.2 });
-  const ironBlue = new THREE.MeshStandardMaterial({ color: 0x244975, roughness: 0.34, metalness: 0.72 });
-  const signBlue3D = new THREE.MeshStandardMaterial({ color: 0x0a41b5, roughness: 0.25, metalness: 0.48 });
-  const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, bumpMap: roadTex, bumpScale: 0.01, roughness: 0.88 });
+  const ironBlue = new THREE.MeshStandardMaterial({ color: 0x244975, roughness: 0.32, metalness: 0.72 });
+  const signBlue3D = new THREE.MeshStandardMaterial({ color: 0x0a41b5, roughness: 0.24, metalness: 0.45 });
+  const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, bumpMap: roadTex, bumpScale: 0.008, roughness: 0.85 });
   const highwayMat = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.9 });
-  const jointMat = new THREE.MeshStandardMaterial({ color: 0x8a8882, roughness: 0.95 });
-  const grassMat = new THREE.MeshStandardMaterial({ map: grassTex, bumpMap: grassTex, bumpScale: 0.025, roughness: 0.92 });
-  const kerbGreen = new THREE.MeshStandardMaterial({ color: 0x16874b, roughness: 0.55 });
-  const kerbWhite = new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.6 });
-  const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x275922, roughness: 0.88 });
-  const redSandstone = new THREE.MeshStandardMaterial({ color: 0x9c4535, roughness: 0.68 });
-  const domeBrown = new THREE.MeshStandardMaterial({ color: 0x9e7456, roughness: 0.55, metalness: 0.15 });
-  const boothGreenRoof = new THREE.MeshStandardMaterial({ color: 0x0b7a43, roughness: 0.38, metalness: 0.32 });
+  const jointMat = new THREE.MeshStandardMaterial({ color: 0x918e86, roughness: 0.95 });
+  const grassMat = new THREE.MeshStandardMaterial({ map: grassTex, bumpMap: grassTex, bumpScale: 0.02, roughness: 0.9 });
+  const cropFieldMat = new THREE.MeshStandardMaterial({ map: cropTex, roughness: 0.95 });
+  const kerbGreen = new THREE.MeshStandardMaterial({ color: 0x168a4d, roughness: 0.5 });
+  const kerbWhite = new THREE.MeshStandardMaterial({ color: 0xf5f7fa, roughness: 0.55 });
+  const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x2b6324, roughness: 0.85 });
+  const redSandstone = new THREE.MeshStandardMaterial({ color: 0xa34636, roughness: 0.65 });
+  const domeBrown = new THREE.MeshStandardMaterial({ color: 0xa67b5b, roughness: 0.5, metalness: 0.15 });
+  const boothGreenRoof = new THREE.MeshStandardMaterial({ color: 0x0b7a43, roughness: 0.36, metalness: 0.3 });
   const woodDoorMat = new THREE.MeshStandardMaterial({ color: 0x9c5a2b, roughness: 0.55 });
-  const redFireMat = new THREE.MeshStandardMaterial({ color: 0xd91e1e, roughness: 0.28, metalness: 0.5 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x1a334d, roughness: 0.14, metalness: 0.88 });
+const redFireMat = new THREE.MeshStandardMaterial({ color: 0xd91e1e, roughness: 0.28, metalness: 0.5 });
+const glassMat = new THREE.MeshStandardMaterial({ color: 0x1b3652, roughness: 0.12, metalness: 0.88 });
+const poleSteel = new THREE.MeshStandardMaterial({ color: 0x3b424c, roughness: 0.35, metalness: 0.75 });
 
-  const addBox = (parent, w, h, d, x, y, z, mat, rx = 0, ry = 0, rz = 0) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    mesh.position.set(x, y, z);
-    mesh.rotation.set(rx, ry, rz);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    parent.add(mesh);
-    return mesh;
-  };
+const addBox = (parent, w, h, d, x, y, z, mat, rx = 0, ry = 0, rz = 0) => {
+const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+mesh.position.set(x, y, z);
+mesh.rotation.set(rx, ry, rz);
+mesh.castShadow = true;
+mesh.receiveShadow = true;
+parent.add(mesh);
+return mesh;
+};
 
-  // ==========================================================================
-  // 1. ENDLESS GROUND, NH-19 HIGHWAY OUTSIDE & DIVIDED DUAL-LANE AVENUE INSIDE
-  // ==========================================================================
-  const groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(750, 750), grassMat);
-  groundPlane.rotation.x = -Math.PI / 2;
-  groundPlane.position.y = -0.06;
-  groundPlane.receiveShadow = true;
-  campusGroup.add(groundPlane);
+// ==========================================================================
+// 1. GROUND, NH-19 HIGHWAY, BUSES, ROADSIDE SHOPS & GREEN FIELDS
+// ==========================================================================
+const groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(850, 850), grassMat);
+groundPlane.rotation.x = -Math.PI / 2;
+groundPlane.position.y = -0.06;
+groundPlane.receiveShadow = true;
+campusGroup.add(groundPlane);
 
-  // Outer Entrance Plaza & NH-19 Mathura-Delhi Highway (Z = +12 to +48)
-  addBox(campusGroup, 42.0, 0.1, 14.0, 0, -0.01, 6.0, roadMat);
-  addBox(campusGroup, 450.0, 0.12, 22.0, 0, 0.0, 26.0, highwayMat);
-  addBox(campusGroup, 450.0, 0.25, 0.8, 0, 0.12, 26.0, kerbWhite); // Highway median
+// Lush Green Agricultural Fields on Right Side of Campus (Seen in Aerial View 2!)
+const greenFields = new THREE.Mesh(new THREE.PlaneGeometry(160, 220), cropFieldMat);
+greenFields.rotation.x = -Math.PI / 2;
+greenFields.position.set(125, -0.04, -120);
+campusGroup.add(greenFields);
 
-  // University Bus on NH-19 Highway (seen in Aerial View 1)
-  const busGroup = new THREE.Group();
-  busGroup.position.set(-14, 0, 21.5);
-  addBox(busGroup, 10.5, 2.6, 2.5, 0, 1.65, 0, whiteConcrete);
-  addBox(busGroup, 10.55, 0.55, 2.55, 0, 1.1, 0, ironBlue);
-  addBox(busGroup, 9.2, 0.95, 2.56, 0.2, 2.15, 0, glassMat);
-  [-3.4, 3.4].forEach((wx) => {
-    [-1.15, 1.15].forEach((wz) => {
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.35, 16), blackGranite);
-      wheel.rotation.x = Math.PI / 2;
-      wheel.position.set(wx, 0.48, wz);
-      busGroup.add(wheel);
-    });
-  });
-  campusGroup.add(busGroup);
+// Outer Forecourt + NH-19 Highway (Z = +12 to +44)
+addBox(campusGroup, 44.0, 0.1, 14.0, 0, -0.01, 6.0, roadMat);
+addBox(campusGroup, 650.0, 0.12, 22.0, 0, 0.0, 24.0, highwayMat);
+addBox(campusGroup, 650.0, 0.24, 0.9, 0, 0.12, 24.0, kerbWhite);
 
-  // Roadside kiosks on NH-19: low-poly stalls with awnings and readable signs.
-  const stallCounterMat = new THREE.MeshStandardMaterial({ color: 0x8a5934, roughness: 0.84 });
-  const stallPostMat = new THREE.MeshStandardMaterial({ color: 0xd7d5cd, roughness: 0.82 });
-  const addRoadsideStall = (px, pz, title, roofColor = 0x1c486f) => {
-    const stall = new THREE.Group();
-    stall.position.set(px, 0, pz);
-    const roof = new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.72 });
-    addBox(stall, 5.0, 0.18, 3.4, 0, 3.0, 0, roof);
-    addBox(stall, 4.45, 1.15, 2.8, 0, 0.8, 0, stallCounterMat);
-    [-2.15, 2.15].forEach((x) => {
-      [-1.25, 1.25].forEach((z) => addBox(stall, 0.12, 2.9, 0.12, x, 1.45, z, stallPostMat));
-    });
-    addBox(stall, 4.15, 0.12, 0.16, 0, 2.35, 1.44, stallPostMat);
-    const signTex = createSignTexture("#10242a", "#ffffff", "#e9c77b", [title], 58, 1024, 256);
-    const sign = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.6, 0.9),
-      new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.62 })
-    );
-    sign.position.set(0, 2.72, 1.54);
-    stall.add(sign);
-    campusGroup.add(stall);
-  };
-  addRoadsideStall(27, 40.5, "TEA & SNACKS", 0x176b50);
-  addRoadsideStall(-31, 40.5, "FRESH JUICE", 0x9a4a28);
+// Animated University Bus on NH-19 Highway (Seen in Aerial View 1!)
+const busGroup = new THREE.Group();
+busGroup.position.set(-18, 0, 20.5);
+addBox(busGroup, 10.8, 2.6, 2.5, 0, 1.65, 0, whiteWall);
+addBox(busGroup, 10.85, 0.55, 2.55, 0, 1.1, 0, ironBlue);
+addBox(busGroup, 9.4, 0.95, 2.56, 0.2, 2.15, 0, glassMat);
+[-3.5, 3.5].forEach((wx) => {
+[-1.15, 1.15].forEach((wz) => {
+const w = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.35, 16), blackGranite);
+w.rotation.x = Math.PI / 2;
+w.position.set(wx, 0.48, wz);
+busGroup.add(w);
+});
+});
+campusGroup.add(busGroup);
 
-  // Main Dual-Lane Concrete Avenue from Gate (Z = 0) to Roundabout Plaza (Z = -108)
-  addBox(campusGroup, 26.0, 0.1, 114.0, 0, -0.01, -55.0, roadMat);
-  for (let jx = -12; jx <= 12; jx += 3) addBox(campusGroup, 0.04, 0.105, 112.0, jx, -0.01, -55.0, jointMat);
-  for (let jz = -108; jz <= 10; jz += 3) addBox(campusGroup, 26.0, 0.105, 0.04, 0, -0.01, jz, jointMat);
+// Across-Highway Local Shops/Dhaba Stalls (Seen at top of Aerial View 1!)
+[-18, -6, 8, 20].forEach((sx, i) => {
+const shop = new THREE.Group();
+shop.position.set(sx, 0, 41.0);
+addBox(shop, 7.5, 3.4, 6.0, 0, 1.7, 0, i % 2 === 0 ? trimStone : boothGreenRoof);
+addBox(shop, 8.2, 0.25, 7.2, 0, 3.5, -0.4, i % 2 === 0 ? redSandstone : whiteWall);
+campusGroup.add(shop);
+});
 
-// --- ICONIC CENTRAL DIVIDER PLANTER WITH GREEN/WHITE KERBS & DOUBLE-ARM STREETLIGHTS ---
-// Starts just behind the speed breaker (Z = -9) and runs straight to Z = -103!
-const dividerStartZ = -9.5;
-const dividerEndZ = -103.5;
-const dividerLen = Math.abs(dividerEndZ - dividerStartZ);
-const dividerCenterZ = (dividerStartZ + dividerEndZ) / 2;
+// Right-side Pillared Campus Boundary Wall along Highway
+addBox(campusGroup, 56.0, 0.9, 0.45, 41.0, 0.45, 11.5, whiteWall);
+for (let bx = 14.5; bx <= 66.5; bx += 4.0) {
+addBox(campusGroup, 0.55, 2.8, 0.55, bx, 1.4, 11.5, whiteWall);
+addBox(campusGroup, 3.6, 1.5, 0.08, bx + 2.0, 1.65, 11.5, ironBlue);
+}
 
-// Raised planter box
-addBox(campusGroup, 1.7, 0.42, dividerLen, 0, 0.21, dividerCenterZ, grassMat);
-// Rounded end caps at both ends of the central divider
-[dividerStartZ, dividerEndZ].forEach((capZ) => {
-const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.42, 20), kerbWhite);
-cap.position.set(0, 0.21, capZ);
+// Main Concrete Avenue (Z = 0 to -118) + Side Walkways to Cafeteria & ATM
+addBox(campusGroup, 26.0, 0.1, 122.0, 0, -0.01, -58.0, roadMat);
+addBox(campusGroup, 22.0, 0.1, 10.0, -22.0, -0.01, -28.0, roadMat); // Path to Cafeteria-1
+addBox(campusGroup, 22.0, 0.1, 10.0, 22.0, -0.01, -88.0, roadMat);  // Path to ATM
+
+for (let jx = -12; jx <= 12; jx += 3) addBox(campusGroup, 0.04, 0.105, 120.0, jx, -0.01, -58.0, jointMat);
+for (let jz = -115; jz <= 10; jz += 3) addBox(campusGroup, 26.0, 0.105, 0.04, 0, -0.01, jz, jointMat);
+
+// --- CENTRAL DIVIDER PLANTER STARTING DIRECTLY BEHIND CENTER PILLAR (Z = -7.2 to -110) ---
+const divStartZ = -7.2;
+const divEndZ = -110.0;
+const divLen = Math.abs(divEndZ - divStartZ);
+const divMidZ = (divStartZ + divEndZ) / 2;
+
+addBox(campusGroup, 1.8, 0.44, divLen, 0, 0.22, divMidZ, grassMat);
+[divStartZ, divEndZ].forEach((cz) => {
+const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.44, 24), kerbGreen);
+cap.position.set(0, 0.22, cz);
 campusGroup.add(cap);
 });
 
-// Alternating Green & White Kerb Stones along Central Divider & Both Outer Road Edges
 let kIdx = 0;
-for (let kz = dividerStartZ; kz >= dividerEndZ; kz -= 1.0) {
-const kMat = kIdx % 2 === 0 ? kerbGreen : kerbWhite;
-addBox(campusGroup, 0.18, 0.46, 0.96, -0.88, 0.23, kz, kMat);
-addBox(campusGroup, 0.18, 0.46, 0.96, 0.88, 0.23, kz, kMat);
+for (let kz = divStartZ; kz >= divEndZ; kz -= 0.95) {
+const m = kIdx % 2 === 0 ? kerbGreen : kerbWhite;
+addBox(campusGroup, 0.18, 0.48, 0.92, -0.92, 0.24, kz, m);
+addBox(campusGroup, 0.18, 0.48, 0.92, 0.92, 0.24, kz, m);
 kIdx++;
 }
-// Trimmed flowering hedge inside central divider
-addBox(campusGroup, 1.25, 0.48, dividerLen - 1.0, 0, 0.56, dividerCenterZ, hedgeMat);
+addBox(campusGroup, 1.3, 0.52, divLen - 1.2, 0, 0.62, divMidZ, hedgeMat);
 
-// Outer Road Kerbs (Green & White) + Trimmed Roadside Hedges (Z = -7 to -104)
+const potCols = [0xf2b705, 0xd9383a, 0x168a4d, 0x1e6bb8];
+[-6.8, -8.2, -9.8, -11.5].forEach((pz, idx) => {
+const pot = new THREE.Mesh(
+new THREE.CylinderGeometry(0.28, 0.2, 0.42, 12),
+new THREE.MeshStandardMaterial({ color: potCols[idx % 4], roughness: 0.5 })
+);
+pot.position.set(0, 0.62, pz);
+campusGroup.add(pot);
+const flw = new THREE.Mesh(
+new THREE.SphereGeometry(0.3, 10, 8),
+new THREE.MeshStandardMaterial({ color: idx % 2 === 0 ? 0xff3b30 : 0xffcc00 })
+);
+flw.position.set(0, 0.9, pz);
+campusGroup.add(flw);
+});
+
+// Outer Road Kerbs (Green & White) + Trimmed Hedges
 let okIdx = 0;
-for (let kz = -7.0; kz >= -104.0; kz -= 1.0) {
-const kMat = okIdx % 2 === 0 ? kerbGreen : kerbWhite;
-addBox(campusGroup, 0.35, 0.34, 0.96, -13.15, 0.17, kz, kMat);
-addBox(campusGroup, 0.35, 0.34, 0.96, 13.15, 0.17, kz, kMat);
+for (let kz = -6.5; kz >= -110.0; kz -= 0.95) {
+const m = okIdx % 2 === 0 ? kerbGreen : kerbWhite;
+addBox(campusGroup, 0.36, 0.36, 0.92, -13.15, 0.18, kz, m);
+addBox(campusGroup, 0.36, 0.36, 0.92, 13.15, 0.18, kz, m);
 okIdx++;
 }
-addBox(campusGroup, 0.95, 0.72, 96.0, -13.9, 0.36, -55.5, hedgeMat);
-addBox(campusGroup, 0.95, 0.72, 96.0, 13.9, 0.36, -55.5, hedgeMat);
+addBox(campusGroup, 0.95, 0.78, 102.0, -13.9, 0.39, -58.0, hedgeMat);
+addBox(campusGroup, 0.95, 0.78, 102.0, 13.9, 0.39, -58.0, hedgeMat);
 
-// Double-Arm Street Light Poles along Central Divider (Exact match to Ground Photo!)
-const poleSteel = new THREE.MeshStandardMaterial({ color: 0x3b424c, roughness: 0.35, metalness: 0.75 });
-const lampGlow = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3cc, emissiveIntensity: 0.8 });
-for (let lz = -16; lz >= -96; lz -= 20) {
-addBox(campusGroup, 0.16, 6.8, 0.16, 0, 3.4, lz, poleSteel);
-addBox(campusGroup, 2.6, 0.1, 0.1, 0, 6.75, lz, poleSteel);
-[-1.25, 1.25].forEach((armX) => addBox(campusGroup, 0.55, 0.12, 0.24, armX, 6.68, lz, lampGlow));
+// Double-Arm Streetlights along Central Divider
+const lampGlow = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff5d6, emissiveIntensity: 0.9 });
+for (let lz = -14; lz >= -102; lz -= 22) {
+addBox(campusGroup, 0.16, 7.2, 0.16, 0, 3.6, lz, poleSteel);
+addBox(campusGroup, 2.8, 0.1, 0.1, 0, 7.15, lz, poleSteel);
+[-1.35, 1.35].forEach((ax) => addBox(campusGroup, 0.58, 0.12, 0.25, ax, 7.08, lz, lampGlow));
 }
 
 // ==========================================================================
@@ -308,23 +408,23 @@ pillarXs.forEach((px, idx) => {
 const pw = pillarWidths[idx];
 addBox(gateSection, pw + 0.18, 2.85, pillarDepth + 0.18, px, 1.425, 0, blackGranite);
 [0.7, 1.4, 2.1, 2.82].forEach((gy) => addBox(gateSection, pw + 0.24, 0.055, pillarDepth + 0.24, px, gy, 0, graniteGroove));
-addBox(gateSection, pw, 4.75, pillarDepth, px, 5.22, 0, whiteConcrete);
-addBox(gateSection, pw - 0.55, 4.15, pillarDepth + 0.08, px, 5.22, 0, trimConcrete);
-addBox(gateSection, pw + 0.38, 0.26, pillarDepth + 0.38, px, 7.48, 0, trimConcrete);
+addBox(gateSection, pw, 4.75, pillarDepth, px, 5.22, 0, whiteWall);
+addBox(gateSection, pw - 0.55, 4.15, pillarDepth + 0.08, px, 5.22, 0, trimStone);
+addBox(gateSection, pw + 0.38, 0.26, pillarDepth + 0.38, px, 7.48, 0, trimStone);
 });
 
 [-9.8, -1.55, 1.55, 9.8].forEach((bx) => {
-addBox(gateSection, 0.95, 0.42, pillarDepth - 0.1, bx, 7.36, 0, whiteConcrete);
-addBox(gateSection, 0.58, 0.42, pillarDepth - 0.1, bx + (bx < 0 ? 0.16 : -0.16), 6.96, 0, whiteConcrete);
+addBox(gateSection, 0.95, 0.42, pillarDepth - 0.1, bx, 7.36, 0, whiteWall);
+addBox(gateSection, 0.58, 0.42, pillarDepth - 0.1, bx + (bx < 0 ? 0.16 : -0.16), 6.96, 0, whiteWall);
 });
 
-addBox(gateSection, 26.2, 0.25, pillarDepth + 0.32, 0, 7.72, 0, trimConcrete);
-addBox(gateSection, 25.8, 1.88, pillarDepth + 0.1, 0, 8.76, 0, whiteConcrete);
-addBox(gateSection, 26.5, 0.22, pillarDepth + 0.48, 0, 9.78, 0, trimConcrete);
-addBox(gateSection, 27.0, 0.26, pillarDepth + 0.7, 0, 10.02, 0, whiteConcrete);
-[-5.5, 0.0, 5.5].forEach((fx) => addBox(gateSection, 0.68, 0.36, 0.36, fx, 10.32, 0, trimConcrete));
+addBox(gateSection, 26.2, 0.25, pillarDepth + 0.32, 0, 7.72, 0, trimStone);
+addBox(gateSection, 25.8, 1.88, pillarDepth + 0.1, 0, 8.76, 0, whiteWall);
+addBox(gateSection, 26.5, 0.22, pillarDepth + 0.48, 0, 9.78, 0, trimStone);
+addBox(gateSection, 27.0, 0.26, pillarDepth + 0.7, 0, 10.02, 0, whiteWall);
+[-5.5, 0.0, 5.5].forEach((fx) => addBox(gateSection, 0.68, 0.36, 0.36, fx, 10.32, 0, trimStone));
 
-// True 3D Extruded "GLA UNIVERSITY" Text
+// True 3D Extruded "GLA UNIVERSITY" Signboard
 const textCanvas = document.createElement('canvas');
 textCanvas.width = 1200;
 textCanvas.height = 180;
@@ -372,8 +472,8 @@ letterMatrices.forEach((m, i) => instText.setMatrixAt(i, m));
 instText.castShadow = true;
 gateSection.add(instText);
 
-// Left Guard Room, Wooden Door, Red Fire Extinguishers & Perimeter Wall
-addBox(gateSection, 1.8, 2.85, 2.3, -13.1, 1.425, 0, whiteConcrete);
+// Left Guard Room, Wooden Door, Red Fire Extinguishers & "THANKS FOR YOUR VISIT" Sign
+addBox(gateSection, 1.8, 2.85, 2.3, -13.1, 1.425, 0, whiteWall);
 addBox(gateSection, 0.85, 2.05, 0.08, -13.1, 1.05, 1.16, woodDoorMat);
 [-0.35, 0.35].forEach((fz) => {
 const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.65, 16), redFireMat);
@@ -381,12 +481,21 @@ cyl.position.set(-10.02, 1.35, fz);
 gateSection.add(cyl);
 });
 
+// Green Signboard inside Left Gate (Seen in Aerial View 1!)
+const thanksSign = new THREE.Mesh(
+new THREE.PlaneGeometry(2.6, 1.4),
+new THREE.MeshStandardMaterial({ map: createSignTex('#0e6b38', '#ffffff', '#ffffff', ['THANKS', 'FOR YOUR', 'VISIT'], 64) })
+);
+thanksSign.position.set(-15.5, 2.1, -6.5);
+thanksSign.rotation.y = Math.PI / 4;
+gateSection.add(thanksSign);
+
 // Animated Blue Arched Iron Gates
 const gateLeaves = [];
-const buildGateLeaf = (width, height, hx, hy, hz, openAngleDeg, closedAngleDeg) => {
+const buildGateLeaf = (width, height, hx, hy, hz, openDeg, closedDeg) => {
 const leaf = new THREE.Group();
 leaf.position.set(hx, hy, hz);
-leaf.userData = { openAngle: THREE.MathUtils.degToRad(openAngleDeg), closedAngle: THREE.MathUtils.degToRad(closedAngleDeg) };
+leaf.userData = { openAngle: THREE.MathUtils.degToRad(openDeg), closedAngle: THREE.MathUtils.degToRad(closedDeg) };
 leaf.rotation.y = leaf.userData.openAngle;
 
 [0.18, 1.32, height - 0.25].forEach((ry) => addBox(leaf, width, 0.08, 0.08, width / 2, ry, 0, ironBlue));
@@ -410,79 +519,100 @@ buildGateLeaf(4.3, 2.6, -1.3, 0.05, 0.4, 102, 180);
 buildGateLeaf(4.3, 2.6, 1.3, 0.05, 0.4, 78, 0);
 buildGateLeaf(4.3, 2.6, 10.05, 0.05, 0.4, 102, 180);
 
-// Right Security Guard Booth & Welcome Sign
-addBox(gateSection, 2.7, 2.55, 3.4, 8.6, 1.275, -4.4, whiteConcrete);
-addBox(gateSection, 3.3, 0.16, 4.0, 8.6, 2.68, -4.4, boothGreenRoof, 0, 0, THREE.MathUtils.degToRad(9));
-const welcomeTex = createSignTexture('#12161f', '#ffffff', '#ffffff', ['WELCOME', 'TO', 'GLA UNIVERSITY'], 62);
+// Right Security Guard Booth & Welcome Board
+addBox(gateSection, 2.7, 2.55, 3.4, 8.6, 1.275, -3.8, whiteWall);
+addBox(gateSection, 3.3, 0.16, 4.0, 8.6, 2.68, -3.8, boothGreenRoof, 0, 0, THREE.MathUtils.degToRad(9));
+const welcomeTex = createSignTex('#12161f', '#ffffff', '#ffffff', ['WELCOME', 'TO', 'GLA UNIVERSITY'], 62);
 const welcomeSign = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.85), new THREE.MeshStandardMaterial({ map: welcomeTex, roughness: 0.4 }));
-welcomeSign.position.set(8.6, 1.85, -2.68);
+welcomeSign.position.set(8.6, 1.85, -2.08);
 gateSection.add(welcomeSign);
 
 // Speed Breaker just behind Gate
-const sbYellow = new THREE.MeshStandardMaterial({ color: 0xebbc14, roughness: 0.55 });
-const sbBlack = new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: 0.55 });
+const sbYellow = new THREE.MeshStandardMaterial({ color: 0xebbc14, roughness: 0.5 });
+const sbBlack = new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: 0.5 });
 let sbIdx = 0;
 for (let sbx = -10.2; sbx <= 10.2; sbx += 0.78) {
-addBox(gateSection, 0.76, 0.12, 0.55, sbx, 0.08, -6.2, sbIdx % 2 === 0 ? sbYellow : sbBlack);
+addBox(gateSection, 0.76, 0.12, 0.55, sbx, 0.08, -5.6, sbIdx % 2 === 0 ? sbYellow : sbBlack);
 sbIdx++;
 }
 campusGroup.add(gateSection);
 
 // ==========================================================================
-// 3. PALM TREES, TOPIARY SPHERES & CAMPUS BUILDINGS (CAFETERIA-1, ATM, EC/EE BLOCK)
+// 3. ARCHING PALM TREES, TOPIARY SPHERES, CAFETERIA-1 & ATM BUILDING
 // ==========================================================================
-const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c432e, roughness: 0.9 });
-const palmLeafMat = new THREE.MeshStandardMaterial({ color: 0x26632b, roughness: 0.75, side: THREE.DoubleSide });
+const trunkMat = new THREE.MeshStandardMaterial({ color: 0x69503a, roughness: 0.9 });
+const palmLeafMat = new THREE.MeshStandardMaterial({ color: 0x2b6e2f, roughness: 0.65, side: THREE.DoubleSide });
 
-const createPalmTree = (px, pz, height = 8.2) => {
+const createRealisticPalm = (px, pz, height = 8.4) => {
 const palm = new THREE.Group();
 palm.position.set(px, 0, pz);
-const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.32, height, 10), trunkMat);
+const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.34, height, 12), trunkMat);
 trunk.position.y = height / 2;
 trunk.castShadow = true;
 palm.add(trunk);
 
-// 10 Arching Palm Fronds
-for (let f = 0; f < 10; f++) {
-const angle = (f / 10) * Math.PI * 2;
-const frond = new THREE.Mesh(new THREE.ConeGeometry(0.65, 3.2, 5), palmLeafMat);
-frond.position.set(Math.cos(angle) * 1.2, height - 0.1, Math.sin(angle) * 1.2);
-frond.rotation.z = -Math.PI / 3;
-frond.rotation.y = -angle;
+const frondShape = new THREE.BoxGeometry(0.45, 0.04, 3.4, 2, 1, 6);
+const fPos = frondShape.attributes.position;
+for (let i = 0; i < fPos.count; i++) {
+const z = fPos.getZ(i) + 1.7;
+fPos.setY(i, fPos.getY(i) - 0.22 * z * z);
+fPos.setX(i, fPos.getX(i) * (1.0 - (z / 3.6) * 0.75));
+}
+frondShape.computeVertexNormals();
+
+for (let f = 0; f < 14; f++) {
+const angle = (f / 14) * Math.PI * 2 + (f % 2) * 0.15;
+const frond = new THREE.Mesh(frondShape, palmLeafMat);
+frond.position.set(0, height - 0.15, 0);
+frond.rotation.y = angle;
+frond.rotation.x = f % 3 === 0 ? -0.35 : 0.12;
 frond.castShadow = true;
 palm.add(frond);
 }
 campusGroup.add(palm);
 };
 
-// Line both lawns with Palm Trees (exact match to Aerial & Ground Photos!)
-for (let pz = -14; pz >= -98; pz -= 12) {
-createPalmTree(-16.8, pz, 8.0 + (Math.abs(pz) % 3) * 0.6);
-createPalmTree(16.8, pz, 8.2 + ((Math.abs(pz) + 1) % 3) * 0.6);
+const createTopiaryTree = (tx, tz) => {
+const t = new THREE.Group();
+t.position.set(tx, 0, tz);
+const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 1.8, 10), trunkMat);
+stem.position.y = 0.9;
+t.add(stem);
+const ball = new THREE.Mesh(new THREE.SphereGeometry(1.15, 18, 14), hedgeMat);
+ball.position.y = 2.45;
+ball.castShadow = true;
+t.add(ball);
+campusGroup.add(t);
+};
+
+for (let pz = -14; pz >= -104; pz -= 11) {
+createRealisticPalm(-16.5, pz, 8.2 + (Math.abs(pz) % 3) * 0.5);
+createRealisticPalm(16.5, pz, 8.4 + ((Math.abs(pz) + 1) % 3) * 0.5);
+createTopiaryTree(-15.2, pz - 5.5);
+createTopiaryTree(15.2, pz - 5.5);
 }
 
-// Left Side: Cafeteria-1 Building (Seen in Aerial View 1 at Z = -28, X = -28)
+// Cafeteria-1 (Left Side, Z = -28) & ATM Center (Right Side, Z = -88)
 const cafeGroup = new THREE.Group();
-cafeGroup.position.set(-28, 0, -28);
-addBox(cafeGroup, 14, 4.5, 18, 0, 2.25, 0, whiteConcrete);
-addBox(cafeGroup, 15.2, 0.5, 19.2, 0, 4.75, 0, redSandstone);
+cafeGroup.position.set(-30, 0, -28);
+addBox(cafeGroup, 14, 4.6, 18, 0, 2.3, 0, whiteWall);
+addBox(cafeGroup, 15.2, 0.45, 19.2, 0, 4.8, 0, redSandstone);
 const cafeSign = new THREE.Mesh(
 new THREE.PlaneGeometry(5.5, 1.1),
-new THREE.MeshStandardMaterial({ map: createSignTexture('#0e7542', '#ffffff', '#ffffff', ['CAFETERIA - 1'], 72, 1024, 256) })
+new THREE.MeshStandardMaterial({ map: createSignTex('#0e7542', '#ffffff', '#ffffff', ['CAFETERIA - 1'], 72, 1024, 256) })
 );
 cafeSign.position.set(7.05, 3.6, 0);
 cafeSign.rotation.y = Math.PI / 2;
 cafeGroup.add(cafeSign);
 campusGroup.add(cafeGroup);
 
-// Right Side: Front ATM & Student Center Building (Seen in Aerial View 2 at Z = -85, X = +28)
 const atmGroup = new THREE.Group();
-atmGroup.position.set(28, 0, -85);
-addBox(atmGroup, 12, 4.8, 16, 0, 2.4, 0, whiteConcrete);
+atmGroup.position.set(30, 0, -88);
+addBox(atmGroup, 12, 4.8, 16, 0, 2.4, 0, whiteWall);
 addBox(atmGroup, 13, 0.45, 17, 0, 4.95, 0, redSandstone);
 const atmSign = new THREE.Mesh(
 new THREE.PlaneGeometry(5.0, 1.1),
-new THREE.MeshStandardMaterial({ map: createSignTexture('#0b43b8', '#ffffff', '#ffffff', ['CAMPUS ATM & BANK'], 62, 1024, 256) })
+new THREE.MeshStandardMaterial({ map: createSignTex('#0b43b8', '#ffffff', '#ffffff', ['CAMPUS ATM & BANK'], 62, 1024, 256) })
 );
 atmSign.position.set(-6.05, 3.8, 0);
 atmSign.rotation.y = -Math.PI / 2;
@@ -490,22 +620,19 @@ atmGroup.add(atmSign);
 campusGroup.add(atmGroup);
 
 // ==========================================================================
-// 4. ICONIC RED-SANDSTONE SPIRAL ROUNDABOUT & OCTAGONAL ADMIN BLOCK (Z = -132 to -185)
+// 4. RED-SANDSTONE SPIRAL ROUNDABOUT & HOLLOW-ARCH ADMIN BLOCK (Z = -134 to -180)
 // ==========================================================================
-const rz = -132;
-const plazaDisc = new THREE.Mesh(new THREE.CylinderGeometry(32, 32, 0.12, 48), roadMat);
+const rz = -134;
+const plazaDisc = new THREE.Mesh(new THREE.CylinderGeometry(34, 34, 0.12, 48), roadMat);
 plazaDisc.position.set(0, -0.01, rz);
 plazaDisc.receiveShadow = true;
 campusGroup.add(plazaDisc);
 addBox(campusGroup, 180, 0.1, 22, 0, -0.01, rz, roadMat);
 
-// Black Granite Outer Ring + Colorful Flower Pots (Exact match to Photo 3 & 6!)
 const outerRing = new THREE.Mesh(new THREE.CylinderGeometry(9.2, 9.5, 0.38, 48), blackGranite);
 outerRing.position.set(0, 0.19, rz);
-outerRing.receiveShadow = true;
 campusGroup.add(outerRing);
 
-// Red Sandstone Tiered Spiral Petals inside Roundabout
 const innerDisc = new THREE.Mesh(new THREE.CylinderGeometry(8.6, 8.6, 0.42, 48), grassMat);
 innerDisc.position.set(0, 0.21, rz);
 campusGroup.add(innerDisc);
@@ -522,186 +649,159 @@ const centerPedestal = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.4, 0.95,
 centerPedestal.position.set(0, 0.48, rz);
 campusGroup.add(centerPedestal);
 
-// Colorful Flower Pots around Roundabout Perimeter
-const potColors = [0xd9383a, 0xf2b705, 0x16874b, 0x1e6bb8];
 for (let fp = 0; fp < 20; fp++) {
 const a = (fp / 20) * Math.PI * 2;
-const potMat = new THREE.MeshStandardMaterial({ color: potColors[fp % 4], roughness: 0.6 });
-const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.45, 12), potMat);
+const pot = new THREE.Mesh(
+new THREE.CylinderGeometry(0.32, 0.24, 0.45, 12),
+new THREE.MeshStandardMaterial({ color: potCols[fp % 4], roughness: 0.55 })
+);
 pot.position.set(Math.cos(a) * 9.6, 0.22, rz + Math.sin(a) * 9.6);
 campusGroup.add(pot);
 }
 
-// --- OCTAGONAL GLA ADMINISTRATIVE BLOCK WITH CENTRAL DOME & WAVING INDIAN FLAG ---
+// --- OCTAGONAL ADMINISTRATIVE BLOCK WITH HOLLOW ARCH, GLA CREST, VIP CARS & FLAG ---
 const adminGroup = new THREE.Group();
 adminGroup.position.set(0, 0, -172);
 
-// 3-Sided Angled Octagonal Facade (Center + Left Angled Wing + Right Angled Wing)
-addBox(adminGroup, 24, 15.0, 22, 0, 7.5, 0, whiteConcrete);
-addBox(adminGroup, 25, 0.5, 23, 0, 15.2, 0, trimConcrete);
+addBox(adminGroup, 24, 15.0, 22, 0, 7.5, 0, whiteWall);
+addBox(adminGroup, 25, 0.5, 23, 0, 15.2, 0, trimStone);
+
+for (let bx = -11.5; bx <= 11.5; bx += 1.4) {
+addBox(adminGroup, 0.45, 1.1, 0.35, bx, 16.0, 11.1, whiteWall);
+}
+addBox(adminGroup, 24.4, 0.28, 0.5, 0, 16.65, 11.1, trimStone);
 
 [-21, 21].forEach((wx) => {
 const sideAngle = wx < 0 ? 0.38 : -0.38;
 const wing = new THREE.Group();
 wing.position.set(wx, 0, 4.2);
 wing.rotation.y = sideAngle;
-addBox(wing, 22, 14.5, 16, 0, 7.25, 0, whiteConcrete);
-[4.8, 9.6, 14.6].forEach((fy) => addBox(wing, 22.8, 0.35, 16.8, 0, fy, 0, trimConcrete));
+addBox(wing, 22, 14.5, 16, 0, 7.25, 0, whiteWall);
+[4.8, 9.6, 14.5].forEach((fy) => addBox(wing, 22.8, 0.35, 16.8, 0, fy, 0, trimStone));
 for (let col = -7.5; col <= 7.5; col += 5.0) {
 [2.6, 7.4, 12.2].forEach((wy) => {
-addBox(wing, 2.4, 2.6, 0.25, col, wy, 8.05, trimConcrete);
+addBox(wing, 2.4, 2.6, 0.25, col, wy, 8.05, trimStone);
 addBox(wing, 2.0, 2.2, 0.3, col, wy, 8.1, glassMat);
 });
 }
 adminGroup.add(wing);
 });
 
-// Central Brown Hemispherical Dome on Rooftop (Seen in Aerial View 2!)
 const dome = new THREE.Mesh(new THREE.SphereGeometry(6.8, 28, 18, 0, Math.PI * 2, 0, Math.PI / 2), domeBrown);
 dome.position.set(0, 15.3, -1.5);
 adminGroup.add(dome);
 
-// Hollow rounded central entrance arch: extruded ring with an actual walk-through opening.
+// Hollow Entrance Archway
+addBox(adminGroup, 2.8, 11.5, 4.8, -5.2, 5.75, 12.2, whiteWall);
+addBox(adminGroup, 2.8, 11.5, 4.8, 5.2, 5.75, 12.2, whiteWall);
 const archShape = new THREE.Shape();
-archShape.moveTo(-6.25, 0);
-archShape.lineTo(-6.25, 6.25);
-archShape.absarc(0, 6.25, 6.25, Math.PI, 0, true);
-archShape.lineTo(6.25, 0);
-archShape.lineTo(-6.25, 0);
-const archOpening = new THREE.Path();
-archOpening.moveTo(4.2, 0.08);
-archOpening.lineTo(4.2, 5.95);
-archOpening.absarc(0, 5.95, 4.2, 0, Math.PI, false);
-archOpening.lineTo(-4.2, 0.08);
-archOpening.lineTo(4.2, 0.08);
-archShape.holes.push(archOpening);
-const archGeometry = new THREE.ExtrudeGeometry(archShape, {
-  depth: 4.5,
-  bevelEnabled: true,
-  bevelSegments: 2,
-  steps: 1,
-  bevelSize: 0.08,
-  bevelThickness: 0.08
-});
-const entranceArch = new THREE.Mesh(archGeometry, whiteConcrete);
-entranceArch.position.set(0, 0, 9.55);
-entranceArch.castShadow = true;
-entranceArch.receiveShadow = true;
-adminGroup.add(entranceArch);
+archShape.absarc(0, 0, 6.6, 0, Math.PI, false);
+archShape.absarc(0, 0, 3.8, Math.PI, 0, true);
+const archGeo = new THREE.ExtrudeGeometry(archShape, { depth: 4.8, bevelEnabled: false, curveSegments: 28 });
+const archCrown = new THREE.Mesh(archGeo, whiteWall);
+archCrown.position.set(0, 10.2, 9.8);
+archCrown.castShadow = true;
+adminGroup.add(archCrown);
 
-// GLA crest medallion above the open arch.
-const crestCanvas = document.createElement("canvas");
-crestCanvas.width = 512;
-crestCanvas.height = 512;
-const crestCtx = crestCanvas.getContext("2d");
-crestCtx.clearRect(0, 0, 512, 512);
-crestCtx.fillStyle = "#0b3d73";
-crestCtx.beginPath();
-crestCtx.arc(256, 256, 218, 0, Math.PI * 2);
-crestCtx.fill();
-crestCtx.strokeStyle = "#d7b66b";
-crestCtx.lineWidth = 18;
-crestCtx.stroke();
-crestCtx.fillStyle = "#ffffff";
-crestCtx.font = "bold 142px Arial, sans-serif";
-crestCtx.textAlign = "center";
-crestCtx.textBaseline = "middle";
-crestCtx.fillText("GLA", 256, 250);
-crestCtx.font = "bold 38px Arial, sans-serif";
-crestCtx.fillText("UNIVERSITY", 256, 340);
-const crestTexture = new THREE.CanvasTexture(crestCanvas);
-crestTexture.colorSpace = THREE.SRGBColorSpace;
-const crest = new THREE.Mesh(
-  new THREE.CircleGeometry(1.28, 48),
-  new THREE.MeshStandardMaterial({ map: crestTexture, roughness: 0.42, metalness: 0.18 })
+addBox(adminGroup, 6.8, 5.8, 0.4, 0, 2.9, 11.1, glassMat);
+
+const crestMesh = new THREE.Mesh(
+new THREE.PlaneGeometry(2.6, 2.6),
+new THREE.MeshStandardMaterial({ map: createGLACrestTex(), transparent: true, roughness: 0.35 })
 );
-crest.position.set(0, 10.9, 14.18);
-adminGroup.add(crest);
-const crestRim = new THREE.Mesh(new THREE.TorusGeometry(1.34, 0.075, 10, 48), domeBrown);
-crestRim.position.copy(crest.position);
-adminGroup.add(crestRim);
+crestMesh.position.set(-5.2, 4.2, 14.65);
+adminGroup.add(crestMesh);
 
-// Flagpole & Waving Indian National Flag above Central Arch!
-addBox(adminGroup, 0.14, 7.5, 0.14, 0, 19.2, 12.2, poleSteel);
+addBox(adminGroup, 0.14, 7.5, 0.14, 0, 19.8, 12.4, poleSteel);
 const flagGeo = new THREE.PlaneGeometry(3.4, 2.2, 16, 10);
-const flagMat = new THREE.MeshStandardMaterial({ map: createIndianFlagTexture(), side: THREE.DoubleSide, roughness: 0.55 });
-const indianFlag = new THREE.Mesh(flagGeo, flagMat);
-indianFlag.position.set(1.75, 21.6, 12.2);
+const indianFlag = new THREE.Mesh(
+flagGeo,
+new THREE.MeshStandardMaterial({ map: createFlagTex(), side: THREE.DoubleSide, roughness: 0.5 })
+);
+indianFlag.position.set(1.75, 22.2, 12.4);
 adminGroup.add(indianFlag);
+
+// Two Parked White Sedans in front of Admin Block (Seen in Aerial View 2!)
+[-11.5, 11.5].forEach((cx) => {
+const car = new THREE.Group();
+car.position.set(cx, 0, 18.5);
+car.rotation.y = cx < 0 ? 0.35 : -0.35;
+addBox(car, 1.9, 0.65, 4.2, 0, 0.52, 0, whiteWall);
+addBox(car, 1.65, 0.55, 2.2, 0, 1.05, -0.2, glassMat);
+adminGroup.add(car);
+});
 
 campusGroup.add(adminGroup);
 
-// Rooftop parapet slots along the central administrative facade.
-const parapetSlotMat = new THREE.MeshStandardMaterial({ color: 0xd1d6dc, roughness: 0.72 });
-for (let sx = -10.5; sx <= 10.5; sx += 2.1) {
-  addBox(adminGroup, 0.72, 0.42, 0.18, sx, 15.45, -11.15, parapetSlotMat);
-}
-
-// Two parked VIP cars on the administrative plaza, outside the roundabout island.
-const createVipCar = (px, pz, paintHex) => {
-  const car = new THREE.Group();
-  const paint = new THREE.MeshStandardMaterial({ color: paintHex, roughness: 0.3, metalness: 0.55 });
-  const rubber = new THREE.MeshStandardMaterial({ color: 0x17191d, roughness: 0.94 });
-  const trim = new THREE.MeshStandardMaterial({ color: 0xb7c0c8, roughness: 0.3, metalness: 0.75 });
-  addBox(car, 4.25, 1.05, 7.1, 0, 0.92, 0, paint);
-  addBox(car, 3.48, 1.24, 3.72, 0, 2.02, -0.12, glassMat);
-  addBox(car, 3.95, 0.16, 6.9, 0, 1.48, 0, trim);
-  [-1.82, 1.82].forEach((wx) => {
-    [-2.25, 2.25].forEach((wz) => {
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.34, 20), rubber);
-      wheel.rotation.z = Math.PI / 2;
-      wheel.position.set(wx, 0.53, wz);
-      car.add(wheel);
-    });
-  });
-  addBox(car, 0.18, 0.32, 0.5, -1.8, 1.05, 3.58, trim);
-  addBox(car, 0.18, 0.32, 0.5, 1.8, 1.05, 3.58, trim);
-  car.position.set(px, 0, pz);
-  campusGroup.add(car);
-};
-createVipCar(-15.5, -151.5, 0x202832);
-createVipCar(15.5, -151.5, 0x8e2630);
-
-// Landscaped green fields to the right of the administrative precinct.
-const rightFields = new THREE.Group();
-rightFields.position.set(62, 0, -158);
-addBox(rightFields, 58, 0.08, 76, 0, -0.01, 0, grassMat);
-const fieldRowMat = new THREE.MeshStandardMaterial({ color: 0x477b32, roughness: 0.96 });
-for (let fz = -30; fz <= 30; fz += 10) {
-  addBox(rightFields, 52, 0.06, 0.34, 0, 0.06, fz, fieldRowMat);
-}
-campusGroup.add(rightFields);
-
-// Left 5-Storey Academic Block (EC/EE Dept - Seen in Photo 3 & 6 on Left)
+// Left 5-Storey Academic Block (EC/EE Dept)
 const acadBlock = new THREE.Group();
 acadBlock.position.set(-48, 0, -155);
 acadBlock.rotation.y = 0.35;
-addBox(acadBlock, 18, 22, 46, 0, 11, 0, whiteConcrete);
-[4.4, 8.8, 13.2, 17.6, 22.1].forEach((fy) => addBox(acadBlock, 18.8, 0.35, 46.8, 0, fy, 0, trimConcrete));
+addBox(acadBlock, 18, 22, 46, 0, 11, 0, whiteWall);
+[4.4, 8.8, 13.2, 17.6, 22.0].forEach((fy) => addBox(acadBlock, 18.8, 0.35, 46.8, 0, fy, 0, trimStone));
 for (let wz = -18; wz <= 18; wz += 6) {
 [2.4, 6.8, 11.2, 15.6, 20.0].forEach((wy) => addBox(acadBlock, 0.3, 2.2, 2.4, 9.05, wy, wz, glassMat));
 }
 campusGroup.add(acadBlock);
 
 // ==========================================================================
-// 5. ANIMATED WALKING STUDENTS + REAL-TIME UPDATE & COLLISION SYSTEM
+// 5. INTERACTIVE 3D GROUND NAVIGATION ARROWS (EXACT MATCH TO GLA 360 TOUR!)
+// ==========================================================================
+const waypoints = [
+{ label: 'Way To Administrative Block', pos: [0, 1.2, -116], camPos: [0, 3.2, -112], target: [0, 6.0, -165] },
+{ label: 'Way To Outside', pos: [-5.5, 1.2, -16], camPos: [-4.5, 2.6, 14], target: [0, 4.5, 0] },
+{ label: 'Way To ATM', pos: [14.5, 1.2, -124], camPos: [16.0, 2.6, -88], target: [30.0, 2.4, -88] },
+{ label: 'Way To Cafeteria-1', pos: [-14.5, 1.2, -28], camPos: [-16.0, 2.6, -28], target: [-30.0, 2.4, -28] },
+];
+
+const waypointMeshes = [];
+waypoints.forEach((wp) => {
+const spriteMat = new THREE.SpriteMaterial({ map: createWaypointTex(wp.label), transparent: true, depthTest: false });
+const sprite = new THREE.Sprite(spriteMat);
+sprite.position.set(...wp.pos);
+sprite.scale.set(4.8, 2.4, 1);
+sprite.userData = wp;
+campusGroup.add(sprite);
+waypointMeshes.push(sprite);
+});
+
+// ==========================================================================
+// 6. ARTICULATED WALKING STUDENTS + REAL-TIME UPDATE & FLY-TO NAVIGATION
 // ==========================================================================
 const students = [];
-const shirtColors = [0x1e4d8c, 0xd94848, 0xf2f4f7, 0x2b7a4b, 0x3b3f46];
-for (let s = 0; s < 14; s++) {
-const st = new THREE.Group();
-const sMat = new THREE.MeshStandardMaterial({ color: shirtColors[s % shirtColors.length], roughness: 0.75 });
-const pMat = new THREE.MeshStandardMaterial({ color: 0x22262e, roughness: 0.85 });
-addBox(st, 0.32, 0.82, 0.2, 0, 0.41, 0, pMat);
-addBox(st, 0.38, 0.6, 0.22, 0, 1.12, 0, sMat);
-const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), new THREE.MeshStandardMaterial({ color: 0xc98e6b }));
-head.position.set(0, 1.54, 0);
-st.add(head);
+const shirtCols = [0x1e4d8c, 0xd94848, 0xf2f4f7, 0x2b7a4b, 0x3b3f46];
+const skinMat = new THREE.MeshStandardMaterial({ color: 0xc98e6b, roughness: 0.6 });
+const hairMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1d, roughness: 0.85 });
 
-const laneX = s % 2 === 0 ? -4.5 - (s % 4) : 4.5 + (s % 4);
-const startZ = -12 - s * 7.5;
+for (let s = 0; s < 16; s++) {
+const st = new THREE.Group();
+const sMat = new THREE.MeshStandardMaterial({ color: shirtCols[s % shirtCols.length], roughness: 0.7 });
+const pMat = new THREE.MeshStandardMaterial({ color: 0x232830, roughness: 0.8 });
+
+const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.42, 6, 12), sMat);
+torso.position.y = 1.12;
+torso.castShadow = true;
+st.add(torso);
+
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 14), skinMat);
+head.position.y = 1.62;
+st.add(head);
+const hair = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
+hair.position.y = 1.64;
+st.add(hair);
+
+const legGeo = new THREE.CapsuleGeometry(0.075, 0.62, 4, 10);
+const legL = new THREE.Mesh(legGeo, pMat);
+legL.position.set(-0.09, 0.42, 0);
+st.add(legL);
+const legR = new THREE.Mesh(legGeo, pMat);
+legR.position.set(0.09, 0.42, 0);
+st.add(legR);
+
+const laneX = s % 2 === 0 ? -4.8 - (s % 4) : 4.8 + (s % 4);
+const startZ = -12 - s * 6.5;
 st.position.set(laneX, 0, startZ);
-st.userData = { speed: 1.4 + (s % 3) * 0.35, dir: s % 2 === 0 ? -1 : 1 };
+st.userData = { speed: 1.45 + (s % 3) * 0.3, dir: s % 2 === 0 ? -1 : 1, legL, legR, phase: s * 1.1 };
 st.rotation.y = st.userData.dir === -1 ? Math.PI : 0;
 campusGroup.add(st);
 students.push(st);
@@ -709,6 +809,14 @@ students.push(st);
 
 let gatesOpen = true;
 let elapsed = 0;
+let flyTarget = null;
+
+function flyToPreset(camArr, lookArr) {
+flyTarget = {
+cam: new THREE.Vector3(...camArr),
+look: new THREE.Vector3(...lookArr),
+};
+}
 
 function toggleGates(forceOpen) {
   gatesOpen = typeof forceOpen === 'boolean' ? forceOpen : !gatesOpen;
@@ -718,84 +826,61 @@ function toggleGates(forceOpen) {
 function updateCampus(dt = 0.016) {
 elapsed += dt;
 
-// 1. Smooth Iron Gate Swing
+// 1. Iron Gates Smooth Swing
 gateLeaves.forEach((leaf) => {
 const target = gatesOpen ? leaf.userData.openAngle : leaf.userData.closedAngle;
 leaf.rotation.y += (target - leaf.rotation.y) * Math.min(1, dt * 4.5);
 });
 
-// 2. Waving Indian National Flag Vertex Animation
+// 2. Waving Indian Flag
 const pos = flagGeo.attributes.position;
 for (let i = 0; i < pos.count; i++) {
 const x = pos.getX(i) + 1.7;
-const wave = Math.sin(x * 2.2 - elapsed * 5.5) * 0.14 * (x / 3.4);
-pos.setZ(i, wave);
+pos.setZ(i, Math.sin(x * 2.2 - elapsed * 5.5) * 0.14 * (x / 3.4));
 }
 pos.needsUpdate = true;
 
-// 3. Students Walking along Both Lanes of the Avenue
+// 3. Moving University Bus on NH-19 Highway
+busGroup.position.x += 5.5 * dt;
+if (busGroup.position.x > 160) busGroup.position.x = -160;
+
+// 4. Walking Students
 students.forEach((st) => {
 st.position.z += st.userData.speed * st.userData.dir * dt;
+const swing = Math.sin(elapsed * 6.5 + st.userData.phase) * 0.45;
+st.userData.legL.rotation.x = swing;
+st.userData.legR.rotation.x = -swing;
 if (st.position.z < -118) {
 st.userData.dir = 1;
 st.rotation.y = 0;
-} else if (st.position.z > -8) {
+} else if (st.position.z > -9) {
 st.userData.dir = -1;
 st.rotation.y = Math.PI;
 }
 });
+
+// 5. Smooth Camera Fly-To Transition
+if (flyTarget && camera && controls) {
+camera.position.lerp(flyTarget.cam, Math.min(1, dt * 3.5));
+controls.target.lerp(flyTarget.look, Math.min(1, dt * 3.5));
+if (camera.position.distanceTo(flyTarget.cam) < 0.25) flyTarget = null;
+}
 }
 
 function clampPlayerPosition(pos) {
-  const playerRadius = 0.55;
-
-  // Keep the player on the campus entrance avenue, roundabout disc and outer entry surface.
-  pos.x = THREE.MathUtils.clamp(pos.x, -12.4, 12.4);
-  pos.z = THREE.MathUtils.clamp(pos.z, -152.0, 38.0);
-
-  // Central raised divider: maintain a player-sized clearance in either lane.
-  if (pos.z <= dividerStartZ + 0.3 && pos.z >= dividerEndZ - 0.3 && Math.abs(pos.x) < 1.7) {
-    pos.x = pos.x >= 0 ? 1.7 : -1.7;
-  }
-
-  // Main gate's three structural pillars. The two side bays remain traversable.
-  if (pos.z >= -1.45 && pos.z <= 1.45) {
-    if (Math.abs(pos.x) < 1.8) pos.x = pos.x >= 0 ? 1.8 : -1.8;
-    if (pos.x > 9.45 && pos.x < 12.4) pos.x = 9.45;
-    if (pos.x < -9.45 && pos.x > -12.4) pos.x = -9.45;
-  }
-
-  // Right-side security booth.
-  const boothMinX = 7.25 - playerRadius;
-  const boothMaxX = 9.95 + playerRadius;
-  const boothMinZ = -6.1 - playerRadius;
-  const boothMaxZ = -2.7 + playerRadius;
-  if (pos.x >= boothMinX && pos.x <= boothMaxX && pos.z >= boothMinZ && pos.z <= boothMaxZ) {
-    const leftDistance = Math.abs(pos.x - boothMinX);
-    const rightDistance = Math.abs(boothMaxX - pos.x);
-    pos.x = leftDistance <= rightDistance ? boothMinX - 0.02 : boothMaxX + 0.02;
-    pos.x = THREE.MathUtils.clamp(pos.x, -12.4, 12.4);
-  }
-
-  // Keep clear of the planted roundabout center and its outer kerb.
-  const dx = pos.x;
-  const dz = pos.z - rz;
-  const dist = Math.hypot(dx, dz);
-  const islandClearance = 10.0 + playerRadius;
-  if (dist < islandClearance) {
-    if (dist > 0.001) {
-      pos.x = (dx / dist) * islandClearance;
-      pos.z = rz + (dz / dist) * islandClearance;
-    } else {
-      pos.x = islandClearance;
-      pos.z = rz;
-    }
-  }
-
-  // The z limit keeps the player in front of the administrative block facade.
-  pos.x = THREE.MathUtils.clamp(pos.x, -12.4, 12.4);
-  pos.z = THREE.MathUtils.clamp(pos.z, -152.0, 38.0);
+pos.x = THREE.MathUtils.clamp(pos.x, -35.0, 35.0);
+pos.z = THREE.MathUtils.clamp(pos.z, -154.0, 22.0);
+if (pos.z < -7.0 && pos.z > -110.0 && Math.abs(pos.x) < 1.25) {
+pos.x = pos.x >= 0 ? 1.25 : -1.25;
+}
+const dx = pos.x;
+const dz = pos.z - rz;
+const dist = Math.hypot(dx, dz);
+if (dist < 10.0 && dist > 0.001) {
+pos.x = (dx / dist) * 10.0;
+pos.z = rz + (dz / dist) * 10.0;
+}
 }
 
-return { campusGroup, toggleGates, updateCampus, clampPlayerPosition, getGatesOpen: () => gatesOpen };
+return { campusGroup, waypointMeshes, toggleGates, flyToPreset, updateCampus, clampPlayerPosition, getGatesOpen: () => gatesOpen, getIsFlying: () => Boolean(flyTarget) };
 }

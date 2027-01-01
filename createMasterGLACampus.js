@@ -135,10 +135,10 @@ export function setupMasterEnvironment(scene, renderer) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1.12;
 
   scene.background = new THREE.Color(0x9ec7eb);
-  scene.fog = new THREE.Fog(0xdceaf7, 190, 460);
+  scene.fog = new THREE.Fog(0xdceaf7, 92, 310);
 
   const skyGeo = new THREE.SphereGeometry(360, 32, 20);
   const skyMat = new THREE.ShaderMaterial({
@@ -182,9 +182,9 @@ export function setupMasterEnvironment(scene, renderer) {
   sunLight.position.set(48, 72, 54);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(2048, 2048);
-  sunLight.shadow.camera.near = 2;
-  sunLight.shadow.camera.far = 300;
-  const d = 95;
+  sunLight.shadow.camera.near = 0.5;
+  sunLight.shadow.camera.far = 280;
+  const d = 78;
   sunLight.shadow.camera.left = -d;
   sunLight.shadow.camera.right = d;
   sunLight.shadow.camera.top = d;
@@ -265,18 +265,29 @@ groundPlane.position.y = -0.06;
 groundPlane.receiveShadow = true;
 campusGroup.add(groundPlane);
 
-// Lush Green Agricultural Fields on Right Side of Campus (Seen in Aerial View 2!)
+// Lush Green Agricultural Fields on Right Side of Campus
 const greenFields = new THREE.Mesh(new THREE.PlaneGeometry(160, 220), cropFieldMat);
 greenFields.rotation.x = -Math.PI / 2;
 greenFields.position.set(125, -0.04, -120);
 campusGroup.add(greenFields);
+for (let row = 0; row < 22; row++) {
+  const furrow = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.025, 210), new THREE.MeshStandardMaterial({ color: row % 2 ? 0x467a2d : 0x5c9139, roughness: 0.96 }));
+  furrow.position.set(48 + row * 7.1, 0.005, -120);
+  campusGroup.add(furrow);
+}
+for (let z = -220; z <= -20; z += 18) {
+  const fieldTree = new THREE.Mesh(new THREE.SphereGeometry(1.8, 12, 10), hedgeMat);
+  fieldTree.position.set(205, 2.0, z);
+  fieldTree.castShadow = true;
+  campusGroup.add(fieldTree);
+}
 
 // Outer Forecourt + NH-19 Highway (Z = +12 to +44)
 addBox(campusGroup, 44.0, 0.1, 14.0, 0, -0.01, 6.0, roadMat);
 addBox(campusGroup, 650.0, 0.12, 22.0, 0, 0.0, 24.0, highwayMat);
 addBox(campusGroup, 650.0, 0.24, 0.9, 0, 0.12, 24.0, kerbWhite);
 
-// Animated University Bus on NH-19 Highway (Seen in Aerial View 1!)
+// Animated University Bus on NH-19 Highway
 const busGroup = new THREE.Group();
 busGroup.position.set(-18, 0, 20.5);
 addBox(busGroup, 10.8, 2.6, 2.5, 0, 1.65, 0, whiteWall);
@@ -364,6 +375,17 @@ okIdx++;
 }
 addBox(campusGroup, 0.95, 0.78, 102.0, -13.9, 0.39, -58.0, hedgeMat);
 addBox(campusGroup, 0.95, 0.78, 102.0, 13.9, 0.39, -58.0, hedgeMat);
+for (let z = -12; z >= -108; z -= 8) {
+  [-13.42, 13.42].forEach(x => {
+    const planter = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.36, 0.62, 14), redSandstone);
+    planter.position.set(x, 0.31, z);
+    campusGroup.add(planter);
+    const shrub = new THREE.Mesh(new THREE.SphereGeometry(0.54, 14, 12), hedgeMat);
+    shrub.position.set(x, 0.82, z);
+    shrub.castShadow = true;
+    campusGroup.add(shrub);
+  });
+}
 
 // Double-Arm Streetlights along Central Divider
 const lampGlow = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff5d6, emissiveIntensity: 0.9 });
@@ -382,12 +404,25 @@ const pillarWidths = [2.2, 2.5, 2.2];
 const pillarDepth = 2.4;
 
 pillarXs.forEach((px, idx) => {
-const pw = pillarWidths[idx];
-addBox(gateSection, pw + 0.18, 2.85, pillarDepth + 0.18, px, 1.425, 0, blackGranite);
-[0.7, 1.4, 2.1, 2.82].forEach((gy) => addBox(gateSection, pw + 0.24, 0.055, pillarDepth + 0.24, px, gy, 0, graniteGroove));
-addBox(gateSection, pw, 4.75, pillarDepth, px, 5.22, 0, whiteWall);
-addBox(gateSection, pw - 0.55, 4.15, pillarDepth + 0.08, px, 5.22, 0, trimStone);
-addBox(gateSection, pw + 0.38, 0.26, pillarDepth + 0.38, px, 7.48, 0, trimStone);
+  const pw = pillarWidths[idx];
+  addBox(gateSection, pw + 0.18, 2.85, pillarDepth + 0.18, px, 1.425, 0, blackGranite);
+  [0.7, 1.4, 2.1, 2.82].forEach((gy) => {
+    addBox(gateSection, pw + 0.24, 0.055, pillarDepth + 0.24, px, gy, 0, graniteGroove);
+  });
+  addBox(gateSection, pw, 4.75, pillarDepth, px, 5.22, 0, whiteWall);
+  addBox(gateSection, pw - 0.55, 4.15, pillarDepth + 0.08, px, 5.22, 0, trimStone);
+  // Recessed panel frames and inset faces on both gate elevations.
+  [-1, 1].forEach(side => {
+    addBox(gateSection, pw - 0.42, 3.45, 0.055, px, 5.25, side * 1.225, whiteWall);
+    addBox(gateSection, pw - 0.68, 3.12, 0.035, px, 5.25, side * 1.26, trimStone);
+    addBox(gateSection, pw + 0.28, 0.13, pillarDepth + 0.28, px, 7.28, 0, trimStone);
+    addBox(gateSection, pw + 0.42, 0.12, pillarDepth + 0.42, px, 7.56, 0, whiteWall);
+  });
+  // Stepped crown and small corbel blocks.
+  [-1, 1].forEach(side => {
+    addBox(gateSection, 0.34, 0.42, 0.48, px + side * (pw * 0.38), 7.12, 0, trimStone);
+    addBox(gateSection, 0.42, 0.18, 0.56, px + side * (pw * 0.38), 7.43, 0, whiteWall);
+  });
 });
 
 [-9.8, -1.55, 1.55, 9.8].forEach((bx) => {
@@ -458,7 +493,7 @@ cyl.position.set(-10.02, 1.35, fz);
 gateSection.add(cyl);
 });
 
-// Green Signboard inside Left Gate (Seen in Aerial View 1!)
+// Green Signboard inside Left Gate
 const thanksSign = new THREE.Mesh(
 new THREE.PlaneGeometry(2.6, 1.4),
 new THREE.MeshStandardMaterial({ map: createSignTex('#0e6b38', '#ffffff', '#ffffff', ['THANKS', 'FOR YOUR', 'VISIT'], 64) })
@@ -512,6 +547,29 @@ for (let sbx = -10.2; sbx <= 10.2; sbx += 0.78) {
 addBox(gateSection, 0.76, 0.12, 0.55, sbx, 0.08, -5.6, sbIdx % 2 === 0 ? sbYellow : sbBlack);
 sbIdx++;
 }
+// Steel bollards along the NH-19 forecourt edge.
+for (let bx = -20; bx <= 20; bx += 4) {
+  const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.9, 12), poleSteel);
+  bollard.position.set(bx, 0.45, 13.2);
+  bollard.castShadow = true;
+  gateSection.add(bollard);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), trimStone);
+  cap.position.set(bx, 0.91, 13.2);
+  gateSection.add(cap);
+}
+// Two uniformed security figures beside the gate lanes.
+const securityUniform = new THREE.MeshStandardMaterial({ color: 0x263b50, roughness: 0.76 });
+const securitySkin = new THREE.MeshStandardMaterial({ color: 0xb77b5b, roughness: 0.7 });
+for (const gx of [-7.1, 7.0]) {
+  const guard = new THREE.Group();
+  addBox(guard, 0.48, 0.72, 0.27, 0, 1.05, 0, securityUniform);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), securitySkin);
+  head.position.set(0, 1.56, 0);
+  guard.add(head);
+  addBox(guard, 0.55, 0.12, 0.3, 0, 1.48, 0, securityUniform);
+  guard.position.set(gx, 0, 2.1);
+  gateSection.add(guard);
+}
 campusGroup.add(gateSection);
 
 // ==========================================================================
@@ -528,21 +586,36 @@ trunk.position.y = height / 2;
 trunk.castShadow = true;
 palm.add(trunk);
 
-const frondShape = new THREE.BoxGeometry(0.45, 0.04, 3.4, 2, 1, 6);
-const fPos = frondShape.attributes.position;
-for (let i = 0; i < fPos.count; i++) {
-const z = fPos.getZ(i) + 1.7;
-fPos.setY(i, fPos.getY(i) - 0.22 * z * z);
-fPos.setX(i, fPos.getX(i) * (1.0 - (z / 3.6) * 0.75));
-}
-frondShape.computeVertexNormals();
+const frondShape = (() => {
+  const geometry = new THREE.BufferGeometry();
+  const vertices = [], indices = [], uvs = [];
+  const segments = 18;
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
+    const halfWidth = 0.34 * Math.pow(Math.sin(Math.PI * Math.min(0.98, t * 0.96 + 0.02)), 0.72) * (1 - t * 0.48);
+    const centerX = 0.12 * Math.sin(t * Math.PI * 1.2);
+    const y = -0.92 * t * t + 0.08 * Math.sin(t * Math.PI);
+    const z = 3.85 * t;
+    vertices.push(centerX - halfWidth, y, z, centerX + halfWidth, y + 0.025, z);
+    uvs.push(0, t, 1, t);
+    if (i < segments) {
+      const n = i * 2;
+      indices.push(n, n + 1, n + 2, n + 1, n + 3, n + 2);
+    }
+  }
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+})();
 
 for (let f = 0; f < 14; f++) {
 const angle = (f / 14) * Math.PI * 2 + (f % 2) * 0.15;
 const frond = new THREE.Mesh(frondShape, palmLeafMat);
 frond.position.set(0, height - 0.15, 0);
 frond.rotation.y = angle;
-frond.rotation.x = f % 3 === 0 ? -0.35 : 0.12;
+frond.rotation.x = -0.08 + (f % 3) * 0.055;
 frond.castShadow = true;
 palm.add(frond);
 }
@@ -581,6 +654,22 @@ new THREE.MeshStandardMaterial({ map: createSignTex('#0e7542', '#ffffff', '#ffff
 cafeSign.position.set(7.05, 3.6, 0);
 cafeSign.rotation.y = Math.PI / 2;
 cafeGroup.add(cafeSign);
+addBox(cafeGroup, 10.8, 2.35, 0.12, 0, 2.05, 9.08, glassMat);
+for (let mx = -4.8; mx <= 4.8; mx += 2.4) addBox(cafeGroup, 0.075, 2.5, 0.16, mx, 2.05, 9.18, poleSteel);
+addBox(cafeGroup, 1.25, 2.15, 0.08, 0, 1.95, 9.28, woodDoorMat);
+addBox(cafeGroup, 15.8, 0.18, 19.8, 0, 5.05, 0, trimStone);
+[-3.4, 3.4].forEach(rx => {
+  const roof = addBox(cafeGroup, 7.9, 0.22, 19.5, rx, 5.18, 0, redSandstone, 0, 0, rx < 0 ? -0.24 : 0.24);
+  roof.castShadow = true;
+});
+for (let bx = -6; bx <= 6; bx += 4) {
+  const bench = new THREE.Group();
+  addBox(bench, 2.1, 0.12, 0.55, 0, 0.52, 0, woodDoorMat);
+  addBox(bench, 2.1, 0.65, 0.12, 0, 0.9, -0.2, woodDoorMat);
+  [ -0.8, 0.8 ].forEach(x => addBox(bench, 0.1, 0.5, 0.1, x, 0.25, 0, poleSteel));
+  bench.position.set(bx, 0, 11.4);
+  cafeGroup.add(bench);
+}
 campusGroup.add(cafeGroup);
 
 const atmGroup = new THREE.Group();
@@ -594,6 +683,14 @@ new THREE.MeshStandardMaterial({ map: createSignTex('#0b43b8', '#ffffff', '#ffff
 atmSign.position.set(-6.05, 3.8, 0);
 atmSign.rotation.y = -Math.PI / 2;
 atmGroup.add(atmSign);
+addBox(atmGroup, 9.0, 2.45, 0.12, 0, 2.2, 8.08, glassMat);
+for (let mx = -3.8; mx <= 3.8; mx += 2.0) addBox(atmGroup, 0.07, 2.6, 0.15, mx, 2.2, 8.18, poleSteel);
+addBox(atmGroup, 1.25, 2.1, 0.08, 0, 1.95, 8.28, woodDoorMat);
+addBox(atmGroup, 13.6, 0.18, 17.5, 0, 5.18, 0, trimStone);
+[-2.8, 2.8].forEach(rx => addBox(atmGroup, 6.8, 0.22, 17.5, rx, 5.3, 0, redSandstone, 0, 0, rx < 0 ? -0.24 : 0.24));
+const atmMachine = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.7, 0.65), poleSteel);
+atmMachine.position.set(-2.2, 0.9, 7.55);
+atmGroup.add(atmMachine);
 campusGroup.add(atmGroup);
 
 // ==========================================================================
@@ -614,13 +711,33 @@ const innerDisc = new THREE.Mesh(new THREE.CylinderGeometry(8.6, 8.6, 0.42, 48),
 innerDisc.position.set(0, 0.21, rz);
 campusGroup.add(innerDisc);
 
+// Eight sculpted spiral petals. Each tier is a curved extruded sandstone ribbon.
+const petalStone = new THREE.MeshStandardMaterial({ color: 0xa94d3b, roughness: 0.62 });
+const petalLip = new THREE.MeshStandardMaterial({ color: 0xc16b50, roughness: 0.56 });
+function makeSpiralPetalShape(length, width, bend) {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, -width * 0.42);
+  shape.quadraticCurveTo(length * 0.42, -width * 0.58, length, -width * 0.12);
+  shape.quadraticCurveTo(length * 0.72, width * 0.32, length * 0.35, width * 0.42);
+  shape.quadraticCurveTo(length * 0.1, width * 0.55, 0, width * 0.42);
+  return new THREE.ExtrudeGeometry(shape, { depth: 0.34, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.07, bevelThickness: 0.06, curveSegments: 14 });
+}
 for (let p = 0; p < 8; p++) {
-const a = (p / 8) * Math.PI * 2;
-const petal = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 6.2), redSandstone);
-petal.position.set(Math.cos(a) * 4.5, 0.45, rz + Math.sin(a) * 4.5);
-petal.rotation.y = -a + 0.45;
-petal.castShadow = true;
-campusGroup.add(petal);
+  const a = (p / 8) * Math.PI * 2;
+  const petal = new THREE.Group();
+  petal.position.set(Math.cos(a) * 0.8, 0.28, rz + Math.sin(a) * 0.8);
+  petal.rotation.y = -a;
+  const lower = new THREE.Mesh(makeSpiralPetalShape(5.4, 1.85, 0.4), petalStone);
+  lower.rotation.x = -Math.PI / 2;
+  lower.position.set(0, 0, 0);
+  lower.castShadow = true;
+  petal.add(lower);
+  const upper = new THREE.Mesh(makeSpiralPetalShape(4.15, 1.05, 0.25), petalLip);
+  upper.rotation.x = -Math.PI / 2;
+  upper.position.set(0.45, 0.32, -0.04);
+  upper.castShadow = true;
+  petal.add(upper);
+  campusGroup.add(petal);
 }
 const centerPedestal = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.4, 0.95, 32), redSandstone);
 centerPedestal.position.set(0, 0.48, rz);
@@ -640,11 +757,14 @@ campusGroup.add(pot);
 const adminGroup = new THREE.Group();
 adminGroup.position.set(0, 0, -172);
 
-addBox(adminGroup, 24, 15.0, 22, 0, 7.5, 0, whiteWall);
+// Two side masses plus a recessed rear lobby; no solid wall occupies the arch opening.
+addBox(adminGroup, 7.0, 15.0, 22, -8.5, 7.5, 0, whiteWall);
+addBox(adminGroup, 7.0, 15.0, 22, 8.5, 7.5, 0, whiteWall);
+addBox(adminGroup, 10.0, 15.0, 5.2, 0, 7.5, -8.4, whiteWall);
 addBox(adminGroup, 25, 0.5, 23, 0, 15.2, 0, trimStone);
 
 for (let bx = -11.5; bx <= 11.5; bx += 1.4) {
-addBox(adminGroup, 0.45, 1.1, 0.35, bx, 16.0, 11.1, whiteWall);
+  if (Math.abs(bx) > 4.4) addBox(adminGroup, 0.45, 1.1, 0.35, bx, 16.0, 11.1, whiteWall);
 }
 addBox(adminGroup, 24.4, 0.28, 0.5, 0, 16.65, 11.1, trimStone);
 
@@ -680,7 +800,11 @@ archCrown.position.set(0, 10.2, 9.8);
 archCrown.castShadow = true;
 adminGroup.add(archCrown);
 
-addBox(adminGroup, 6.8, 5.8, 0.4, 0, 2.9, 11.1, glassMat);
+addBox(adminGroup, 6.8, 5.8, 0.32, 0, 2.9, 6.8, glassMat);
+addBox(adminGroup, 7.25, 0.22, 0.42, 0, 5.95, 6.75, trimStone);
+addBox(adminGroup, 0.18, 5.9, 0.38, -3.55, 2.95, 6.75, trimStone);
+addBox(adminGroup, 0.18, 5.9, 0.38, 3.55, 2.95, 6.75, trimStone);
+addBox(adminGroup, 7.0, 0.24, 0.75, 0, 0.12, 7.15, adminStepMat);
 
 const crestMesh = new THREE.Mesh(
 new THREE.PlaneGeometry(2.6, 2.6),
@@ -708,7 +832,7 @@ const adminStepMat = new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness
   addBox(adminGroup, step.width, 0.24, step.depth, 0, step.y, step.z, adminStepMat);
 });
 
-// Two Parked White Sedans in front of Admin Block (Seen in Aerial View 2!)
+// Two Parked White Sedans in front of Admin Block
 [-11.5, 11.5].forEach((cx) => {
 const car = new THREE.Group();
 car.position.set(cx, 0, 18.5);
@@ -827,7 +951,7 @@ function clampPlayerPosition(pos) {
   pos.x = THREE.MathUtils.clamp(pos.x, -68.0, 68.0);
   pos.z = THREE.MathUtils.clamp(pos.z, -194.0, 60.0);
 
-  // Camera/player exclusion helper. Height checks let aerial cameras fly above buildings.
+  // Camera/player exclusion helper. Height checks let camera fly above buildings.
   const resolveRect = (cx, cz, halfWidth, halfDepth, maxY = Infinity) => {
     if (Number.isFinite(pos.y) && pos.y > maxY) return;
     const minX = cx - halfWidth - radius;
@@ -896,13 +1020,15 @@ function clampPlayerPosition(pos) {
   resolveRect(-8.6, -3.8, 1.65, 2.0, 5.0);
   resolveRect(8.6, -3.8, 1.65, 2.0, 5.0);
 
-  // Cafeteria-1 and ATM/Bank walls; aerial cameras remain clear above roof height.
+  // Cafeteria-1 and ATM/Bank walls; camera remain clear above roof height.
   resolveRect(-30.0, -28.0, 7.6, 9.6, 6.2);
   resolveRect(30.0, -88.0, 6.5, 8.5, 6.4);
 
   // Administrative central building and its angled wings.
   // The front steps remain walkable; the solid building footprint remains blocked.
-  resolveRect(0.0, -172.0, 12.0, 11.0, 24.0);
+  resolveRect(-8.5, -172.0, 3.5, 11.0, 24.0);
+  resolveRect(8.5, -172.0, 3.5, 11.0, 24.0);
+  resolveRect(0.0, -180.4, 5.0, 2.6, 24.0);
   resolveOrientedRect(-21.0, -167.8, 11.6, 8.4, 0.38, 24.0);
   resolveOrientedRect(21.0, -167.8, 11.6, 8.4, -0.38, 24.0);
   resolveOrientedRect(-48.0, -155.0, 9.5, 23.5, 0.35, 24.0); // EC/EE academic block

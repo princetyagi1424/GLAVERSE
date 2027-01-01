@@ -137,7 +137,8 @@ const {
   updateCampus,
   clampPlayerPosition,
   getGatesOpen,
-  getIsFlying
+  getIsFlying,
+  cancelFlyTo
 } = campusRuntime;
 scene.add(campusGroup);
 
@@ -214,7 +215,7 @@ const zoomReadout = document.getElementById('zoomReadout');
 function setZoomDistance(distance) {
   const next = THREE.MathUtils.clamp(distance, 8, 110);
   const direction = camera.position.clone().sub(controls.target).normalize();
-  flyToPreset(camera.position.toArray(), controls.target.toArray());
+  cancelFlyTo();
   camera.position.copy(controls.target.clone().addScaledVector(direction, next));
   controls.update();
   zoomRange.value = String(Math.round(next));

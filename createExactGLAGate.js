@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 
-// Helper: Procedural PBR Textures (No external image files needed!)
 function createNoiseTexture(baseHex, variation, repeatX = 1, repeatY = 1) {
   const size = 256;
   const canvas = document.createElement('canvas');
@@ -26,27 +25,26 @@ function createNoiseTexture(baseHex, variation, repeatX = 1, repeatY = 1) {
   return tex;
 }
 
-function createSignboardTexture(bgColor, textColor, lines, fontSize = 54) {
+function createSignboardTexture(bgColor, textColor, borderColor, lines, fontSize = 54) {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 512;
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = bgColor;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 14;
-  ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
-
+  if (borderColor) {
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 14;
+    ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+  }
   ctx.fillStyle = textColor;
   ctx.font = `bold ${fontSize}px Arial, Helvetica, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-
   const startY = canvas.height / 2 - ((lines.length - 1) * (fontSize * 1.35)) / 2;
   lines.forEach((line, idx) => {
     ctx.fillText(line, canvas.width / 2, startY + idx * (fontSize * 1.35));
   });
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.anisotropy = 8;
   return tex;
@@ -56,23 +54,21 @@ export function setupRealisticEnvironment(scene, renderer) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.06;
+  scene.background = new THREE.Color(0xdbe7f2);
+  scene.fog = new THREE.FogExp2(0xdbe7f2, 0.0068);
 
-  // Bright North-Indian Daylight Sky & Soft Horizon Fog
-  scene.background = new THREE.Color(0xdce8f2);
-  scene.fog = new THREE.FogExp2(0xdce8f2, 0.0085);
-
-  const hemiLight = new THREE.HemisphereLight(0xffffff, 0x8a867c, 0.85);
-  hemiLight.position.set(0, 40, 0);
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0x7d8275, 0.9);
+  hemiLight.position.set(0, 50, 0);
   scene.add(hemiLight);
 
-  const sunLight = new THREE.DirectionalLight(0xfff9ed, 1.85);
-  sunLight.position.set(28, 45, 32);
+  const sunLight = new THREE.DirectionalLight(0xfffaf0, 1.9);
+  sunLight.position.set(32, 48, 36);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(2048, 2048);
   sunLight.shadow.camera.near = 1;
-  sunLight.shadow.camera.far = 140;
-  const d = 35;
+  sunLight.shadow.camera.far = 180;
+  const d = 45;
   sunLight.shadow.camera.left = -d;
   sunLight.shadow.camera.right = d;
   sunLight.shadow.camera.top = d;
@@ -83,38 +79,23 @@ export function setupRealisticEnvironment(scene, renderer) {
 
 export function createExactGLAGate() {
   const gateGroup = new THREE.Group();
-  gateGroup.name = 'GLA_University_First_Gate_Exact';
+  gateGroup.name = 'GLA_University_First_Gate_Final';
 
-  // --- 1. Photorealistic PBR Materials ---
-  const stuccoBump = createNoiseTexture('#808080', 35, 4, 4);
-  const graniteTex = createNoiseTexture('#1d2229', 26, 3, 3);
-  const roadTex = createNoiseTexture('#cfccc4', 18, 12, 12);
+  // 1. PBR materials
+  const stuccoBump = createNoiseTexture('#808080', 32, 4, 4);
+  const graniteTex = createNoiseTexture('#1d2229', 24, 3, 3);
+  const roadTex = createNoiseTexture('#cfccc4', 16, 24, 40);
+  const grassTex = createNoiseTexture('#355e28', 28, 40, 40);
 
-  const whiteConcrete = new THREE.MeshStandardMaterial({
-    color: 0xf7f8fa,
-    bumpMap: stuccoBump,
-    bumpScale: 0.015,
-    roughness: 0.78,
-    metalness: 0.02,
-  });
-  const trimConcrete = new THREE.MeshStandardMaterial({
-    color: 0xe4e7ed,
-    bumpMap: stuccoBump,
-    bumpScale: 0.012,
-    roughness: 0.72,
-  });
-  const blackGranite = new THREE.MeshStandardMaterial({
-    map: graniteTex,
-    bumpMap: graniteTex,
-    bumpScale: 0.008,
-    roughness: 0.22,
-    metalness: 0.25,
-  });
+  const whiteConcrete = new THREE.MeshStandardMaterial({ color: 0xf7f8fa, bumpMap: stuccoBump, bumpScale: 0.014, roughness: 0.78 });
+  const trimConcrete = new THREE.MeshStandardMaterial({ color: 0xe4e7ed, bumpMap: stuccoBump, bumpScale: 0.01, roughness: 0.72 });
+  const blackGranite = new THREE.MeshStandardMaterial({ map: graniteTex, bumpMap: graniteTex, bumpScale: 0.008, roughness: 0.22, metalness: 0.25 });
   const graniteGroove = new THREE.MeshStandardMaterial({ color: 0x454e59, roughness: 0.45, metalness: 0.15 });
   const ironBlue = new THREE.MeshStandardMaterial({ color: 0x264b78, roughness: 0.36, metalness: 0.68 });
   const signBlue3D = new THREE.MeshStandardMaterial({ color: 0x0b43b8, roughness: 0.28, metalness: 0.45 });
   const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, bumpMap: roadTex, bumpScale: 0.01, roughness: 0.88 });
   const jointMat = new THREE.MeshStandardMaterial({ color: 0x8b8983, roughness: 0.95 });
+  const grassMat = new THREE.MeshStandardMaterial({ map: grassTex, bumpMap: grassTex, bumpScale: 0.03, roughness: 0.92 });
   const boothCream = new THREE.MeshStandardMaterial({ color: 0xf0eee6, roughness: 0.75 });
   const boothGreenRoof = new THREE.MeshStandardMaterial({ color: 0x0b7a43, roughness: 0.4, metalness: 0.3 });
   const woodDoorMat = new THREE.MeshStandardMaterial({ color: 0x9c5a2b, roughness: 0.55 });
@@ -130,41 +111,31 @@ export function createExactGLAGate() {
     return mesh;
   };
 
-  // --- 2. Three Main Pillars + Black Granite Cladding + Architectural Moldings ---
+  // 2. Three main pillars and granite cladding
   const pillarXs = [-11.2, 0.0, 11.2];
   const pillarWidths = [2.2, 2.5, 2.2];
   const pillarDepth = 2.4;
-
   pillarXs.forEach((px, idx) => {
     const pw = pillarWidths[idx];
-    // Lower Black Granite Cladding (0m to 2.85m) with horizontal grooves
     addBox(gateGroup, pw + 0.18, 2.85, pillarDepth + 0.18, px, 1.425, 0, blackGranite);
-    [0.7, 1.4, 2.1, 2.82].forEach((gy) => {
-      addBox(gateGroup, pw + 0.24, 0.055, pillarDepth + 0.24, px, gy, 0, graniteGroove);
-    });
-
-    // Upper White Concrete Column & Recessed Vertical Panel
+    [0.7, 1.4, 2.1, 2.82].forEach((gy) => addBox(gateGroup, pw + 0.24, 0.055, pillarDepth + 0.24, px, gy, 0, graniteGroove));
     addBox(gateGroup, pw, 4.75, pillarDepth, px, 5.22, 0, whiteConcrete);
     addBox(gateGroup, pw - 0.55, 4.15, pillarDepth + 0.08, px, 5.22, 0, trimConcrete);
     addBox(gateGroup, pw + 0.38, 0.26, pillarDepth + 0.38, px, 7.48, 0, trimConcrete);
   });
-
-  // Stepped Corbel Brackets under Main Beam
   [-9.8, -1.55, 1.55, 9.8].forEach((bx) => {
     addBox(gateGroup, 0.95, 0.42, pillarDepth - 0.1, bx, 7.36, 0, whiteConcrete);
     addBox(gateGroup, 0.58, 0.42, pillarDepth - 0.1, bx + (bx < 0 ? 0.16 : -0.16), 6.96, 0, whiteConcrete);
   });
 
-  // --- 3. Main Horizontal Entablature Beam, Cornices & Top Rooftop Fins ---
+  // 3. Main beam, cornices and rooftop fins
   addBox(gateGroup, 26.2, 0.25, pillarDepth + 0.32, 0, 7.72, 0, trimConcrete);
   addBox(gateGroup, 25.8, 1.88, pillarDepth + 0.1, 0, 8.76, 0, whiteConcrete);
   addBox(gateGroup, 26.5, 0.22, pillarDepth + 0.48, 0, 9.78, 0, trimConcrete);
   addBox(gateGroup, 27.0, 0.26, pillarDepth + 0.7, 0, 10.02, 0, whiteConcrete);
-  [-5.5, 0.0, 5.5].forEach((fx) => {
-    addBox(gateGroup, 0.68, 0.36, 0.36, fx, 10.32, 0, trimConcrete);
-  });
+  [-5.5, 0.0, 5.5].forEach((fx) => addBox(gateGroup, 0.68, 0.36, 0.36, fx, 10.32, 0, trimConcrete));
 
-  // --- 4. TRUE 3D Extruded "GLA UNIVERSITY" Lettering (Zero Stretch, Real Depth) ---
+  // 4. Extruded GLA UNIVERSITY lettering
   const textCanvas = document.createElement('canvas');
   textCanvas.width = 1200;
   textCanvas.height = 180;
@@ -176,32 +147,25 @@ export function createExactGLAGate() {
   tCtx.textAlign = 'center';
   tCtx.textBaseline = 'middle';
   tCtx.fillText('GLA UNIVERSITY', textCanvas.width / 2, textCanvas.height / 2);
-
   const imgData = tCtx.getImageData(0, 0, textCanvas.width, textCanvas.height).data;
   const step = 3;
   const cols = Math.floor(textCanvas.width / step);
   const rows = Math.floor(textCanvas.height / step);
   const pxSize = 17.2 / cols;
-  const letterDepth = 0.14; // Thin crisp 3D extrusion!
+  const letterDepth = 0.14;
   const zFront = (pillarDepth + 0.1) / 2 + letterDepth / 2;
-
   const letterMatrices = [];
   const dummy = new THREE.Object3D();
-
   for (let r = 0; r < rows; r++) {
     let c = 0;
     while (c < cols) {
       const idx = (r * step * textCanvas.width + c * step) * 4;
       if (imgData[idx] > 128) {
         const startC = c;
-        while (c < cols && imgData[(r * step * textCanvas.width + c * step) * 4] > 128) {
-          c++;
-        }
+        while (c < cols && imgData[(r * step * textCanvas.width + c * step) * 4] > 128) c++;
         const runW = (c - startC) * pxSize;
         const cx = ((startC + c) / 2 - cols / 2) * pxSize;
         const cy = 8.78 + (rows / 2 - r) * pxSize;
-
-        // Front & Back 3D extruded segments
         [zFront, -zFront].forEach((zf) => {
           dummy.position.set(cx, cy, zf);
           dummy.scale.set(runW, pxSize * 1.05, letterDepth);
@@ -213,38 +177,35 @@ export function createExactGLAGate() {
       }
     }
   }
-
   const instText = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), signBlue3D, letterMatrices.length);
   letterMatrices.forEach((m, i) => instText.setMatrixAt(i, m));
   instText.castShadow = true;
   gateGroup.add(instText);
 
-  // --- 5. Left Pillar Wooden Guard Door & Red Fire Extinguishers (From Real Photo!) ---
-  // Left small white guard enclosure attached to left pillar
+  // 5. Left guard room, door, fire extinguishers and utility pole
   addBox(gateGroup, 1.8, 2.85, 2.3, -13.1, 1.425, 0, whiteConcrete);
   addBox(gateGroup, 0.85, 2.05, 0.08, -13.1, 1.05, 1.16, woodDoorMat);
-  // Two red fire extinguisher cylinders mounted on the inner face of left pillar
   [-0.35, 0.35].forEach((fz) => {
     const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.65, 16), redFireMat);
     cyl.position.set(-10.02, 1.35, fz);
     cyl.castShadow = true;
     gateGroup.add(cyl);
   });
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0xb5b8bd, roughness: 0.8 });
+  addBox(gateGroup, 0.25, 11.5, 0.25, -16.2, 5.75, 2.2, poleMat);
+  [9.8, 10.6, 11.3].forEach((cy) => addBox(gateGroup, 1.6, 0.12, 0.12, -16.2, cy, 2.2, poleMat));
 
-  // --- 6. Four Blue Arched Iron Gate Leaves (Swung Open Inward) ---
+  // 6. Four blue arched iron gate leaves
   const buildGateLeaf = (width, height, hx, hy, hz, angleDeg) => {
     const leaf = new THREE.Group();
     leaf.position.set(hx, hy, hz);
     leaf.rotation.y = THREE.MathUtils.degToRad(angleDeg);
-
     [0.18, 1.32, height - 0.25].forEach((ry) => addBox(leaf, width, 0.08, 0.08, width / 2, ry, 0, ironBlue));
     [0.04, width - 0.04].forEach((sx) => addBox(leaf, 0.08, height, 0.08, sx, height / 2, 0, ironBlue));
-
     const bars = 15;
     for (let i = 1; i < bars; i++) {
       const bx = (width / bars) * i;
       const bh = height + 0.32 * Math.sin(Math.PI * (i / bars));
-
       addBox(leaf, 0.032, bh, 0.032, bx, bh / 2, 0, ironBlue);
     }
     const ringGeo = new THREE.TorusGeometry(0.24, 0.022, 10, 24);
@@ -261,56 +222,101 @@ export function createExactGLAGate() {
   buildGateLeaf(4.3, 2.6, 1.3, 0.05, 0.4, 78);
   buildGateLeaf(4.3, 2.6, 10.05, 0.05, 0.4, 102);
 
-  // --- 7. Right Security Guard Booth ---
+  // 7. Right guard booth, welcome board, barricade and banner
   addBox(gateGroup, 2.7, 2.55, 3.4, 8.6, 1.275, -4.4, boothCream);
   addBox(gateGroup, 3.3, 0.16, 4.0, 8.6, 2.68, -4.4, boothGreenRoof, 0, 0, THREE.MathUtils.degToRad(9));
-  const welcomeTex = createSignboardTexture('#12161f', '#ffffff', ['WELCOME', 'TO', 'GLA UNIVERSITY'], 62);
+  const welcomeTex = createSignboardTexture('#12161f', '#ffffff', '#ffffff', ['WELCOME', 'TO', 'GLA UNIVERSITY'], 62);
   const welcomeSign = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.85), new THREE.MeshStandardMaterial({ map: welcomeTex, roughness: 0.4 }));
   welcomeSign.position.set(8.6, 1.85, -2.68);
   gateGroup.add(welcomeSign);
-  const stripeTex = createSignboardTexture('#196b3b', '#ffffff', ['', '', ''], 20);
-  const barricadeMat = new THREE.MeshStandardMaterial({ map: stripeTex, roughness: 0.6 });
-  addBox(gateGroup, 1.7, 0.85, 0.55, 6.9, 0.55, -3.1, barricadeMat, 0, THREE.MathUtils.degToRad(-12), 0);
+  const stripeTex = createSignboardTexture('#196b3b', '#ffffff', null, ['', '', ''], 20);
+  addBox(gateGroup, 1.7, 0.85, 0.55, 6.9, 0.55, -3.1, new THREE.MeshStandardMaterial({ map: stripeTex, roughness: 0.6 }), 0, THREE.MathUtils.degToRad(-12), 0);
+  const bannerTex = createSignboardTexture('#f5f7fa', '#0b43b8', '#0e7542', ['GLA UNIVERSITY, MATHURA', 'WELCOME TO CAMPUS'], 44);
+  addBox(gateGroup, 4.2, 2.8, 0.25, 14.5, 2.2, 0.4, whiteConcrete, 0, THREE.MathUtils.degToRad(-18), 0);
+  const bannerMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 2.4), new THREE.MeshStandardMaterial({ map: bannerTex, roughness: 0.5 }));
+  bannerMesh.position.set(14.45, 2.2, 0.55);
+  bannerMesh.rotation.y = THREE.MathUtils.degToRad(-18);
+  gateGroup.add(bannerMesh);
 
-  // --- 8. Concrete Driveway, Expansion Joints, Speed Breaker & Bollards ---
-  addBox(gateGroup, 38.0, 0.1, 65.0, 0, -0.05, -20.0, roadMat);
-  for (let jx = -18; jx <= 18; jx += 3) addBox(gateGroup, 0.04, 0.105, 65.0, jx, -0.05, -20.0, jointMat);
-  for (let jz = -50; jz <= 12; jz += 3) addBox(gateGroup, 38.0, 0.105, 0.04, 0, -0.05, jz, jointMat);
+  // 8. Three uniformed security guards
+  const khakiMat = new THREE.MeshStandardMaterial({ color: 0xb8a37e, roughness: 0.8 });
+  const pantMat = new THREE.MeshStandardMaterial({ color: 0x3a362e, roughness: 0.85 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xc98e6b, roughness: 0.65 });
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x1c2838, roughness: 0.6 });
+  const addGuard = (gx, gz, rotY = 0) => {
+    const g = new THREE.Group();
+    g.position.set(gx, 0, gz);
+    g.rotation.y = rotY;
+    addBox(g, 0.36, 0.82, 0.22, 0, 0.41, 0, pantMat);
+    addBox(g, 0.42, 0.62, 0.25, 0, 1.12, 0, khakiMat);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 14), skinMat);
+    head.position.set(0, 1.56, 0);
+    head.castShadow = true;
+    g.add(head);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.13, 0.08, 14), capMat);
+    cap.position.set(0, 1.67, 0);
+    g.add(cap);
+    gateGroup.add(g);
+  };
+  addGuard(-11.6, 1.8, 0.3);
+  addGuard(-2.1, 1.6, 0.2);
+  addGuard(10.8, 2.2, -0.4);
+
+  // 9. Continuous grass ground, long driveway, curbs and speed breaker
+  const groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(450, 450), grassMat);
+  groundPlane.rotation.x = -Math.PI / 2;
+  groundPlane.position.y = -0.06;
+  groundPlane.receiveShadow = true;
+  gateGroup.add(groundPlane);
+  addBox(gateGroup, 28.0, 0.1, 220.0, 0, -0.01, -50.0, roadMat);
+  addBox(gateGroup, 0.4, 0.22, 220.0, -14.2, 0.06, -50.0, trimConcrete);
+  addBox(gateGroup, 0.4, 0.22, 220.0, 14.2, 0.06, -50.0, trimConcrete);
+  for (let jx = -12; jx <= 12; jx += 3) addBox(gateGroup, 0.04, 0.105, 160.0, jx, -0.01, -40.0, jointMat);
+  for (let jz = -120; jz <= 30; jz += 3) addBox(gateGroup, 28.0, 0.105, 0.04, 0, -0.01, jz, jointMat);
   const sbYellow = new THREE.MeshStandardMaterial({ color: 0xebbc14, roughness: 0.55 });
   const sbBlack = new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: 0.55 });
   let sbIdx = 0;
   for (let sbx = -10.2; sbx <= 10.2; sbx += 0.78) {
-    addBox(gateGroup, 0.76, 0.12, 0.55, sbx, 0.06, -5.8, sbIdx % 2 === 0 ? sbYellow : sbBlack);
+    addBox(gateGroup, 0.76, 0.12, 0.55, sbx, 0.08, -5.8, sbIdx % 2 === 0 ? sbYellow : sbBlack);
     sbIdx++;
   }
 
-  // --- 9. Dense realistic campus trees lining both sides ---
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3525, roughness: 0.9 });
-  const leafDark = new THREE.MeshStandardMaterial({ color: 0x1e4d23, roughness: 0.85 });
-  const leafMid = new THREE.MeshStandardMaterial({ color: 0x2b6630, roughness: 0.82 });
-  const createRealisticTree = (tx, tz, scale = 1.0) => {
+  // 10. Distant white academic/admin building through the gate
+  const distantBldg = new THREE.Group();
+  distantBldg.position.set(-4.5, 0, -95);
+  addBox(distantBldg, 36, 14, 18, 0, 7, 0, whiteConcrete);
+  addBox(distantBldg, 37, 0.8, 19, 0, 14.2, 0, trimConcrete);
+  const windowMat = new THREE.MeshStandardMaterial({ color: 0x263849, roughness: 0.2, metalness: 0.8 });
+  for (let wx = -14; wx <= 14; wx += 4) {
+    [4, 8, 11.5].forEach((wy) => addBox(distantBldg, 2.2, 1.8, 0.2, wx, wy, 9.05, windowMat));
+  }
+  gateGroup.add(distantBldg);
+
+  // 11. Layered organic tree crowns lining both sides of the campus road
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4d3726, roughness: 0.9 });
+  const leafDark = new THREE.MeshStandardMaterial({ color: 0x1e5224, roughness: 0.85 });
+  const leafMid = new THREE.MeshStandardMaterial({ color: 0x2c6e32, roughness: 0.82 });
+  const leafLight = new THREE.MeshStandardMaterial({ color: 0x3b8540, roughness: 0.8 });
+  const createLushTree = (tx, tz, scale = 1.0) => {
     const tree = new THREE.Group();
     tree.position.set(tx, 0, tz);
     tree.scale.setScalar(scale);
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.45, 4.2, 10), trunkMat);
-    trunk.position.y = 2.1;
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.46, 4.4, 14), trunkMat);
+    trunk.position.y = 2.2;
     trunk.castShadow = true;
     tree.add(trunk);
-    const clusterOffsets = [
-      [0, 5.2, 0, 2.3, leafDark], [-1.4, 4.6, 0.9, 1.8, leafMid],
-      [1.5, 4.7, -0.8, 1.9, leafDark], [0.4, 6.2, 0.5, 1.7, leafMid],
-      [-0.8, 5.5, -1.2, 1.75, leafDark]
+    const puffs = [
+      [0, 5.4, 0, 2.2, leafDark],
+      [-1.45, 4.7, 0.95, 1.75, leafMid],
+      [1.55, 4.8, -0.85, 1.85, leafDark],
+      [0.35, 6.4, 0.45, 1.65, leafLight],
+      [-0.85, 5.6, -1.25, 1.7, leafMid],
+      [1.1, 5.7, 1.1, 1.6, leafLight]
     ];
-    clusterOffsets.forEach(([cx, cy, cz, r, material]) => {
-      const geo = new THREE.IcosahedronGeometry(r, 2);
-      const pos = geo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
-        const jitter = 0.88 + 0.24 * Math.sin(vx * 3.1 + vy * 2.7 + vz * 1.9);
-        pos.setXYZ(i, vx * jitter, vy * jitter, vz * jitter);
-      }
-      geo.computeVertexNormals();
-      const crown = new THREE.Mesh(geo, material);
+    puffs.forEach(([cx, cy, cz, r, mat]) => {
+      const geo = new THREE.SphereGeometry(r, 18, 14);
+      geo.scale(1.15, 0.88, 1.1);
+      const crown = new THREE.Mesh(geo, mat);
       crown.position.set(cx, cy, cz);
       crown.castShadow = true;
       crown.receiveShadow = true;
@@ -318,9 +324,10 @@ export function createExactGLAGate() {
     });
     gateGroup.add(tree);
   };
-  [-11.5, -16.5, -22.0, -28.0, -34.0, -40.0].forEach((tz, i) => {
-    createRealisticTree(-14.2 - (i % 2) * 1.5, tz, 1.15 + (i % 3) * 0.15);
-    createRealisticTree(13.8 + (i % 2) * 1.4, tz, 1.1 + ((i + 1) % 3) * 0.15);
-  });
+  for (let tz = -8; tz >= -92; tz -= 6.5) {
+    createLushTree(-16.2 - (Math.abs(tz) % 3), tz, 1.15 + (Math.abs(tz) % 4) * 0.08);
+    createLushTree(16.0 + (Math.abs(tz) % 3), tz, 1.1 + ((Math.abs(tz) + 1) % 4) * 0.08);
+  }
+
   return gateGroup;
 }

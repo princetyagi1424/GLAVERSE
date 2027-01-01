@@ -818,6 +818,10 @@ look: new THREE.Vector3(...lookArr),
 };
 }
 
+function cancelFlyTo() {
+  flyTarget = null;
+}
+
 function toggleGates(forceOpen) {
   gatesOpen = typeof forceOpen === 'boolean' ? forceOpen : !gatesOpen;
   return gatesOpen;
@@ -882,5 +886,5 @@ pos.z = rz + (dz / dist) * 10.0;
 }
 }
 
-return { campusGroup, waypointMeshes, toggleGates, flyToPreset, updateCampus, clampPlayerPosition, getGatesOpen: () => gatesOpen, getIsFlying: () => Boolean(flyTarget) };
+return { campusGroup, waypointMeshes, toggleGates, flyToPreset, updateCampus, clampPlayerPosition, getGatesOpen: () => gatesOpen, getIsFlying: () => Boolean(flyTarget), cancelFlyTo };
 }

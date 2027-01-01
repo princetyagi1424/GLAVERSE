@@ -721,6 +721,16 @@ new THREE.MeshStandardMaterial({ map: createFlagTex(), side: THREE.DoubleSide, r
 indianFlag.position.set(1.75, 22.2, 12.4);
 adminGroup.add(indianFlag);
 
+// Three broad, shallow approach steps at the Administrative Block entrance.
+const adminStepMat = new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.72 });
+[
+  { width: 15.0, depth: 1.25, y: 0.12, z: 14.6 },
+  { width: 14.0, depth: 1.25, y: 0.28, z: 15.85 },
+  { width: 13.0, depth: 1.25, y: 0.44, z: 17.1 }
+].forEach(step => {
+  addBox(adminGroup, step.width, 0.24, step.depth, 0, step.y, step.z, adminStepMat);
+});
+
 // Two Parked White Sedans in front of Admin Block (Seen in Aerial View 2!)
 [-11.5, 11.5].forEach((cx) => {
 const car = new THREE.Group();
@@ -811,11 +821,15 @@ let gatesOpen = true;
 let elapsed = 0;
 let flyTarget = null;
 
-function flyToPreset(camArr, lookArr) {
-flyTarget = {
-cam: new THREE.Vector3(...camArr),
-look: new THREE.Vector3(...lookArr),
-};
+function flyToPreset(camArr, lookArr, duration = 3.8) {
+  flyTarget = {
+    fromCam: camera.position.clone(),
+    fromLook: controls.target.clone(),
+    cam: new THREE.Vector3(...camArr),
+    look: new THREE.Vector3(...lookArr),
+    elapsed: 0,
+    duration: Math.max(0.25, duration)
+  };
 }
 
 function cancelFlyTo() {
@@ -863,68 +877,115 @@ st.rotation.y = Math.PI;
 }
 });
 
-// 5. Smooth Camera Fly-To Transition
+// 5. Time-based smooth camera Fly-To Transition (smoothstep easing).
 if (flyTarget && camera && controls) {
-camera.position.lerp(flyTarget.cam, Math.min(1, dt * 3.5));
-controls.target.lerp(flyTarget.look, Math.min(1, dt * 3.5));
-if (camera.position.distanceTo(flyTarget.cam) < 0.25) flyTarget = null;
+  flyTarget.elapsed += dt;
+  const t = THREE.MathUtils.clamp(flyTarget.elapsed / flyTarget.duration, 0, 1);
+  const ease = t * t * (3 - 2 * t);
+  camera.position.lerpVectors(flyTarget.fromCam, flyTarget.cam, ease);
+  controls.target.lerpVectors(flyTarget.fromLook, flyTarget.look, ease);
+  if (t >= 1) {
+    camera.position.copy(flyTarget.cam);
+    controls.target.copy(flyTarget.look);
+    flyTarget = null;
+  }
 }
 }
 
 function clampPlayerPosition(pos) {
-  const radius = 0.55;
-  pos.x = THREE.MathUtils.clamp(pos.x, -35.0, 35.0);
-  pos.z = THREE.MathUtils.clamp(pos.z, -154.0, 22.0);
+  const radius = 0.62;
+  pos.x = THREE.MathUtils.clamp(pos.x, -68.0, 68.0);
+  pos.z = THREE.MathUtils.clamp(pos.z, -194.0, 60.0);
 
-  // Keep the player in either carriageway, never inside the raised centre divider.
-  if (pos.z < -7.0 && pos.z > -110.0 && Math.abs(pos.x) < 1.5) {
-    pos.x = pos.x >= 0 ? 1.5 : -1.5;
-  }
-
-  // Axis-aligned exclusion zones for solid architectural footprints.
-  const resolveRect = (cx, cz, halfWidth, halfDepth) => {
+  // Camera/player exclusion helper. Height checks let aerial cameras fly above buildings.
+  const resolveRect = (cx, cz, halfWidth, halfDepth, maxY = Infinity) => {
+    if (Number.isFinite(pos.y) && pos.y > maxY) return;
     const minX = cx - halfWidth - radius;
     const maxX = cx + halfWidth + radius;
     const minZ = cz - halfDepth - radius;
     const maxZ = cz + halfDepth + radius;
     if (pos.x <= minX || pos.x >= maxX || pos.z <= minZ || pos.z >= maxZ) return;
 
-    const distances = [
-      { d: pos.x - minX, axis: "x", value: minX - 0.02 },
-      { d: maxX - pos.x, axis: "x", value: maxX + 0.02 },
-      { d: pos.z - minZ, axis: "z", value: minZ - 0.02 },
-      { d: maxZ - pos.z, axis: "z", value: maxZ + 0.02 }
+    const options = [
+      { distance: pos.x - minX, axis: "x", value: minX - 0.025 },
+      { distance: maxX - pos.x, axis: "x", value: maxX + 0.025 },
+      { distance: pos.z - minZ, axis: "z", value: minZ - 0.025 },
+      { distance: maxZ - pos.z, axis: "z", value: maxZ + 0.025 }
     ];
-    distances.sort((a, b) => a.d - b.d);
-    const nearest = distances[0];
+    options.sort((a, b) => a.distance - b.distance);
+    const nearest = options[0];
     pos[nearest.axis] = nearest.value;
   };
 
-  // Three granite gate pillars and the two security structures.
-  // The left pillar and attached guard room share one continuous exclusion footprint.
-  resolveRect(-12.05, 0.0, 1.95, 1.29);
-  resolveRect(0.0, 0.0, 1.34, 1.29);
-  resolveRect(11.2, 0.0, 1.19, 1.29);
-  resolveRect(8.6, -3.8, 1.35, 1.7);
+  const resolveOrientedRect = (cx, cz, halfWidth, halfDepth, angle, maxY = Infinity) => {
+    if (Number.isFinite(pos.y) && pos.y > maxY) return;
+    const dx = pos.x - cx;
+    const dz = pos.z - cz;
+    const c = Math.cos(angle);
+    const sn = Math.sin(angle);
+    let lx = c * dx - sn * dz;
+    let lz = sn * dx + c * dz;
+    const minX = -halfWidth - radius;
+    const maxX = halfWidth + radius;
+    const minZ = -halfDepth - radius;
+    const maxZ = halfDepth + radius;
+    if (lx <= minX || lx >= maxX || lz <= minZ || lz >= maxZ) return;
 
-  // Building footprints at Cafeteria-1 and the ATM / Bank.
-  resolveRect(-30.0, -28.0, 7.6, 9.6);
-  resolveRect(30.0, -88.0, 6.5, 8.5);
+    const options = [
+      { distance: lx - minX, axis: "x", value: minX - 0.025 },
+      { distance: maxX - lx, axis: "x", value: maxX + 0.025 },
+      { distance: lz - minZ, axis: "z", value: minZ - 0.025 },
+      { distance: maxZ - lz, axis: "z", value: maxZ + 0.025 }
+    ];
+    options.sort((a, b) => a.distance - b.distance);
+    const nearest = options[0];
+    if (nearest.axis === "x") lx = nearest.value;
+    else lz = nearest.value;
+    pos.x = cx + c * lx + sn * lz;
+    pos.z = cz - sn * lx + c * lz;
+  };
 
-  // Keep clear of the planted red-sandstone roundabout.
-  const dx = pos.x;
-  const dz = pos.z - rz;
-  const dist = Math.hypot(dx, dz);
-  if (dist < 10.0 && dist > 0.001) {
-    pos.x = (dx / dist) * 10.0;
-    pos.z = rz + (dz / dist) * 10.0;
-  } else if (dist <= 0.001) {
-    pos.x = 10.0;
-    pos.z = rz;
+  // Central raised avenue divider. The wider exclusion radius prevents the camera
+  // from clipping the kerbs and keeps both carriageways independently walkable.
+  if ((!Number.isFinite(pos.y) || pos.y < 12) &&
+      pos.z <= -7.2 && pos.z >= -110.0 && Math.abs(pos.x) < 1.55) {
+    pos.x = pos.x >= 0 ? 1.55 : -1.55;
   }
 
-  pos.x = THREE.MathUtils.clamp(pos.x, -35.0, 35.0);
-  pos.z = THREE.MathUtils.clamp(pos.z, -154.0, 22.0);
+  // Main gate pillars + security structures (their full upper height is solid).
+  resolveRect(-12.05, 0.0, 1.95, 1.29, 11.5);
+  resolveRect(0.0, 0.0, 1.34, 1.29, 11.5);
+  resolveRect(11.2, 0.0, 1.19, 1.29, 11.5);
+  resolveRect(8.6, -3.8, 1.65, 2.0, 5.0);
+
+  // Cafeteria-1 and ATM/Bank walls; aerial cameras remain clear above roof height.
+  resolveRect(-30.0, -28.0, 7.6, 9.6, 6.2);
+  resolveRect(30.0, -88.0, 6.5, 8.5, 6.4);
+
+  // Administrative central building and its angled wings.
+  // The front steps remain walkable; the solid building footprint remains blocked.
+  resolveRect(0.0, -172.0, 12.0, 11.0, 24.0);
+  resolveOrientedRect(-21.0, -167.8, 11.6, 8.4, 0.38, 24.0);
+  resolveOrientedRect(21.0, -167.8, 11.6, 8.4, -0.38, 24.0);
+
+  // Roundabout island / sandstone kerb.
+  if (!Number.isFinite(pos.y) || pos.y < 20) {
+    const dx = pos.x;
+    const dz = pos.z - rz;
+    const distance = Math.hypot(dx, dz);
+    if (distance < 10.2) {
+      if (distance > 0.001) {
+        pos.x = (dx / distance) * 10.2;
+        pos.z = rz + (dz / distance) * 10.2;
+      } else {
+        pos.x = 10.2;
+        pos.z = rz;
+      }
+    }
+  }
+
+  pos.x = THREE.MathUtils.clamp(pos.x, -68.0, 68.0);
+  pos.z = THREE.MathUtils.clamp(pos.z, -194.0, 60.0);
 }
 
 return { campusGroup, waypointMeshes, toggleGates, flyToPreset, updateCampus, clampPlayerPosition, getGatesOpen: () => gatesOpen, getIsFlying: () => Boolean(flyTarget), cancelFlyTo };

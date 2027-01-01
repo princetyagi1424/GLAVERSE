@@ -59,8 +59,8 @@ const toastNode=document.getElementById('toast');
 const loadingNode=document.getElementById('loading');
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0xcbd8da);
-scene.fog=new THREE.Fog(0xcbd8da,54,125);
+scene.background=null;
+scene.fog=new THREE.Fog(0xe9f0ed,58,150);
 
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,220);
 camera.position.set(0,7.0,25.5);
@@ -98,7 +98,7 @@ sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-34;sun.shadow.camera.right=34;
 sun.shadow.camera.top=25;sun.shadow.camera.bottom=-21;
 sun.shadow.camera.near=.5;sun.shadow.camera.far=95;
-sun.shadow.bias=-.00018;sun.shadow.normalBias=.028;
+sun.shadow.bias=-.00018;sun.shadow.normalBias=.035;sun.shadow.radius=3;
 scene.add(sun);
 const skyFill=new THREE.DirectionalLight(0xd7ebf1,.92);
 skyFill.position.set(18,13,-22);scene.add(skyFill);
@@ -154,8 +154,18 @@ const tealDark=mat(0x075a55,.58,.16);
 const glass=new THREE.MeshPhysicalMaterial({color:0x729499,roughness:.16,metalness:.28,transparent:true,opacity:.64,side:THREE.DoubleSide});
 const asphalt=new THREE.MeshStandardMaterial({color:0x6a6d69,map:noiseTexture('#686b67',26,62,4),bumpMap:concreteBump,bumpScale:.10,roughness:1});
 const paving=new THREE.MeshStandardMaterial({color:0xffffff,map:noiseTexture('#c9c8bf',20,41,3),bumpMap:concreteBump,bumpScale:.055,roughness:.98});
-const leafMaterials=[0x284e35,0x315c3d,0x3c6944,0x476f49,0x547d50,0x254631].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
-const bark=mat(0x544431,.97);
+const foliageMap=noiseTexture('#bfc3a9',54,83,3);
+const foliageBump=grayscaleBump(91);
+const leafMaterials=[
+  0x39462b,0x465333,0x505d39,0x303e27,0x596340,0x3d4a30
+].map(color=>new THREE.MeshStandardMaterial({
+  color,map:foliageMap,bumpMap:foliageBump,bumpScale:.065,roughness:.85,metalness:0
+}));
+const barkMap=noiseTexture('#a79a82',74,127,2);
+const barkBump=grayscaleBump(134);
+const bark=new THREE.MeshStandardMaterial({
+  color:0x5a412d,map:barkMap,bumpMap:barkBump,bumpScale:.14,roughness:.97,metalness:0
+});
 const black=mat(0x222729,.82);
 const navy=mat(0x182e43,.88);
 const skin=mat(0x98745b,.85);
@@ -202,12 +212,46 @@ function makePillar(x,lean,center=false){
 }
 
 // Pale overcast sky backdrop and subtle horizon, keeping attention on the gate.
-const skyDome=new THREE.Mesh(new THREE.SphereGeometry(115,40,24),new THREE.MeshBasicMaterial({color:0xd2dfe0,side:THREE.BackSide}));
-skyDome.position.y=22;scene.add(skyDome);
+const skyMaterial=new THREE.ShaderMaterial({
+  side:THREE.BackSide,
+  depthWrite:false,
+  depthTest:false,
+  uniforms:{
+    zenithColor:{value:new THREE.Color(0x9fc7df)},
+    horizonColor:{value:new THREE.Color(0xf8f8f3)},
+    lowerColor:{value:new THREE.Color(0xe4e8e2)}
+  },
+  vertexShader:`
+    varying vec3 vWorldDirection;
+    void main(){
+      vec4 worldPosition=modelMatrix*vec4(position,1.0);
+      vWorldDirection=worldPosition.xyz-cameraPosition;
+      gl_Position=projectionMatrix*viewMatrix*worldPosition;
+    }
+  `,
+  fragmentShader:`
+    uniform vec3 zenithColor;
+    uniform vec3 horizonColor;
+    uniform vec3 lowerColor;
+    varying vec3 vWorldDirection;
+    void main(){
+      float elevation=normalize(vWorldDirection).y;
+      float skyBlend=smoothstep(-0.055,0.72,elevation);
+      vec3 color=mix(horizonColor,zenithColor,skyBlend);
+      float lowerBlend=smoothstep(-0.42,-0.035,elevation);
+      color=mix(lowerColor,color,lowerBlend);
+      gl_FragColor=vec4(color,1.0);
+    }
+  `
+});
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(115,48,32),skyMaterial);
+skyDome.position.set(0,0,0);
+skyDome.renderOrder=-1000;
+scene.add(skyDome);
 
 // Ground plane and real-looking slab joints across the foreground apron.
 addBox(scene,110,.32,105,paving,0,-.19,-9,{cast:false});
-addBox(scene,19,.08,56,asphalt,0,.015,-15,{cast:false});
+addBox(scene,19,.08,56,paving,0,.015,-15,{cast:false});
 addBox(scene,48,.07,26,paving,0,.045,16,{cast:false});
 const jointMat=mat(0x9d9d93,.99);
 for(let x=-23;x<=23;x+=4.8){
@@ -226,43 +270,129 @@ addBox(scene,48,.14,.32,concreteWhite,0,.09,2.9);
 addBox(scene,.28,.18,19,concreteWhite,-24,.1,14);
 addBox(scene,.28,.18,19,concreteWhite,24,.1,14);
 
-// Dense mature trees behind both wings of the actual gate.
-function addTree(x,z,scale=1,seed=4){
-  let s=seed>>>0;const rand=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
-  const group=new THREE.Group();group.position.set(x,0,z);group.scale.setScalar(scale);scene.add(group);
-  addCylinder(group,.27,.39,4.7,bark,0,2.35,0,12);
-  for(let i=0;i<6;i++){
-    const angle=i*Math.PI/3+.2;
-    const start=new THREE.Vector3(0,2.6,0);
-    const end=new THREE.Vector3(Math.cos(angle)*(.85+rand()*.5),4.1+rand()*1.0,Math.sin(angle)*(.8+rand()*.5));
-    const mid=start.clone().lerp(end,.55);mid.y+=.3;
-    const branch=new THREE.Mesh(new THREE.CylinderGeometry(.055,.15,start.distanceTo(end),8),bark);
-    branch.position.copy(start.clone().add(end).multiplyScalar(.5));branch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.clone().sub(start).normalize());branch.castShadow=true;group.add(branch);
-    for(let j=0;j<3;j++){
-      const size=.85+rand()*.65;
-      const crown=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),leafMaterials[Math.floor(rand()*leafMaterials.length)]);
-      crown.position.set(end.x+(rand()-.5)*1.4,end.y+(rand()-.5)*1.0,end.z+(rand()-.5)*1.4);
-      crown.scale.set(size,size*(.72+rand()*.22),size*.92);crown.castShadow=true;crown.receiveShadow=true;group.add(crown);
-    }
+// Mature trees with displaced foliage meshes, textured bark and layered crowns.
+function makeFoliageGeometry(seed=1){
+  const geometry=new THREE.IcosahedronGeometry(1,4);
+  const positions=geometry.attributes.position;
+  for(let i=0;i<positions.count;i++){
+    const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i);
+    const length=Math.max(.0001,Math.sqrt(x*x+y*y+z*z));
+    const nx=x/length,ny=y/length,nz=z/length;
+    const broad=Math.sin(nx*4.8+seed*.17)*Math.cos(ny*4.1-seed*.13)*Math.sin(nz*4.5+seed*.11);
+    const fine=Math.sin((nx+ny)*10.5+seed)*Math.cos((ny-nz)*8.2-seed*.3);
+    const ridge=Math.sin(nx*14.0+ny*5.0+nz*12.0+seed*1.7);
+    const displacement=1+broad*.085+fine*.038+ridge*.018;
+    positions.setXYZ(i,nx*displacement,ny*displacement,nz*displacement);
   }
-  for(let i=0;i<12;i++){
-    const size=.75+rand()*.8;
-    const crown=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),leafMaterials[Math.floor(rand()*leafMaterials.length)]);
-    crown.position.set((rand()-.5)*3.9,4.0+rand()*2.1,(rand()-.5)*3.6);
-    crown.scale.set(size,size*.82,size);crown.castShadow=true;crown.receiveShadow=true;group.add(crown);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+function addFoliageMass(parent,x,y,z,sx,sy,sz,seed,variant=0){
+  const mesh=new THREE.Mesh(makeFoliageGeometry(seed),leafMaterials[variant%leafMaterials.length]);
+  mesh.position.set(x,y,z);
+  mesh.scale.set(sx,sy,sz);
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+  parent.add(mesh);
+  return mesh;
+}
+function addTree(x,z,scale=1,seed=4){
+  let state=seed>>>0;
+  const rand=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296;};
+  const group=new THREE.Group();
+  group.position.set(x,0,z);
+  group.scale.setScalar(scale);
+  scene.add(group);
+
+  // Tapered, irregular trunk with vertical bark grain and a flared root collar.
+  const trunkGeo=new THREE.CylinderGeometry(.29,.49,5.85,16,24);
+  const trunkPos=trunkGeo.attributes.position;
+  for(let i=0;i<trunkPos.count;i++){
+    const px=trunkPos.getX(i),py=trunkPos.getY(i),pz=trunkPos.getZ(i);
+    const angle=Math.atan2(pz,px);
+    const radial=1+.035*Math.sin(angle*7+py*2.4+seed)+.018*Math.sin(angle*13-py*5);
+    trunkPos.setXYZ(i,px*radial,py,pz*radial);
+  }
+  trunkGeo.computeVertexNormals();
+  const trunk=new THREE.Mesh(trunkGeo,bark);
+  trunk.position.y=2.93;
+  trunk.castShadow=true;
+  trunk.receiveShadow=true;
+  group.add(trunk);
+
+  // Exposed roots at the soil line.
+  for(let i=0;i<5;i++){
+    const angle=i*Math.PI*2/5+rand()*.25;
+    const ex=Math.cos(angle)*(.8+rand()*.35);
+    const ez=Math.sin(angle)*(.8+rand()*.35);
+    addTube(group,[[0,.28,0],[ex*.4,.16,ez*.4],[ex,.045,ez]],.105,bark,8);
+  }
+
+  // Main branches are tapered-looking curved tubes emerging through the foliage.
+  for(let i=0;i<8;i++){
+    const angle=i*Math.PI/4+rand()*.22;
+    const h=2.35+rand()*1.15;
+    const length=1.7+rand()*1.0;
+    const ex=Math.cos(angle),ez=Math.sin(angle);
+    addTube(group,[
+      [ex*.12,h,ez*.12],
+      [ex*.72,h+.48+rand()*.28,ez*.72],
+      [ex*length,h+1.15+rand()*.42,ez*length]
+    ],.085+rand()*.025,bark,9);
+  }
+
+  // Large irregular masses form the upper crown and broad left/right canopy.
+  const clusters=[
+    [0,5.72,0,1.45,1.18,1.38],
+    [-1.12,4.92,.22,1.26,1.05,1.22],
+    [1.08,5.02,-.18,1.28,1.12,1.25],
+    [-.28,5.18,1.12,1.20,1.00,1.06],
+    [.38,4.72,-1.02,1.22,1.02,1.12],
+    [-1.72,4.28,-.28,.94,.88,1.00],
+    [1.72,4.35,.26,.96,.91,.94],
+    [-.62,3.92,.78,.94,.84,.88],
+    [.70,4.02,-.72,.98,.86,.92],
+    [0,6.48,-.16,.92,.86,.96],
+    [-.15,3.65,-.12,.82,.72,.82]
+  ];
+  clusters.forEach((c,i)=>addFoliageMass(group,c[0],c[1],c[2],c[3],c[4],c[5],seed*17+i*11,(seed+i)%leafMaterials.length));
+
+  // Smaller displaced clumps soften the crown outline and add overlapping foliage layers.
+  for(let i=0;i<9;i++){
+    const angle=rand()*Math.PI*2;
+    const radius=1.0+rand()*1.45;
+    const y=4.25+rand()*1.85;
+    const s=.42+rand()*.32;
+    addFoliageMass(
+      group,Math.cos(angle)*radius,y,Math.sin(angle)*radius,
+      s*1.18,s*.9,s,seed*31+i*7,(seed+i+2)%leafMaterials.length
+    );
   }
 }
-[[-17,-9,1.14,4],[-21,-14,1.28,8],[-15,-19,1.05,12],[-11,-14,.92,21],[-18,-2,.85,25],
- [16,-10,1.18,7],[21,-15,1.24,17],[15,-19,1.12,22],[11,-14,.96,31],[19,-3,.9,36],
- [-24,-24,.92,44],[24,-24,.98,53]].forEach(v=>addTree(...v));
+const treePlacements=[
+  // Outer canopy masses visible around the two gate wings.
+  [-17,-8,1.08,4],[-20,-16,1.16,8],[-17,-25,1.12,12],[-20,-34,1.20,21],[-16,-42,1.02,25],
+  [17,-8,1.10,7],[20,-16,1.18,17],[17,-25,1.13,22],[20,-34,1.21,31],[16,-42,1.04,36],
+  // Dense rows immediately inside the gate, framing both edges of the inner driveway.
+  [-11.7,-10,1.02,57],[-12.0,-17,1.12,58],[-11.8,-24,1.10,59],[-12.1,-31,1.16,60],[-11.5,-38,1.08,61],
+  [11.7,-10,1.03,67],[12.0,-17,1.13,68],[11.8,-24,1.11,69],[12.1,-31,1.17,70],[11.5,-38,1.09,71]
+];
+treePlacements.forEach(p=>addTree(...p));
 
-// Hedges and ground planting behind the gate wings.
+// Low planting beds made from small irregular foliage clumps, not perfect sphere blobs.
 function shrub(x,z,s=1){
-  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);
-  for(let i=0;i<9;i++){
-    const m=new THREE.Mesh(new THREE.SphereGeometry(.5,14,11),leafMaterials[i%leafMaterials.length]);
-    m.position.set((Math.random()-.5)*1.5,.4+Math.random()*.45,(Math.random()-.5)*.9);
-    m.scale.set(.82,.72,.8);m.castShadow=true;g.add(m);
+  const g=new THREE.Group();
+  g.position.set(x,0,z);
+  g.scale.setScalar(s);
+  scene.add(g);
+  for(let i=0;i<7;i++){
+    const a=i*Math.PI*2/7;
+    const r=.35+(i%3)*.11;
+    addFoliageMass(
+      g,Math.cos(a)*r,.42+(i%2)*.12,Math.sin(a)*r,
+      .48,.38,.44,Math.round(x*13+z*7+i*19),i
+    );
   }
 }
 for(let x=-22;x<=-12;x+=2.3)shrub(x,-3,.85);
@@ -352,10 +482,15 @@ const fallbackTex=new THREE.CanvasTexture(letterFallback);fallbackTex.colorSpace
 const fallbackSign=new THREE.Mesh(new THREE.PlaneGeometry(10.8,1.17),new THREE.MeshBasicMaterial({map:fallbackTex,transparent:true,side:THREE.DoubleSide}));
 fallbackSign.position.set(0,8.18,.91);scene.add(fallbackSign);
 new FontLoader().load('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/fonts/helvetiker_bold.typeface.json',font=>{
-  const textGeo=new TextGeometry('GLA UNIVERSITY',{font,size:1.02,depth:.105,curveSegments:16,bevelEnabled:true,bevelThickness:.025,bevelSize:.018,bevelSegments:4});
+  const textGeo=new TextGeometry('GLA UNIVERSITY',{font,size:1.1,depth:0.15,curveSegments:16,bevelEnabled:true,bevelThickness:.025,bevelSize:.018,bevelSegments:4});
   textGeo.computeBoundingBox();const bb=textGeo.boundingBox;
   textGeo.translate(-(bb.max.x-bb.min.x)/2,-(bb.max.y-bb.min.y)/2,0);
-  const textMesh=new THREE.Mesh(textGeo,letterMat);textMesh.position.set(0,8.18,.99);textMesh.castShadow=true;textMesh.receiveShadow=true;scene.add(textMesh);
+  const textMesh=new THREE.Mesh(textGeo,letterMat);
+  textMesh.scale.set(1,1,1);
+  textMesh.position.set(0,8.18,.99);
+  textMesh.castShadow=true;
+  textMesh.receiveShadow=true;
+  scene.add(textMesh);
   fallbackSign.visible=false;
 },undefined,()=>{});
 

@@ -180,6 +180,8 @@ function updateWalk(dt){
   const stepX=move.x/steps;
   const stepZ=move.z/steps;
 
+  const startPosition=camera.position.clone();
+
   // Small axis-separated steps keep collision correction stable and let the
   // player slide along divider edges and structural walls.
   for(let i=0;i<steps;i++){
@@ -194,10 +196,10 @@ function updateWalk(dt){
     camera.position.copy(nextZ);
   }
 
-  // Keep the live camera position clamped even when movement stops at an edge.
+  // Keep the live camera position clamped and move the OrbitControls target
+  // by the same displacement so the player's look direction remains stable.
   clampPlayerPosition(camera.position);
-  controls.target.x=camera.position.x+(controls.target.x-camera.position.x);
-  controls.target.z=camera.position.z+(controls.target.z-camera.position.z);
+  controls.target.add(camera.position.clone().sub(startPosition));
 }
 
 function updateTween(dt){

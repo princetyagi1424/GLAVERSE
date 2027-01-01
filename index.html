@@ -3,86 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#cbd7d9">
-<title>GLAVERSE — GLA University Main Gate</title>
+<meta name="theme-color" content="#b9d4e7">
+<title>GLAVERSE — GLA University Open World</title>
 <style>
-:root{font-family:Inter,Arial,Helvetica,sans-serif;color:#edf3f1;background:#142024}
+:root{font-family:Inter,Arial,Helvetica,sans-serif;color:#eff6fa;background:#142129;font-synthesis:none}
 *{box-sizing:border-box}
 html,body,#app{width:100%;height:100%;margin:0;overflow:hidden}
-#app{position:relative;background:#cbd7d9}
+body{background:#b9d4e7}
+#app{position:relative}
 #viewport{position:absolute;inset:0;touch-action:none}
 canvas{display:block;width:100%;height:100%;outline:none}
-.topbar{position:absolute;top:16px;left:18px;right:18px;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}
-.brand,.place{background:rgba(13,27,31,.76);border:1px solid rgba(255,255,255,.25);box-shadow:0 8px 28px rgba(0,0,0,.18);backdrop-filter:blur(12px);border-radius:10px;padding:10px 13px}
-.brand{font-size:11px;font-weight:900;letter-spacing:.16em}.brand span{font-weight:600;color:#b7d4c7}
-.place{font-size:9px;font-weight:800;letter-spacing:.17em;color:#dbe7e3}
-.bottombar{position:absolute;z-index:4;left:18px;right:18px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none}
-.help{background:rgba(13,27,31,.76);border:1px solid rgba(255,255,255,.25);box-shadow:0 8px 28px rgba(0,0,0,.16);backdrop-filter:blur(12px);border-radius:10px;padding:10px 13px;color:#c5d1ce;font-size:9px;line-height:1.65;letter-spacing:.07em}
-.help strong{color:#fff}
-.actions{display:flex;gap:8px;pointer-events:auto}
-button{border:1px solid rgba(255,255,255,.34);background:rgba(13,27,31,.87);color:#eff5f2;border-radius:9px;padding:11px 15px;font-size:9px;font-weight:900;letter-spacing:.12em;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:background .15s,transform .15s}
-button:hover{background:#214a4b;transform:translateY(-1px)}
-button.primary{background:#174b88;border-color:#b5d4ea}
-#toast{position:absolute;z-index:6;left:50%;bottom:76px;transform:translateX(-50%);padding:9px 14px;border-radius:999px;background:#10262be8;border:1px solid #ffffff40;color:#edf4f0;font-size:10px;letter-spacing:.06em;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.hud{position:absolute;z-index:5;top:15px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}
+.brand,.pill,.gate-chip,.compass{border:1px solid rgba(235,246,250,.22);background:rgba(10,24,32,.78);box-shadow:0 8px 26px rgba(0,0,0,.2);backdrop-filter:blur(14px)}
+.brand{padding:10px 13px;border-radius:10px;font-size:10px;font-weight:900;letter-spacing:.17em;white-space:nowrap}
+.brand span{color:#9bbbc8;font-weight:600}
+.hud-right{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.pill{padding:10px 13px;border-radius:999px;font-size:9px;font-weight:850;letter-spacing:.13em;color:#e3f0f5;white-space:nowrap}
+.compass{height:36px;min-width:102px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 12px;color:#e8f3f7}
+.compass-dial{position:relative;width:16px;height:16px;border:1px solid #c8dde6;border-radius:50%}
+.compass-dial:before{content:"";position:absolute;left:6px;top:1px;width:2px;height:6px;background:#e15c54;clip-path:polygon(50% 0,100% 100%,0 100%);transform-origin:50% 7px}
+.compass-dial:after{content:"";position:absolute;left:6px;bottom:1px;width:2px;height:6px;background:#c6d9e2;clip-path:polygon(50% 100%,100% 0,0 0)}
+#headingText{font-size:8px;font-weight:850;letter-spacing:.09em;color:#b4ccd6;font-variant-numeric:tabular-nums}
+.gate-chip{pointer-events:auto;display:flex;align-items:center;gap:8px;border-radius:999px;padding:10px 13px;color:#f2f8fa;font-size:9px;font-weight:900;letter-spacing:.1em;cursor:pointer}
+.gate-chip.open{border-color:#70c9a5;background:rgba(18,73,57,.82)}
+.gate-chip.closed{border-color:#e69c86;background:rgba(85,39,32,.86)}
+kbd{font:800 8px Inter,Arial,sans-serif;padding:3px 5px;border:1px solid #ffffff45;border-radius:4px;color:#c2d5de}
+.bottom-hud{position:absolute;z-index:5;bottom:15px;left:16px;right:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none}
+.help,.reset{border:1px solid rgba(235,246,250,.2);background:rgba(10,24,32,.76);box-shadow:0 8px 26px rgba(0,0,0,.18);backdrop-filter:blur(12px);border-radius:10px}
+.help{padding:10px 13px;color:#c9d9e0;font-size:9px;line-height:1.7;letter-spacing:.045em}
+.help strong{color:#fff;font-weight:900}
+.bottom-actions{display:flex;gap:7px;pointer-events:auto}
+.reset{padding:10px 13px;color:#e9f2f6;font-size:9px;font-weight:900;letter-spacing:.1em;cursor:pointer}
+#toast{position:absolute;z-index:8;left:50%;bottom:79px;transform:translateX(-50%);padding:9px 14px;border-radius:999px;background:rgba(10,25,33,.9);border:1px solid #ffffff35;color:#edf5f8;font-size:10px;letter-spacing:.05em;opacity:0;transition:opacity .18s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
-#loading{position:absolute;z-index:10;inset:0;display:grid;place-content:center;text-align:center;background:linear-gradient(145deg,#c7d7d8,#e0ddd1);color:#1d3839;font-size:12px;font-weight:900;letter-spacing:.18em;transition:opacity .45s}
-#loading small{display:block;margin-top:9px;font-size:10px;font-weight:600;letter-spacing:.06em;color:#5c706c}
+#loading{position:absolute;z-index:10;inset:0;display:grid;place-content:center;text-align:center;background:linear-gradient(145deg,#b9d4e7,#e5e3d7);color:#1d3948;font-size:12px;font-weight:900;letter-spacing:.18em;transition:opacity .4s}
+#loading small{display:block;margin-top:9px;font-size:10px;font-weight:600;letter-spacing:.05em;color:#5f737c}
 #loading.hide{opacity:0;pointer-events:none}
-@media(max-width:650px){.topbar{top:10px;left:10px;right:10px}.brand{font-size:9px;padding:9px}.place{font-size:8px;padding:9px}.bottombar{left:10px;right:10px;bottom:10px}.help{font-size:8px;padding:8px}.actions{gap:5px}button{font-size:8px;padding:10px 9px}}
-
-/* Campus quick navigation */
-.quick-panel{position:absolute;z-index:5;top:82px;right:18px;width:238px;padding:13px;border:1px solid rgba(229,241,239,.24);border-radius:15px;background:rgba(9,22,27,.82);box-shadow:0 16px 42px rgba(0,0,0,.24);backdrop-filter:blur(14px);color:#edf6f2;pointer-events:auto}
-.quick-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;font-size:10px;font-weight:900;letter-spacing:.16em}
-.quick-head small{font-size:8px;color:#9ec9b6;letter-spacing:.12em}
-.quick-jumps{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.quick-panel button{padding:10px 8px;border-radius:9px;font-size:8px;letter-spacing:.08em;line-height:1.25}
-.quick-panel button:hover{background:#24554d}
-.quick-panel .wide{grid-column:1/-1}
-.zoom-caption{display:flex;justify-content:space-between;align-items:center;margin:13px 2px 7px;color:#b9cbc5;font-size:8px;font-weight:900;letter-spacing:.14em}
-.zoom-control{display:grid;grid-template-columns:30px 1fr 30px;align-items:center;gap:7px}
-.zoom-control button{padding:7px 0;font-size:14px;line-height:1}
-.zoom-control input{width:100%;accent-color:#81c6a1;cursor:pointer}
-.quick-panel .gate-toggle{margin-top:10px;width:100%;background:rgba(37,87,69,.8);border-color:rgba(157,226,183,.45)}
-.quick-panel .gate-toggle.closed{background:rgba(94,47,42,.84);border-color:rgba(255,185,158,.4)}
-@media(max-width:720px){.quick-panel{top:66px;right:8px;width:174px;padding:9px;border-radius:12px}.quick-head{font-size:8px;margin-bottom:8px}.quick-panel button{font-size:7px;padding:8px 5px}.zoom-caption{margin-top:9px;font-size:7px}.zoom-control{grid-template-columns:25px 1fr 25px;gap:4px}.zoom-control button{font-size:12px;padding:6px 0}.bottombar{right:8px;left:8px}.help{max-width:55%;font-size:7px}}
-
-
-.quick-panel{max-height:calc(100dvh - 112px);overflow:auto;overscroll-behavior:contain}
-.quick-panel::-webkit-scrollbar{width:4px}
-.quick-panel::-webkit-scrollbar-thumb{background:#ffffff30;border-radius:8px}
-.aerial-actions{display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px}
-.quick-panel .aerial-btn{width:100%;background:rgba(27,65,83,.88);border-color:rgba(135,196,230,.42);font-size:8px}
-.quick-panel .aerial-btn:hover{background:#275a75}
-#zoomRange{touch-action:pan-y}
-.joystick{display:none;position:absolute;z-index:5;left:15px;bottom:calc(92px + env(safe-area-inset-bottom));width:120px;align-items:center;justify-content:center;pointer-events:auto;user-select:none;-webkit-user-select:none;touch-action:none}
-.joystick-label{position:absolute;top:-17px;left:0;right:0;text-align:center;color:#eff8f4;font-size:8px;font-weight:900;letter-spacing:.2em;text-shadow:0 2px 6px #000}
-.joystick-base{position:relative;width:112px;height:112px;border:1px solid rgba(255,255,255,.34);border-radius:50%;background:radial-gradient(circle,rgba(122,171,157,.17),rgba(8,24,28,.58));box-shadow:0 10px 28px #0005,inset 0 0 24px #ffffff12;backdrop-filter:blur(8px);touch-action:none}
+.joystick{display:none;position:absolute;z-index:6;left:14px;bottom:calc(87px + env(safe-area-inset-bottom));width:116px;align-items:center;justify-content:center;pointer-events:auto;user-select:none;touch-action:none}
+.joystick-label{position:absolute;top:-17px;left:0;right:0;text-align:center;color:#eff8fa;font-size:8px;font-weight:900;letter-spacing:.2em;text-shadow:0 2px 6px #000}
+.joystick-base{position:relative;width:108px;height:108px;border:1px solid #ffffff50;border-radius:50%;background:radial-gradient(circle,rgba(122,171,190,.2),rgba(8,24,32,.68));box-shadow:0 10px 28px #0005,inset 0 0 24px #ffffff12;backdrop-filter:blur(8px);touch-action:none}
 .joystick-base:before,.joystick-base:after{content:"";position:absolute;background:#ffffff18;pointer-events:none}
 .joystick-base:before{left:50%;top:12%;bottom:12%;width:1px}
 .joystick-base:after{top:50%;left:12%;right:12%;height:1px}
-.joystick-knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border:1px solid rgba(255,255,255,.56);border-radius:50%;background:linear-gradient(145deg,rgba(194,231,216,.82),rgba(48,111,94,.84));box-shadow:0 5px 16px #0008,inset 0 1px 3px #ffffff80;transform:translate(0,0);will-change:transform;pointer-events:none}
-@media (pointer:coarse),(max-width:760px){
-  .joystick{display:flex}
-  .quick-panel{top:66px;right:8px;width:min(194px,52vw);padding:9px}
-  .quick-jumps{gap:5px}
-  .quick-panel button{font-size:7px;padding:8px 5px}
-  .quick-panel .aerial-btn{font-size:7px}
-  .quick-head{font-size:8px;margin-bottom:8px}
-  .zoom-caption{margin-top:9px;font-size:7px}
-  .zoom-control{grid-template-columns:25px 1fr 25px;gap:4px}
-  .zoom-control button{font-size:12px;padding:6px 0}
-  .bottombar{left:8px;right:8px;bottom:8px;align-items:flex-end}
-  .help{font-size:7px;padding:7px 8px;max-width:48%}
-  .actions{gap:4px}
-  .actions button{font-size:7px;padding:9px 7px}
+.joystick-knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border:1px solid #ffffff85;border-radius:50%;background:linear-gradient(145deg,#d2e6ecdd,#397e83dd);box-shadow:0 5px 16px #0008,inset 0 1px 3px #ffffff80;pointer-events:none}
+.mobile-actions{display:none;position:absolute;z-index:6;right:15px;bottom:calc(94px + env(safe-area-inset-bottom));gap:9px;align-items:flex-end;pointer-events:auto}
+.touch-action{width:58px;height:58px;border-radius:50%;border:1px solid #ffffff55;background:rgba(10,27,36,.78);color:#f2f8fa;font-size:9px;font-weight:900;letter-spacing:.08em;backdrop-filter:blur(8px);touch-action:none}
+.touch-action.jump{width:66px;height:66px;background:rgba(26,77,115,.85)}
+.touch-action.active{background:rgba(32,103,77,.9);border-color:#a5e5c6}
+@media(pointer:coarse),(max-width:760px){
+ .hud{top:9px;left:9px;right:9px;gap:5px}.brand{font-size:8px;padding:8px 9px}.brand span{display:none}
+ .hud-right{gap:5px}.pill{max-width:37vw;overflow:hidden;text-overflow:ellipsis;font-size:7px;padding:9px 8px}
+ .compass{min-width:75px;height:32px;padding:0 8px;gap:6px}.gate-chip{font-size:7px;padding:9px 8px;gap:5px}
+ .bottom-hud{left:9px;right:9px;bottom:8px}.help{font-size:7px;padding:7px 8px;max-width:50%}.reset{font-size:7px;padding:9px 8px}
+ .joystick{display:flex}.mobile-actions{display:flex}#toast{bottom:75px;font-size:9px}
 }
-@media (max-height:560px) and (pointer:coarse){
-  .joystick{bottom:70px;width:92px}
-  .joystick-base{width:86px;height:86px}
-  .joystick-knob{width:38px;height:38px;margin:-19px 0 0 -19px}
-  .quick-panel{max-height:calc(100dvh - 80px)}
+@media(max-height:560px) and (pointer:coarse){
+ .joystick{bottom:60px;width:90px}.joystick-base{width:84px;height:84px}.joystick-knob{width:36px;height:36px;margin:-18px 0 0 -18px}
+ .mobile-actions{bottom:62px}.touch-action{width:48px;height:48px}.touch-action.jump{width:56px;height:56px}
 }
-
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -90,450 +68,334 @@ button.primary{background:#174b88;border-color:#b5d4ea}
 </head>
 <body>
 <div id="app">
-  <div id="viewport" aria-label="Interactive three dimensional GLA University campus world"></div>
-  <header class="topbar">
-    <div class="brand">GLAVERSE <span>/ COMPLETE CAMPUS WORLD</span></div>
-    <div class="place" id="locationBadge">GLA UNIVERSITY • MAIN GATE</div>
+  <div id="viewport" aria-label="GLA University third-person open-world campus game"></div>
+  <header class="hud">
+    <div class="brand">GLAVERSE <span>/ OPEN WORLD</span></div>
+    <div class="hud-right">
+      <div class="compass"><span class="compass-dial" id="compassNeedle"></span><span id="headingText">000° N</span></div>
+      <div class="pill" id="locationBadge">MAIN GATE PLAZA</div>
+      <button class="gate-chip open" id="toggleGates" type="button">GATES: OPEN <kbd>E</kbd></button>
+    </div>
   </header>
-
-  <aside class="quick-panel" aria-label="GLA campus quick navigation">
-    <div class="quick-head"><span>CAMPUS NAVIGATION</span><small>LIVE</small></div>
-    <div class="quick-jumps">
-      <button type="button" data-jump="admin">ADMIN BLOCK</button>
-      <button type="button" data-jump="outside">OUTSIDE GATE</button>
-      <button type="button" data-jump="atm">ATM & BANK</button>
-      <button type="button" data-jump="cafe">CAFETERIA-1</button>
-      <button type="button" class="wide" data-jump="gate">MAIN GATE VIEW</button>
-    </div>
-    <div class="aerial-actions">
-      <button type="button" class="aerial-btn" data-aerial="gate">AERIAL VIEW 1 (GATE)</button>
-      <button type="button" class="aerial-btn" data-aerial="campus">AERIAL VIEW 2 (CAMPUS)</button>
-    </div>
-    <div class="zoom-caption"><span>CAMERA ZOOM · 4–65m</span><span id="zoomReadout">25.7m</span></div>
-    <div class="zoom-control">
-      <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
-      <input id="zoomRange" type="range" min="8" max="110" step="1" value="26" aria-label="Camera zoom distance">
-      <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
-    </div>
-    <button type="button" id="toggleGates" class="gate-toggle wide">GATES: OPEN · E</button>
-  </aside>
-
   <div class="joystick" id="mobileJoystick" aria-label="Touch movement joystick">
     <span class="joystick-label">MOVE</span>
-    <div class="joystick-base" id="joystickBase">
-      <div class="joystick-knob" id="joystickKnob"></div>
-    </div>
+    <div class="joystick-base" id="joystickBase"><div class="joystick-knob" id="joystickKnob"></div></div>
   </div>
-  <footer class="bottombar">
-    <div class="help"><strong>DRAG</strong> LOOK AROUND &nbsp;·&nbsp; <strong>SCROLL</strong> ZOOM<br><strong>W A S D</strong> WALK &nbsp;·&nbsp; <strong>E</strong> GATES &nbsp;·&nbsp; <strong>R</strong> RESET</div>
-    <div class="actions"><button id="enterCampus" class="primary">ENTER CAMPUS</button><button id="resetView">RESET VIEW</button></div>
+  <div class="mobile-actions">
+    <button class="touch-action" id="sprintTouch" type="button">RUN</button>
+    <button class="touch-action jump" id="jumpTouch" type="button">JUMP</button>
+  </div>
+  <footer class="bottom-hud">
+    <div class="help"><strong>DRAG</strong> ORBIT &nbsp;·&nbsp; <strong>SCROLL</strong> CAMERA<br><strong>W A S D</strong> MOVE &nbsp;·&nbsp; <strong>SHIFT</strong> RUN &nbsp;·&nbsp; <strong>SPACE</strong> JUMP<br><strong>E</strong> GATES &nbsp;·&nbsp; <strong>R</strong> RESET</div>
+    <div class="bottom-actions"><button id="resetPlayer" class="reset" type="button">RESET PLAYER <kbd>R</kbd></button></div>
   </footer>
   <div id="toast" role="status" aria-live="polite"></div>
-  <div id="loading">LOADING GLA CAMPUS WORLD<small>Preparing architecture, animation and interactive navigation…</small></div>
+  <div id="loading">LOADING GLA CAMPUS WORLD<small>Building the existing campus and preparing the player controller…</small></div>
 </div>
 <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { setupMasterEnvironment, createMasterGLACampus } from './createMasterGLACampus.js';
 
-const root = document.getElementById('viewport');
-const toastNode = document.getElementById('toast');
-const locationBadge = document.getElementById('locationBadge');
-const loadingNode = document.getElementById('loading');
+const root=document.getElementById('viewport');
+const toastNode=document.getElementById('toast');
+const loadingNode=document.getElementById('loading');
+const locationBadge=document.getElementById('locationBadge');
+const gateButton=document.getElementById('toggleGates');
+const headingText=document.getElementById('headingText');
+const compassNeedle=document.getElementById('compassNeedle');
 
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(43, innerWidth / innerHeight, 0.1, 700);
-camera.fov = THREE.MathUtils.clamp(camera.fov, 34, 56);
-camera.position.set(0, 7.0, 25.5);
-
-const renderer = new THREE.WebGLRenderer({
-  antialias: true,
-  powerPreference: 'high-performance'
-});
-renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.8));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,0.1,700);
+camera.position.set(0,2.9,18.5);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.1;
 root.appendChild(renderer.domElement);
-renderer.domElement.tabIndex = 0;
+renderer.domElement.tabIndex=0;
 
-setupMasterEnvironment(scene, renderer);
+setupMasterEnvironment(scene,renderer);
+const campusRuntime=createMasterGLACampus(camera,null);
+scene.add(campusRuntime.campusGroup);
 
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 5.1, 0);
-controls.enableDamping = true;
-controls.dampingFactor = 0.075;
-controls.enablePan = true;
-controls.panSpeed = 0.48;
-controls.enableZoom = false; // Custom, damped dolly owns wheel/slider/button zoom.
-controls.minDistance = 4;
-controls.maxDistance = 90; // Allows the exact 81m Aerial View 2 preset; manual zoom stays capped at 65m.
-controls.minPolarAngle = 0.28;
-controls.maxPolarAngle = 1.54;
-controls.maxAzimuthAngle = Math.PI * 0.98;
-controls.minAzimuthAngle = -Math.PI * 0.98;
-controls.screenSpacePanning = false;
+const makeMat=(color,roughness=0.72,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const skinMat=makeMat(0xb97855,0.7);
+const hairMat=makeMat(0x17191d,0.84);
+const shirtMat=makeMat(0x183c68,0.72);
+const shirtWhiteMat=makeMat(0xe5edf1,0.68);
+const trouserMat=makeMat(0x202a36,0.84);
+const shoeMat=makeMat(0x202b35,0.72);
+const soleMat=makeMat(0xe6eaec,0.62);
+const bagMat=makeMat(0x172b43,0.88);
+const bagTrimMat=makeMat(0x8da7b8,0.58,0.18);
 
-const campusRuntime = createMasterGLACampus(camera, controls);
-const {
-  campusGroup,
-  waypointMeshes,
-  toggleGates,
-  flyToPreset,
-  updateCampus,
-  clampPlayerPosition,
-  getGatesOpen,
-  getIsFlying,
-  cancelFlyTo
-} = campusRuntime;
-scene.add(campusGroup);
-
-function showToast(message) {
-  toastNode.textContent = message;
-  toastNode.classList.add('show');
-  clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => toastNode.classList.remove('show'), 1900);
+function addMesh(parent,geometry,material,position,cast=true,receive=true){
+ const mesh=new THREE.Mesh(geometry,material);
+ mesh.position.set(position[0],position[1],position[2]);
+ mesh.castShadow=cast;mesh.receiveShadow=receive;parent.add(mesh);return mesh;
 }
 
-const initialCamera = new THREE.Vector3(0, 7.0, 25.5);
-const initialTarget = new THREE.Vector3(0, 5.1, 0);
-const waypointByLabel = new Map(waypointMeshes.map(sprite => [sprite.userData.label, sprite.userData]));
+function createPlayableStudent(){
+ const rootGroup=new THREE.Group();rootGroup.name='GLAVERSE_Player_Student';
+ const body=new THREE.Group();rootGroup.add(body);
 
-function navigateWaypoint(label) {
-  const waypoint = waypointByLabel.get(label);
-  if (!waypoint) {
-    showToast('Navigation point is unavailable');
-    return;
-  }
-  flyToPreset(waypoint.camPos, waypoint.target, 3.9);
-  showToast('Navigating · ' + label);
+ // Backpack is mounted on the rear (+Z) of the student.
+ addMesh(body,new THREE.BoxGeometry(0.37,0.48,0.17),bagMat,[0,1.22,0.22]);
+ addMesh(body,new THREE.BoxGeometry(0.29,0.17,0.035),bagTrimMat,[0,1.31,0.315]);
+ [-0.155,0.155].forEach(x=>{
+  const strap=addMesh(body,new THREE.CapsuleGeometry(0.027,0.36,4,8),bagTrimMat,[x,1.27,0.105]);
+  strap.rotation.z=x<0?-0.12:0.12;
+ });
+ const torso=addMesh(body,new THREE.CapsuleGeometry(0.19,0.43,6,12),shirtMat,[0,1.17,0]);
+ addMesh(body,new THREE.BoxGeometry(0.23,0.11,0.025),shirtWhiteMat,[0,1.37,-0.17]);
+ addMesh(body,new THREE.CylinderGeometry(0.065,0.075,0.12,12),skinMat,[0,1.49,0]);
+ addMesh(body,new THREE.SphereGeometry(0.135,18,16),skinMat,[0,1.66,0]);
+ const hair=addMesh(body,new THREE.SphereGeometry(0.14,18,14,0,Math.PI*2,0,Math.PI*0.62),hairMat,[0,1.685,0]);
+ hair.scale.set(1.02,0.9,1.02);
+
+ const armGeo=new THREE.CapsuleGeometry(0.064,0.38,5,10);
+ const legGeo=new THREE.CapsuleGeometry(0.083,0.53,5,10);
+ const armL=new THREE.Group();armL.position.set(-0.245,1.34,0);body.add(armL);
+ const armR=new THREE.Group();armR.position.set(0.245,1.34,0);body.add(armR);
+ [armL,armR].forEach(p=>{
+  addMesh(p,armGeo,shirtMat,[0,-0.245,0]);
+  addMesh(p,new THREE.SphereGeometry(0.064,12,10),skinMat,[0,-0.49,0]);
+ });
+ const legL=new THREE.Group();legL.position.set(-0.105,0.83,0);body.add(legL);
+ const legR=new THREE.Group();legR.position.set(0.105,0.83,0);body.add(legR);
+ [legL,legR].forEach(p=>{
+  addMesh(p,legGeo,trouserMat,[0,-0.29,0]);
+  addMesh(p,new THREE.BoxGeometry(0.17,0.11,0.31),shoeMat,[0,-0.59,-0.045]);
+  addMesh(p,new THREE.BoxGeometry(0.172,0.035,0.315),soleMat,[0,-0.65,-0.045]);
+ });
+ addMesh(body,new THREE.BoxGeometry(0.085,0.075,0.025),shirtWhiteMat,[-0.105,1.39,-0.167],false,false);
+ addMesh(body,new THREE.BoxGeometry(0.085,0.075,0.025),shirtWhiteMat,[0.105,1.39,-0.167],false,false);
+
+ const shadow=addMesh(scene,new THREE.CircleGeometry(0.48,28),new THREE.MeshBasicMaterial({
+  color:0x15212a,transparent:true,opacity:0.23,depthWrite:false
+ }),[0,0.035,12],false,false);
+ shadow.rotation.x=-Math.PI/2;shadow.renderOrder=2;
+ rootGroup.position.set(0,0,12);
+ rootGroup.rotation.y=Math.PI; // Student faces the main gate (-Z).
+ return {root:rootGroup,body,torso,armL,armR,legL,legR,shadow,phase:0,verticalVelocity:0,grounded:true,yaw:Math.PI};
 }
 
-function navigateTo(key) {
-  const routes = {
-    admin: 'Way To Administrative Block',
-    outside: 'Way To Outside',
-    atm: 'Way To ATM',
-    cafe: 'Way To Cafeteria-1'
-  };
-  if (key === 'gate') {
-    flyToPreset(initialCamera.toArray(), initialTarget.toArray(), 3.2);
-    showToast('Main gate view restored');
-    return;
-  }
-  navigateWaypoint(routes[key]);
+const player=createPlayableStudent();
+scene.add(player.root);
+const cameraState={yaw:0,yawTarget:0,pitch:0.22,pitchTarget:0.22,distance:6.5,distanceTarget:6.5,target:new THREE.Vector3(0,1.42,12)};
+const keys=Object.create(null);
+const joystick={x:0,y:0,active:false,pointerId:null};
+let touchSprint=false;
+let pointerLook=null;
+let toastTimer=0;
+
+function showToast(message){
+ toastNode.textContent=message;toastNode.classList.add('show');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove('show'),1700);
+}
+function syncGateHud(){
+ const isOpen=campusRuntime.getGatesOpen();
+ gateButton.textContent=isOpen?'GATES: OPEN':'GATES: CLOSED';
+ gateButton.classList.toggle('open',isOpen);gateButton.classList.toggle('closed',!isOpen);
+ const key=document.createElement('kbd');key.textContent='E';gateButton.appendChild(key);
+}
+function toggleMainGates(){
+ campusRuntime.toggleGates();syncGateHud();
+ showToast(campusRuntime.getGatesOpen()?'Main gate opening':'Main gate closing');
+}
+gateButton.addEventListener('click',toggleMainGates);
+syncGateHud();
+
+function resetPlayer(){
+ player.root.position.set(0,0,12);player.root.rotation.y=Math.PI;player.yaw=Math.PI;
+ player.verticalVelocity=0;player.grounded=true;
+ cameraState.yawTarget=0;cameraState.pitchTarget=0.22;cameraState.distanceTarget=6.5;
+ showToast('Player reset at Main Gate entrance');
+}
+document.getElementById('resetPlayer').addEventListener('click',resetPlayer);
+function jump(){if(!player.grounded)return;player.verticalVelocity=6.4;player.grounded=false;}
+document.getElementById('jumpTouch').addEventListener('pointerdown',event=>{event.preventDefault();jump();});
+const sprintButton=document.getElementById('sprintTouch');
+sprintButton.addEventListener('pointerdown',event=>{
+ event.preventDefault();touchSprint=true;sprintButton.classList.add('active');sprintButton.setPointerCapture(event.pointerId);
+});
+function stopTouchSprint(){touchSprint=false;sprintButton.classList.remove('active');}
+sprintButton.addEventListener('pointerup',stopTouchSprint);
+sprintButton.addEventListener('pointercancel',stopTouchSprint);
+sprintButton.addEventListener('lostpointercapture',stopTouchSprint);
+
+// Drag to orbit around the student. The vertical pitch is clamped above the ground.
+renderer.domElement.addEventListener('pointerdown',event=>{
+ if(event.button!==0&&event.pointerType==='mouse')return;
+ pointerLook={id:event.pointerId,x:event.clientX,y:event.clientY};
+ renderer.domElement.setPointerCapture(event.pointerId);
+});
+renderer.domElement.addEventListener('pointermove',event=>{
+ if(!pointerLook||pointerLook.id!==event.pointerId)return;
+ const dx=event.clientX-pointerLook.x,dy=event.clientY-pointerLook.y;
+ pointerLook.x=event.clientX;pointerLook.y=event.clientY;
+ cameraState.yawTarget-=dx*0.006;
+ cameraState.pitchTarget=THREE.MathUtils.clamp(cameraState.pitchTarget-dy*0.004,0.07,0.78);
+});
+function endLook(event){if(pointerLook&&pointerLook.id===event.pointerId)pointerLook=null;}
+renderer.domElement.addEventListener('pointerup',endLook);
+renderer.domElement.addEventListener('pointercancel',endLook);
+renderer.domElement.addEventListener('lostpointercapture',()=>{pointerLook=null;});
+renderer.domElement.addEventListener('wheel',event=>{
+ event.preventDefault();
+ cameraState.distanceTarget=THREE.MathUtils.clamp(cameraState.distanceTarget+event.deltaY*0.006,3.5,12);
+},{passive:false});
+
+// Mobile joystick is a separate control surface from camera drag.
+const joystickBase=document.getElementById('joystickBase');
+const joystickKnob=document.getElementById('joystickKnob');
+function updateJoystick(event){
+ const rect=joystickBase.getBoundingClientRect();
+ const dx=event.clientX-(rect.left+rect.width/2),dy=event.clientY-(rect.top+rect.height/2);
+ const max=Math.min(rect.width,rect.height)*0.34,len=Math.hypot(dx,dy),scale=len>max?max/len:1;
+ const x=dx*scale,y=dy*scale;joystick.x=x/max;joystick.y=y/max;
+ joystickKnob.style.transform='translate('+x+'px,'+y+'px)';
+}
+function resetJoystick(){
+ joystick.x=0;joystick.y=0;joystick.active=false;joystick.pointerId=null;
+ joystickKnob.style.transform='translate(0,0)';
+}
+joystickBase.addEventListener('pointerdown',event=>{
+ event.preventDefault();joystick.active=true;joystick.pointerId=event.pointerId;
+ joystickBase.setPointerCapture(event.pointerId);updateJoystick(event);
+});
+joystickBase.addEventListener('pointermove',event=>{
+ if(joystick.active&&joystick.pointerId===event.pointerId){event.preventDefault();updateJoystick(event);}
+});
+joystickBase.addEventListener('pointerup',event=>{if(joystick.pointerId===event.pointerId)resetJoystick();});
+joystickBase.addEventListener('pointercancel',resetJoystick);
+joystickBase.addEventListener('lostpointercapture',resetJoystick);
+
+addEventListener('keydown',event=>{
+ const tag=event.target instanceof HTMLElement?event.target.tagName:'';
+ if(['INPUT','TEXTAREA','SELECT'].includes(tag))return;
+ const key=event.key.toLowerCase();
+ if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift',' '].includes(key))event.preventDefault();
+ keys[key]=true;
+ if(key==='e'&&!event.repeat)toggleMainGates();
+ if(key==='r'&&!event.repeat)resetPlayer();
+ if((key===' '||event.code==='Space')&&!event.repeat)jump();
+});
+addEventListener('keyup',event=>{keys[event.key.toLowerCase()]=false;});
+addEventListener('blur',()=>{
+ Object.keys(keys).forEach(key=>{keys[key]=false;});
+ touchSprint=false;sprintButton.classList.remove('active');resetJoystick();pointerLook=null;
+});
+
+function dampAngle(current,target,lambda,dt){
+ const delta=Math.atan2(Math.sin(target-current),Math.cos(target-current));
+ return current+delta*(1-Math.exp(-lambda*dt));
+}
+function movePlayer(dt){
+ const forward=new THREE.Vector3(-Math.sin(cameraState.yaw),0,-Math.cos(cameraState.yaw));
+ const right=new THREE.Vector3(Math.cos(cameraState.yaw),0,-Math.sin(cameraState.yaw));
+ const move=new THREE.Vector3();
+ if(keys.w||keys.arrowup)move.add(forward);
+ if(keys.s||keys.arrowdown)move.sub(forward);
+ if(keys.d||keys.arrowright)move.add(right);
+ if(keys.a||keys.arrowleft)move.sub(right);
+ if(joystick.active){move.addScaledVector(right,joystick.x);move.addScaledVector(forward,-joystick.y);}
+ const moving=move.lengthSq()>0.0001;
+ const sprinting=(keys.shift||touchSprint)&&moving;
+ if(moving){
+  move.normalize();
+  const speed=sprinting?8.0:4.35;
+  const candidateX=player.root.position.clone();candidateX.x+=move.x*speed*dt;
+  campusRuntime.clampPlayerPosition(candidateX);player.root.position.x=candidateX.x;
+  const candidateZ=player.root.position.clone();candidateZ.z+=move.z*speed*dt;
+  campusRuntime.clampPlayerPosition(candidateZ);player.root.position.z=candidateZ.z;
+  const desiredYaw=Math.atan2(move.x,move.z);
+  player.yaw=dampAngle(player.yaw,desiredYaw,13,dt);player.root.rotation.y=player.yaw;
+ }
+ if(!player.grounded){
+  player.verticalVelocity-=17.5*dt;player.root.position.y+=player.verticalVelocity*dt;
+  if(player.root.position.y<=0){player.root.position.y=0;player.verticalVelocity=0;player.grounded=true;}
+ }
+ const gaitRate=sprinting?11.5:8.1;
+ if(moving)player.phase+=dt*gaitRate;
+ const stride=moving?Math.sin(player.phase)*(sprinting?0.58:0.4):0;
+ const armStride=moving?Math.sin(player.phase)*(sprinting?0.48:0.32):0;
+ player.legL.rotation.x=stride;player.legR.rotation.x=-stride;
+ player.armL.rotation.x=-armStride;player.armR.rotation.x=armStride;
+ const bob=player.grounded&&moving?Math.abs(Math.sin(player.phase*2))*0.028:0;
+ player.torso.position.y=1.17+bob+Math.sin(performance.now()*0.0017)*0.004;
+ const h=player.root.position.y;
+ player.shadow.position.set(player.root.position.x,0.035,player.root.position.z);
+ player.shadow.scale.setScalar(1+Math.min(h*0.12,0.22));
+ player.shadow.material.opacity=0.23*Math.max(0.25,1-h*0.32);
+ const fovTarget=sprinting?47:43,oldFov=camera.fov;
+ camera.fov=THREE.MathUtils.damp(camera.fov,fovTarget,5.5,dt);
+ if(Math.abs(camera.fov-oldFov)>0.01)camera.updateProjectionMatrix();
 }
 
-document.querySelectorAll('[data-jump]').forEach(button => {
-  button.addEventListener('click', () => navigateTo(button.dataset.jump));
-});
-
-// Two requested aerial drone presets.
-const aerialPresets = {
-  gate: { camera: [24, 24, 26], target: [0, 2, -25], duration: 4.8, label: 'AERIAL VIEW 1 · MAIN GATE' },
-  campus: { camera: [0, 38, -82], target: [0, 3, -155], duration: 5.6, label: 'AERIAL VIEW 2 · FULL CAMPUS' }
-};
-document.querySelectorAll('[data-aerial]').forEach(button => {
-  button.addEventListener('click', () => {
-    const preset = aerialPresets[button.dataset.aerial];
-    if (!preset) return;
-    flyToPreset(preset.camera, preset.target, preset.duration);
-    showToast(preset.label);
-  });
-});
-
-document.getElementById('enterCampus').addEventListener('click', () => {
-  toggleGates(true);
-  syncGateButton();
-  navigateWaypoint('Way To Administrative Block');
-});
-document.getElementById('resetView').addEventListener('click', () => {
-  flyToPreset(initialCamera.toArray(), initialTarget.toArray(), 3.5);
-  showToast('Main gate view restored');
-});
-
-function syncGateButton() {
-  const button = document.getElementById('toggleGates');
-  const opened = getGatesOpen();
-  button.textContent = opened ? 'GATES: OPEN · E' : 'GATES: CLOSED · E';
-  button.classList.toggle('closed', !opened);
+const cameraRaycaster=new THREE.Raycaster();
+function updateFollowCamera(dt){
+ cameraState.yaw=dampAngle(cameraState.yaw,cameraState.yawTarget,10.5,dt);
+ cameraState.pitch=THREE.MathUtils.damp(cameraState.pitch,cameraState.pitchTarget,10,dt);
+ cameraState.distance=THREE.MathUtils.damp(cameraState.distance,cameraState.distanceTarget,8,dt);
+ const target=new THREE.Vector3(player.root.position.x,player.root.position.y+1.42,player.root.position.z);
+ cameraState.target.lerp(target,1-Math.exp(-10*dt));
+ const horizontal=Math.cos(cameraState.pitch)*cameraState.distance;
+ const offset=new THREE.Vector3(
+  Math.sin(cameraState.yaw)*horizontal,
+  Math.sin(cameraState.pitch)*cameraState.distance,
+  Math.cos(cameraState.yaw)*horizontal
+ );
+ const desired=cameraState.target.clone().add(offset);
+ const rayDirection=desired.clone().sub(cameraState.target),desiredLength=rayDirection.length();
+ rayDirection.normalize();cameraRaycaster.set(cameraState.target,rayDirection);cameraRaycaster.far=desiredLength;
+ const hit=cameraRaycaster.intersectObject(campusRuntime.campusGroup,true).find(item=>item.distance>0.45);
+ if(hit)desired.copy(cameraState.target).addScaledVector(rayDirection,Math.max(2.2,hit.distance-0.22));
+ camera.position.lerp(desired,1-Math.exp(-12*dt));
+ camera.lookAt(cameraState.target);
+ const degrees=((cameraState.yaw*180/Math.PI)%360+360)%360;
+ const bearing=Math.round(degrees).toString().padStart(3,'0');
+ const direction=degrees<45||degrees>=315?'N':degrees<135?'E':degrees<225?'S':'W';
+ headingText.textContent=bearing+'° '+direction;
+ compassNeedle.style.transform='rotate('+(-cameraState.yaw)+'rad)';
 }
-document.getElementById('toggleGates').addEventListener('click', () => {
-  toggleGates();
-  syncGateButton();
-  showToast(getGatesOpen() ? 'Main gates opening' : 'Main gates closing');
-});
-syncGateButton();
-
-// Damped distance zoom: all input devices change a target distance, never the
-// camera position abruptly. The real camera distance eases toward that target.
-const ZOOM_MIN = 4;
-const ZOOM_MAX = 65;
-const ZOOM_DAMPING = 8.5;
-const zoomRange = document.getElementById('zoomRange');
-const zoomReadout = document.getElementById('zoomReadout');
-let zoomTargetDistance = camera.position.distanceTo(controls.target);
-zoomRange.min = String(ZOOM_MIN);
-zoomRange.max = String(ZOOM_MAX);
-zoomRange.value = String(Math.round(zoomTargetDistance));
-
-function setZoomTarget(distance) {
-  zoomTargetDistance = THREE.MathUtils.clamp(distance, ZOOM_MIN, ZOOM_MAX);
-  if (getIsFlying()) cancelFlyTo();
-  zoomRange.value = String(Math.round(zoomTargetDistance));
-}
-zoomRange.addEventListener('input', () => setZoomTarget(Number(zoomRange.value)));
-document.getElementById('zoomOut').addEventListener('click', () => setZoomTarget(zoomTargetDistance + 3.5));
-document.getElementById('zoomIn').addEventListener('click', () => setZoomTarget(zoomTargetDistance - 3.5));
-
-renderer.domElement.addEventListener('wheel', event => {
-  event.preventDefault();
-  setZoomTarget(zoomTargetDistance + event.deltaY * 0.035);
-}, { passive: false });
-
-function updateDampedZoom(dt) {
-  if (getIsFlying()) {
-    zoomTargetDistance = camera.position.distanceTo(controls.target);
-    return;
-  }
-  const offset = camera.position.clone().sub(controls.target);
-  const currentDistance = offset.length();
-  if (currentDistance < 1e-5) return;
-  const alpha = 1 - Math.exp(-ZOOM_DAMPING * dt);
-  // Presets may temporarily sit beyond 65m (Aerial View 2); every manual
-  // zoom target is clamped to 4–65m by setZoomTarget().
-  const nextDistance = Math.max(
-    ZOOM_MIN,
-    currentDistance + (zoomTargetDistance - currentDistance) * alpha
-  );
-  offset.multiplyScalar(nextDistance / currentDistance);
-  camera.position.copy(controls.target.clone().add(offset));
+function updateLocation(){
+ const p=player.root.position;
+ const cafeNear=Math.hypot(p.x+30,p.z+28)<22;
+ const atmNear=Math.hypot(p.x-30,p.z+88)<22;
+ const adminNear=p.z<-116;
+ const gateNear=p.z>-7;
+ locationBadge.textContent=cafeNear?'CAFETERIA-1 PLAZA'
+  :atmNear?'CAMPUS ATM & BANK'
+  :adminNear?'ADMIN BLOCK & ROUNDABOUT'
+  :gateNear?'MAIN GATE PLAZA':'CENTRAL AVENUE';
 }
 
-// Waypoint hover + click raycasting. Dragging the camera does not activate markers.
-const navRaycaster = new THREE.Raycaster();
-const navPointer = new THREE.Vector2();
-let pointerDown = null;
-let hoveredWaypoint = null;
-
-function findWaypointAt(clientX, clientY) {
-  const rect = renderer.domElement.getBoundingClientRect();
-  navPointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-  navPointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-  navRaycaster.setFromCamera(navPointer, camera);
-  return navRaycaster.intersectObjects(waypointMeshes, false)[0]?.object ?? null;
+const clock=new THREE.Clock();
+let rendered=false;
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),0.04);
+ campusRuntime.updateCampus(dt);
+ movePlayer(dt);
+ updateFollowCamera(dt);
+ updateLocation();
+ renderer.render(scene,camera);
+ if(!rendered){
+  rendered=true;loadingNode.classList.add('hide');
+  setTimeout(()=>loadingNode.remove(),550);
+ }
 }
-
-renderer.domElement.addEventListener('pointerdown', event => {
-  pointerDown = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
-});
-renderer.domElement.addEventListener('pointermove', event => {
-  if (event.pointerType === 'touch') return;
-  const hit = findWaypointAt(event.clientX, event.clientY);
-  if (hoveredWaypoint && hoveredWaypoint !== hit) {
-    hoveredWaypoint.scale.set(4.8, 2.4, 1);
-  }
-  hoveredWaypoint = hit;
-  if (hoveredWaypoint) hoveredWaypoint.scale.set(5.35, 2.68, 1);
-  renderer.domElement.style.cursor = hoveredWaypoint ? 'pointer' : 'grab';
-});
-renderer.domElement.addEventListener('pointerleave', () => {
-  if (hoveredWaypoint) hoveredWaypoint.scale.set(4.8, 2.4, 1);
-  hoveredWaypoint = null;
-  renderer.domElement.style.cursor = 'grab';
-});
-renderer.domElement.addEventListener('pointerup', event => {
-  if (!pointerDown || pointerDown.pointerId !== event.pointerId) return;
-  const moved = Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y);
-  pointerDown = null;
-  if (moved > 7) return;
-  const hit = findWaypointAt(event.clientX, event.clientY);
-  if (hit?.userData?.label) navigateWaypoint(hit.userData.label);
-});
-renderer.domElement.addEventListener('pointercancel', () => { pointerDown = null; });
-
-// Touch joystick: visible on touch/mobile layouts and combined with keyboard input.
-const joystickBase = document.getElementById('joystickBase');
-const joystickKnob = document.getElementById('joystickKnob');
-const joystickState = { x: 0, y: 0, active: false, pointerId: null };
-let joystickMaxOffset = 34;
-
-function updateJoystickFromPointer(event) {
-  const rect = joystickBase.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-  const max = Math.min(rect.width, rect.height) * 0.36;
-  const dx = event.clientX - cx;
-  const dy = event.clientY - cy;
-  const length = Math.hypot(dx, dy);
-  const scale = length > max ? max / length : 1;
-  const limitedX = dx * scale;
-  const limitedY = dy * scale;
-  joystickState.x = limitedX / max;
-  joystickState.y = limitedY / max;
-  joystickMaxOffset = max;
-  joystickKnob.style.transform = `translate(${limitedX}px,${limitedY}px)`;
+function resize(){
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 }
-function resetJoystick() {
-  joystickState.x = 0;
-  joystickState.y = 0;
-  joystickState.active = false;
-  joystickState.pointerId = null;
-  joystickKnob.style.transform = 'translate(0,0)';
-}
-joystickBase.addEventListener('pointerdown', event => {
-  event.preventDefault();
-  joystickState.active = true;
-  joystickState.pointerId = event.pointerId;
-  joystickBase.setPointerCapture(event.pointerId);
-  updateJoystickFromPointer(event);
-});
-joystickBase.addEventListener('pointermove', event => {
-  if (joystickState.active && event.pointerId === joystickState.pointerId) {
-    event.preventDefault();
-    updateJoystickFromPointer(event);
-  }
-});
-joystickBase.addEventListener('pointerup', event => {
-  if (event.pointerId === joystickState.pointerId) resetJoystick();
-});
-joystickBase.addEventListener('pointercancel', resetJoystick);
-joystickBase.addEventListener('lostpointercapture', resetJoystick);
-
-// Desktop WASD and mobile joystick share one collision-aware movement pipeline.
-const keyState = Object.create(null);
-addEventListener('keydown', event => {
-  if (event.target instanceof HTMLElement &&
-      ['INPUT', 'BUTTON', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)) return;
-  const key = event.key.toLowerCase();
-  if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key)) {
-    keyState[key] = true;
-    event.preventDefault();
-  }
-  if (key === 'e' && !event.repeat) {
-    toggleGates();
-    syncGateButton();
-    showToast(getGatesOpen() ? 'Main gates opening' : 'Main gates closing');
-  }
-  if (key === 'r' && !event.repeat) {
-    flyToPreset(initialCamera.toArray(), initialTarget.toArray(), 3.5);
-    showToast('Main gate view restored');
-  }
-});
-addEventListener('keyup', event => { keyState[event.key.toLowerCase()] = false; });
-addEventListener('blur', () => {
-  Object.keys(keyState).forEach(key => { keyState[key] = false; });
-  resetJoystick();
-});
-
-function updateWalk(dt) {
-  if (getIsFlying()) return;
-
-  const forward = new THREE.Vector3();
-  camera.getWorldDirection(forward);
-  forward.y = 0;
-  if (forward.lengthSq() < 1e-6) return;
-  forward.normalize();
-  const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0,1,0)).normalize();
-  const move = new THREE.Vector3();
-
-  if (keyState.w || keyState.arrowup) move.add(forward);
-  if (keyState.s || keyState.arrowdown) move.sub(forward);
-  if (keyState.d || keyState.arrowright) move.add(right);
-  if (keyState.a || keyState.arrowleft) move.sub(right);
-  if (joystickState.active) {
-    move.addScaledVector(right, joystickState.x);
-    move.addScaledVector(forward, -joystickState.y);
-  }
-
-  if (move.lengthSq() === 0) return;
-  move.normalize().multiplyScalar(5.2 * dt);
-  const steps = Math.max(1, Math.ceil(move.length() / 0.12));
-  const stepX = move.x / steps;
-  const stepZ = move.z / steps;
-  const startPosition = camera.position.clone();
-
-  for (let i = 0; i < steps; i++) {
-    const nextX = camera.position.clone();
-    nextX.x += stepX;
-    clampPlayerPosition(nextX);
-    camera.position.copy(nextX);
-
-    const nextZ = camera.position.clone();
-    nextZ.z += stepZ;
-    clampPlayerPosition(nextZ);
-    camera.position.copy(nextZ);
-  }
-
-  clampPlayerPosition(camera.position);
-  controls.target.add(camera.position.clone().sub(startPosition));
-}
-
-// OrbitControls can rotate/pan the camera through scene geometry. Correct the
-// camera and its target together so the view vector stays stable after collision.
-function resolveCameraCollision() {
-  const candidate = camera.position.clone();
-  clampPlayerPosition(candidate);
-  const correction = candidate.sub(camera.position);
-  if (correction.lengthSq() > 1e-8) {
-    camera.position.add(correction);
-    controls.target.add(correction);
-  }
-}
-
-function updateLocationTracker() {
-  const p = camera.position;
-  const cafeNear = Math.hypot(p.x + 30, p.z + 28) < 24;
-  const atmNear = Math.hypot(p.x - 30, p.z + 88) < 24;
-  const adminNear = p.z < -116;
-  const gateNear = p.z > -7;
-
-  locationBadge.textContent = cafeNear ? 'CAFETERIA-1 PLAZA'
-    : atmNear ? 'ATM & BANK'
-    : adminNear ? 'ADMINISTRATIVE BLOCK & ROUNDABOUT'
-    : gateNear ? 'MAIN GATE'
-    : 'CENTRAL AVENUE';
-
-  const distance = camera.position.distanceTo(controls.target);
-  zoomReadout.textContent = distance.toFixed(1) + 'm';
-  if (document.activeElement !== zoomRange) {
-    zoomRange.value = String(Math.round(zoomTargetDistance));
-  }
-}
-
-const clock = new THREE.Clock();
-let hasRendered = false;
-function animate() {
-  requestAnimationFrame(animate);
-  const deltaTime = Math.min(clock.getDelta(), 0.05);
-  updateCampus(deltaTime);
-  updateWalk(deltaTime);
-  controls.update();
-  updateDampedZoom(deltaTime);
-  resolveCameraCollision();
-  controls.update();
-  updateLocationTracker();
-  renderer.render(scene, camera);
-
-  if (!hasRendered) {
-    hasRendered = true;
-    loadingNode.classList.add('hide');
-    setTimeout(() => loadingNode.remove(), 650);
-  }
-}
-
-function resize() {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.8));
-}
-addEventListener('resize', resize);
-
-renderer.compile(scene, camera);
+addEventListener('resize',resize);
+renderer.compile(scene,camera);
 animate();
 </script>
 </body>

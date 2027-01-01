@@ -219,6 +219,31 @@ export function createMasterGLACampus() {
   });
   campusGroup.add(busGroup);
 
+  // Roadside kiosks on NH-19: low-poly stalls with awnings and readable signs.
+  const stallCounterMat = new THREE.MeshStandardMaterial({ color: 0x8a5934, roughness: 0.84 });
+  const stallPostMat = new THREE.MeshStandardMaterial({ color: 0xd7d5cd, roughness: 0.82 });
+  const addRoadsideStall = (px, pz, title, roofColor = 0x1c486f) => {
+    const stall = new THREE.Group();
+    stall.position.set(px, 0, pz);
+    const roof = new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.72 });
+    addBox(stall, 5.0, 0.18, 3.4, 0, 3.0, 0, roof);
+    addBox(stall, 4.45, 1.15, 2.8, 0, 0.8, 0, stallCounterMat);
+    [-2.15, 2.15].forEach((x) => {
+      [-1.25, 1.25].forEach((z) => addBox(stall, 0.12, 2.9, 0.12, x, 1.45, z, stallPostMat));
+    });
+    addBox(stall, 4.15, 0.12, 0.16, 0, 2.35, 1.44, stallPostMat);
+    const signTex = createSignTexture("#10242a", "#ffffff", "#e9c77b", [title], 58, 1024, 256);
+    const sign = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.6, 0.9),
+      new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.62 })
+    );
+    sign.position.set(0, 2.72, 1.54);
+    stall.add(sign);
+    campusGroup.add(stall);
+  };
+  addRoadsideStall(27, 20.5, "TEA & SNACKS", 0x176b50);
+  addRoadsideStall(-31, 20.5, "FRESH JUICE", 0x9a4a28);
+
   // Main Dual-Lane Concrete Avenue from Gate (Z = 0) to Roundabout Plaza (Z = -108)
   addBox(campusGroup, 26.0, 0.1, 114.0, 0, -0.01, -55.0, roadMat);
   for (let jx = -12; jx <= 12; jx += 3) addBox(campusGroup, 0.04, 0.105, 112.0, jx, -0.01, -55.0, jointMat);
@@ -536,14 +561,65 @@ const dome = new THREE.Mesh(new THREE.SphereGeometry(6.8, 28, 18, 0, Math.PI * 2
 dome.position.set(0, 15.3, -1.5);
 adminGroup.add(dome);
 
-// Iconic Rounded Central Entrance Archway + GLA Crest
-addBox(adminGroup, 12.5, 11.5, 4.5, 0, 5.75, 11.8, whiteConcrete);
-const archTop = new THREE.Mesh(new THREE.CylinderGeometry(6.25, 6.25, 4.5, 28, 1, false, 0, Math.PI), whiteConcrete);
-archTop.rotation.z = Math.PI / 2;
-archTop.rotation.y = Math.PI / 2;
-archTop.position.set(0, 11.5, 11.8);
-adminGroup.add(archTop);
-addBox(adminGroup, 7.6, 6.5, 0.5, 0, 3.5, 13.9, glassMat);
+// Hollow rounded central entrance arch: extruded ring with an actual walk-through opening.
+const archShape = new THREE.Shape();
+archShape.moveTo(-6.25, 0);
+archShape.lineTo(-6.25, 6.25);
+archShape.absarc(0, 6.25, 6.25, Math.PI, 0, true);
+archShape.lineTo(6.25, 0);
+archShape.lineTo(-6.25, 0);
+const archOpening = new THREE.Path();
+archOpening.moveTo(-4.2, 0);
+archOpening.lineTo(-4.2, 5.95);
+archOpening.absarc(0, 5.95, 4.2, Math.PI, 0, true);
+archOpening.lineTo(4.2, 0);
+archOpening.lineTo(-4.2, 0);
+archShape.holes.push(archOpening);
+const archGeometry = new THREE.ExtrudeGeometry(archShape, {
+  depth: 4.5,
+  bevelEnabled: true,
+  bevelSegments: 2,
+  steps: 1,
+  bevelSize: 0.08,
+  bevelThickness: 0.08
+});
+const entranceArch = new THREE.Mesh(archGeometry, whiteConcrete);
+entranceArch.position.set(0, 0, 9.55);
+entranceArch.castShadow = true;
+entranceArch.receiveShadow = true;
+adminGroup.add(entranceArch);
+
+// GLA crest medallion above the open arch.
+const crestCanvas = document.createElement("canvas");
+crestCanvas.width = 512;
+crestCanvas.height = 512;
+const crestCtx = crestCanvas.getContext("2d");
+crestCtx.clearRect(0, 0, 512, 512);
+crestCtx.fillStyle = "#0b3d73";
+crestCtx.beginPath();
+crestCtx.arc(256, 256, 218, 0, Math.PI * 2);
+crestCtx.fill();
+crestCtx.strokeStyle = "#d7b66b";
+crestCtx.lineWidth = 18;
+crestCtx.stroke();
+crestCtx.fillStyle = "#ffffff";
+crestCtx.font = "bold 142px Arial, sans-serif";
+crestCtx.textAlign = "center";
+crestCtx.textBaseline = "middle";
+crestCtx.fillText("GLA", 256, 250);
+crestCtx.font = "bold 38px Arial, sans-serif";
+crestCtx.fillText("UNIVERSITY", 256, 340);
+const crestTexture = new THREE.CanvasTexture(crestCanvas);
+crestTexture.colorSpace = THREE.SRGBColorSpace;
+const crest = new THREE.Mesh(
+  new THREE.CircleGeometry(1.28, 48),
+  new THREE.MeshStandardMaterial({ map: crestTexture, roughness: 0.42, metalness: 0.18 })
+);
+crest.position.set(0, 10.9, 14.18);
+adminGroup.add(crest);
+const crestRim = new THREE.Mesh(new THREE.TorusGeometry(1.34, 0.075, 10, 48), domeBrown);
+crestRim.position.copy(crest.position);
+adminGroup.add(crestRim);
 
 // Flagpole & Waving Indian National Flag above Central Arch!
 addBox(adminGroup, 0.14, 7.5, 0.14, 0, 19.2, 12.2, poleSteel);
@@ -554,6 +630,47 @@ indianFlag.position.set(1.75, 21.6, 12.2);
 adminGroup.add(indianFlag);
 
 campusGroup.add(adminGroup);
+
+// Rooftop parapet slots along the central administrative facade.
+const parapetSlotMat = new THREE.MeshStandardMaterial({ color: 0xd1d6dc, roughness: 0.72 });
+for (let sx = -10.5; sx <= 10.5; sx += 2.1) {
+  addBox(adminGroup, 0.72, 0.42, 0.18, sx, 15.45, -11.15, parapetSlotMat);
+}
+
+// Two parked VIP cars on the administrative plaza, outside the roundabout island.
+const createVipCar = (px, pz, paintHex) => {
+  const car = new THREE.Group();
+  const paint = new THREE.MeshStandardMaterial({ color: paintHex, roughness: 0.3, metalness: 0.55 });
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x17191d, roughness: 0.94 });
+  const trim = new THREE.MeshStandardMaterial({ color: 0xb7c0c8, roughness: 0.3, metalness: 0.75 });
+  addBox(car, 4.25, 1.05, 7.1, 0, 0.92, 0, paint);
+  addBox(car, 3.48, 1.24, 3.72, 0, 2.02, -0.12, glassMat);
+  addBox(car, 3.95, 0.16, 6.9, 0, 1.48, 0, trim);
+  [-1.82, 1.82].forEach((wx) => {
+    [-2.25, 2.25].forEach((wz) => {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.34, 20), rubber);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(wx, 0.53, wz);
+      car.add(wheel);
+    });
+  });
+  addBox(car, 0.18, 0.32, 0.5, -1.8, 1.05, 3.58, trim);
+  addBox(car, 0.18, 0.32, 0.5, 1.8, 1.05, 3.58, trim);
+  car.position.set(px, 0, pz);
+  campusGroup.add(car);
+};
+createVipCar(-15.5, -151.5, 0x202832);
+createVipCar(15.5, -151.5, 0x8e2630);
+
+// Landscaped green fields to the right of the administrative precinct.
+const rightFields = new THREE.Group();
+rightFields.position.set(62, 0, -158);
+addBox(rightFields, 58, 0.08, 76, 0, -0.01, 0, grassMat);
+const fieldRowMat = new THREE.MeshStandardMaterial({ color: 0x477b32, roughness: 0.96 });
+for (let fz = -30; fz <= 30; fz += 10) {
+  addBox(rightFields, 52, 0.06, 0.34, 0, 0.06, fz, fieldRowMat);
+}
+campusGroup.add(rightFields);
 
 // Left 5-Storey Academic Block (EC/EE Dept - Seen in Photo 3 & 6 on Left)
 const acadBlock = new THREE.Group();

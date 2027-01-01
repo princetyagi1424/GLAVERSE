@@ -170,7 +170,7 @@ controls.enablePan = true;
 controls.panSpeed = 0.48;
 controls.enableZoom = false; // Custom, damped dolly owns wheel/slider/button zoom.
 controls.minDistance = 4;
-controls.maxDistance = 65;
+controls.maxDistance = 90; // Allows the exact 81m Aerial View 2 preset; manual zoom stays capped at 65m.
 controls.minPolarAngle = 0.28;
 controls.maxPolarAngle = 1.54;
 controls.maxAzimuthAngle = Math.PI * 0.98;
@@ -275,7 +275,7 @@ const ZOOM_MAX = 65;
 const ZOOM_DAMPING = 8.5;
 const zoomRange = document.getElementById('zoomRange');
 const zoomReadout = document.getElementById('zoomReadout');
-let zoomTargetDistance = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target), ZOOM_MIN, ZOOM_MAX);
+let zoomTargetDistance = camera.position.distanceTo(controls.target);
 zoomRange.min = String(ZOOM_MIN);
 zoomRange.max = String(ZOOM_MAX);
 zoomRange.value = String(Math.round(zoomTargetDistance));
@@ -296,17 +296,18 @@ renderer.domElement.addEventListener('wheel', event => {
 
 function updateDampedZoom(dt) {
   if (getIsFlying()) {
-    zoomTargetDistance = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target), ZOOM_MIN, ZOOM_MAX);
+    zoomTargetDistance = camera.position.distanceTo(controls.target);
     return;
   }
   const offset = camera.position.clone().sub(controls.target);
   const currentDistance = offset.length();
   if (currentDistance < 1e-5) return;
   const alpha = 1 - Math.exp(-ZOOM_DAMPING * dt);
-  const nextDistance = THREE.MathUtils.clamp(
-    currentDistance + (zoomTargetDistance - currentDistance) * alpha,
+  // Presets may temporarily sit beyond 65m (Aerial View 2); every manual
+  // zoom target is clamped to 4–65m by setZoomTarget().
+  const nextDistance = Math.max(
     ZOOM_MIN,
-    ZOOM_MAX
+    currentDistance + (zoomTargetDistance - currentDistance) * alpha
   );
   offset.multiplyScalar(nextDistance / currentDistance);
   camera.position.copy(controls.target.clone().add(offset));

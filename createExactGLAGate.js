@@ -281,16 +281,8 @@ export function createExactGLAGate() {
     sbIdx++;
   }
 
-  // 10. Distant white academic/admin building through the gate
-  const distantBldg = new THREE.Group();
-  distantBldg.position.set(-4.5, 0, -95);
-  addBox(distantBldg, 36, 14, 18, 0, 7, 0, whiteConcrete);
-  addBox(distantBldg, 37, 0.8, 19, 0, 14.2, 0, trimConcrete);
-  const windowMat = new THREE.MeshStandardMaterial({ color: 0x263849, roughness: 0.2, metalness: 0.8 });
-  for (let wx = -14; wx <= 14; wx += 4) {
-    [4, 8, 11.5].forEach((wy) => addBox(distantBldg, 2.2, 1.8, 0.2, wx, wy, 9.05, windowMat));
-  }
-  gateGroup.add(distantBldg);
+  // The former placeholder building at Z=-95 was removed; the actual admin block
+  // is now provided by createCentralCampusPlaza.js at Z=-168.
 
   // 11. Layered organic tree crowns lining both sides of the campus road
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4d3726, roughness: 0.9 });

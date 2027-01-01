@@ -175,18 +175,31 @@ function createPlayableStudent(){
  addMesh(body,new THREE.BoxGeometry(0.085,0.075,0.025),shirtWhiteMat,[-0.105,1.39,-0.167],false,false);
  addMesh(body,new THREE.BoxGeometry(0.085,0.075,0.025),shirtWhiteMat,[0.105,1.39,-0.167],false,false);
 
- const shadow=addMesh(scene,new THREE.CircleGeometry(0.48,28),new THREE.MeshBasicMaterial({
-  color:0x15212a,transparent:true,opacity:0.23,depthWrite:false
+ const shadowCanvas=document.createElement('canvas');
+ shadowCanvas.width=shadowCanvas.height=128;
+ const shadowCtx=shadowCanvas.getContext('2d');
+ const shadowGradient=shadowCtx.createRadialGradient(64,64,5,64,64,62);
+ shadowGradient.addColorStop(0,'rgba(8,14,19,0.42)');
+ shadowGradient.addColorStop(0.42,'rgba(8,14,19,0.22)');
+ shadowGradient.addColorStop(1,'rgba(8,14,19,0)');
+ shadowCtx.fillStyle=shadowGradient;shadowCtx.fillRect(0,0,128,128);
+ const shadowTexture=new THREE.CanvasTexture(shadowCanvas);
+ const shadow=addMesh(scene,new THREE.CircleGeometry(0.62,40),new THREE.MeshBasicMaterial({
+  map:shadowTexture,transparent:true,opacity:0.9,depthWrite:false,toneMapped:false
  }),[0,0.035,12],false,false);
  shadow.rotation.x=-Math.PI/2;shadow.renderOrder=2;
  rootGroup.position.set(0,0,12);
  rootGroup.rotation.y=Math.PI; // Student faces the main gate (-Z).
- return {root:rootGroup,body,torso,armL,armR,legL,legR,shadow,phase:0,verticalVelocity:0,grounded:true,yaw:Math.PI};
+ const kneeL=addMesh(legL,new THREE.SphereGeometry(0.083,12,10),trouserMat,[0,-0.43,0]);
+ const kneeR=addMesh(legR,new THREE.SphereGeometry(0.083,12,10),trouserMat,[0,-0.43,0]);
+ const collar=addMesh(body,new THREE.TorusGeometry(0.105,0.025,8,18),shirtWhiteMat,[0,1.43,-0.01]);
+ collar.rotation.x=Math.PI/2;
+ return {root:rootGroup,body,torso,armL,armR,legL,legR,kneeL,kneeR,shadow,phase:0,verticalVelocity:0,grounded:true,yaw:Math.PI,breath:0,velocity:new THREE.Vector3()};
 }
 
 const player=createPlayableStudent();
 scene.add(player.root);
-const cameraState={yaw:0,yawTarget:0,pitch:0.22,pitchTarget:0.22,distance:6.5,distanceTarget:6.5,target:new THREE.Vector3(0,1.42,12)};
+const cameraState={yaw:0,yawTarget:0,pitch:THREE.MathUtils.degToRad(18),pitchTarget:THREE.MathUtils.degToRad(18),distance:6.5,distanceTarget:6.5,target:new THREE.Vector3(0,1.42,12),position:new THREE.Vector3(0,3.4,18.5)};
 const keys=Object.create(null);
 const joystick={x:0,y:0,active:false,pointerId:null};
 let touchSprint=false;
@@ -213,7 +226,7 @@ syncGateHud();
 function resetPlayer(){
  player.root.position.set(0,0,12);player.root.rotation.y=Math.PI;player.yaw=Math.PI;
  player.verticalVelocity=0;player.grounded=true;
- cameraState.yawTarget=0;cameraState.pitchTarget=0.22;cameraState.distanceTarget=6.5;
+ cameraState.yawTarget=0;cameraState.pitchTarget=THREE.MathUtils.degToRad(18);cameraState.distanceTarget=6.5;
  showToast('Player reset at Main Gate entrance');
 }
 document.getElementById('resetPlayer').addEventListener('click',resetPlayer);
@@ -239,7 +252,7 @@ renderer.domElement.addEventListener('pointermove',event=>{
  const dx=event.clientX-pointerLook.x,dy=event.clientY-pointerLook.y;
  pointerLook.x=event.clientX;pointerLook.y=event.clientY;
  cameraState.yawTarget-=dx*0.006;
- cameraState.pitchTarget=THREE.MathUtils.clamp(cameraState.pitchTarget-dy*0.004,0.07,0.78);
+ cameraState.pitchTarget=THREE.MathUtils.clamp(cameraState.pitchTarget-dy*0.0035,THREE.MathUtils.degToRad(5),THREE.MathUtils.degToRad(72));
 });
 function endLook(event){if(pointerLook&&pointerLook.id===event.pointerId)pointerLook=null;}
 renderer.domElement.addEventListener('pointerup',endLook);
@@ -247,7 +260,7 @@ renderer.domElement.addEventListener('pointercancel',endLook);
 renderer.domElement.addEventListener('lostpointercapture',()=>{pointerLook=null;});
 renderer.domElement.addEventListener('wheel',event=>{
  event.preventDefault();
- cameraState.distanceTarget=THREE.MathUtils.clamp(cameraState.distanceTarget+event.deltaY*0.006,3.5,12);
+ cameraState.distanceTarget=THREE.MathUtils.clamp(cameraState.distanceTarget+event.deltaY*0.0055,3.5,14);
 },{passive:false});
 
 // Mobile joystick is a separate control surface from camera drag.
@@ -291,6 +304,67 @@ addEventListener('blur',()=>{
  touchSprint=false;sprintButton.classList.remove('active');resetJoystick();pointerLook=null;
 });
 
+const PLAYER_RADIUS=0.43;
+const collisionBoxes=[
+ {x:-11.2,z:0,hx:1.2,hz:1.3},{x:0,z:0,hx:1.35,hz:1.3},{x:11.2,z:0,hx:1.2,hz:1.3},
+ // Left guard room and right security booth.
+ {x:-15.5,z:-3.4,hx:2.0,hz:2.1},{x:8.6,z:-3.8,hx:1.75,hz:2.0},
+ // Divider and street-light / planter bases.
+ {x:0,z:-58.5,hx:1.25,hz:51.5},
+ // Cafeteria and ATM footprints.
+ {x:-30,z:-28,hx:7.0,hz:9.0},{x:30,z:-88,hx:6.0,hz:8.0},
+ // Admin side wings and rear lobby; leave the central arch approach open.
+ {x:-21,z:-167.8,hx:9.5,hz:8.0},{x:21,z:-167.8,hx:9.5,hz:8.0},
+ {x:0,z:-180.4,hx:5.0,hz:2.6},
+ // EC/EE academic block footprint, conservative collision proxy.
+ {x:-48,z:-155,hx:9.5,hz:23.5}
+];
+function circleAabbResolve(position,box,radius){
+ const minX=box.x-box.hx,maxX=box.x+box.hx,minZ=box.z-box.hz,maxZ=box.z+box.hz;
+ const closestX=THREE.MathUtils.clamp(position.x,minX,maxX);
+ const closestZ=THREE.MathUtils.clamp(position.z,minZ,maxZ);
+ let dx=position.x-closestX,dz=position.z-closestZ;
+ const d2=dx*dx+dz*dz;
+ if(d2>=radius*radius)return false;
+ if(d2>1e-10){
+  const d=Math.sqrt(d2),push=radius-d;
+  position.x+=dx/d*push;position.z+=dz/d*push;
+ }else{
+  const left=Math.abs(position.x-minX),right=Math.abs(maxX-position.x);
+  const front=Math.abs(position.z-minZ),back=Math.abs(maxZ-position.z);
+  const m=Math.min(left,right,front,back);
+  if(m===left)position.x=minX-radius;
+  else if(m===right)position.x=maxX+radius;
+  else if(m===front)position.z=minZ-radius;
+  else position.z=maxZ+radius;
+ }
+ return true;
+}
+function circleCircleResolve(position,cx,cz,obstacleRadius,radius){
+ let dx=position.x-cx,dz=position.z-cz;
+ const min=obstacleRadius+radius,d2=dx*dx+dz*dz;
+ if(d2>=min*min)return false;
+ if(d2<1e-10){dx=1;dz=0;position.x=cx+min;return true;}
+ const d=Math.sqrt(d2),scale=min/d;
+ position.x=cx+dx*scale;position.z=cz+dz*scale;return true;
+}
+function resolvePlayerCollisions(position){
+ const before=position.clone();
+ // Resolve twice for stable corner sliding without tunnelling at normal frame rates.
+ for(let pass=0;pass<2;pass++){
+  for(const box of collisionBoxes)circleAabbResolve(position,box,PLAYER_RADIUS);
+  // Roundabout fountain/planter island.
+  circleCircleResolve(position,0,-134,9.55,PLAYER_RADIUS);
+  // Gate leaves occupy the vehicle/pedestrian lanes only while closed.
+  if(!campusRuntime.getGatesOpen()){
+   circleAabbResolve(position,{x:-5.65,z:0.42,hx:4.35,hz:0.16},PLAYER_RADIUS);
+   circleAabbResolve(position,{x:5.65,z:0.42,hx:4.35,hz:0.16},PLAYER_RADIUS);
+  }
+ }
+ position.x=THREE.MathUtils.clamp(position.x,-68+PLAYER_RADIUS,68-PLAYER_RADIUS);
+ position.z=THREE.MathUtils.clamp(position.z,-194+PLAYER_RADIUS,60-PLAYER_RADIUS);
+ return position.distanceToSquared(before)>1e-10;
+}
 function dampAngle(current,target,lambda,dt){
  const delta=Math.atan2(Math.sin(target-current),Math.cos(target-current));
  return current+delta*(1-Math.exp(-lambda*dt));
@@ -298,64 +372,94 @@ function dampAngle(current,target,lambda,dt){
 function movePlayer(dt){
  const forward=new THREE.Vector3(-Math.sin(cameraState.yaw),0,-Math.cos(cameraState.yaw));
  const right=new THREE.Vector3(Math.cos(cameraState.yaw),0,-Math.sin(cameraState.yaw));
- const move=new THREE.Vector3();
- if(keys.w||keys.arrowup)move.add(forward);
- if(keys.s||keys.arrowdown)move.sub(forward);
- if(keys.d||keys.arrowright)move.add(right);
- if(keys.a||keys.arrowleft)move.sub(right);
- if(joystick.active){move.addScaledVector(right,joystick.x);move.addScaledVector(forward,-joystick.y);}
- const moving=move.lengthSq()>0.0001;
+ const input=new THREE.Vector3();
+ if(keys.w||keys.arrowup)input.add(forward);
+ if(keys.s||keys.arrowdown)input.sub(forward);
+ if(keys.d||keys.arrowright)input.add(right);
+ if(keys.a||keys.arrowleft)input.sub(right);
+ if(joystick.active){input.addScaledVector(right,joystick.x);input.addScaledVector(forward,-joystick.y);}
+ const moving=input.lengthSq()>0.0001;
  const sprinting=(keys.shift||touchSprint)&&moving;
- if(moving){
-  move.normalize();
-  const speed=sprinting?8.0:4.35;
-  const candidateX=player.root.position.clone();candidateX.x+=move.x*speed*dt;
-  campusRuntime.clampPlayerPosition(candidateX);player.root.position.x=candidateX.x;
-  const candidateZ=player.root.position.clone();candidateZ.z+=move.z*speed*dt;
-  campusRuntime.clampPlayerPosition(candidateZ);player.root.position.z=candidateZ.z;
-  const desiredYaw=Math.atan2(move.x,move.z);
-  player.yaw=dampAngle(player.yaw,desiredYaw,13,dt);player.root.rotation.y=player.yaw;
+ const maxSpeed=sprinting?8.0:4.25;
+ if(moving)input.normalize();
+ const desiredVelocity=input.multiplyScalar(maxSpeed);
+ const accel=moving?17.0:22.0;
+ player.velocity.x=THREE.MathUtils.damp(player.velocity.x,desiredVelocity.x,accel,dt);
+ player.velocity.z=THREE.MathUtils.damp(player.velocity.z,desiredVelocity.z,accel,dt);
+
+ // Axis-separated movement gives predictable wall sliding.
+ const pos=player.root.position;
+ const candidateX=new THREE.Vector3(pos.x+player.velocity.x*dt,0,pos.z);
+ resolvePlayerCollisions(candidateX);pos.x=candidateX.x;
+ const candidateZ=new THREE.Vector3(pos.x,0,pos.z+player.velocity.z*dt);
+ resolvePlayerCollisions(candidateZ);pos.z=candidateZ.z;
+ if(!moving&&player.velocity.lengthSq()<0.006)player.velocity.set(0,0,0);
+
+ const actualSpeed=Math.hypot(player.velocity.x,player.velocity.z);
+ if(actualSpeed>0.18){
+  const direction=new THREE.Vector3(player.velocity.x,0,player.velocity.z).normalize();
+  const desiredYaw=Math.atan2(direction.x,direction.z);
+  player.yaw=dampAngle(player.yaw,desiredYaw,15,dt);
+  player.root.rotation.y=player.yaw;
  }
  if(!player.grounded){
-  player.verticalVelocity-=17.5*dt;player.root.position.y+=player.verticalVelocity*dt;
-  if(player.root.position.y<=0){player.root.position.y=0;player.verticalVelocity=0;player.grounded=true;}
+  player.verticalVelocity-=18.5*dt;pos.y+=player.verticalVelocity*dt;
+  if(pos.y<=0){pos.y=0;player.verticalVelocity=0;player.grounded=true;}
  }
- const gaitRate=sprinting?11.5:8.1;
- if(moving)player.phase+=dt*gaitRate;
- const stride=moving?Math.sin(player.phase)*(sprinting?0.58:0.4):0;
- const armStride=moving?Math.sin(player.phase)*(sprinting?0.48:0.32):0;
- player.legL.rotation.x=stride;player.legR.rotation.x=-stride;
- player.armL.rotation.x=-armStride;player.armR.rotation.x=armStride;
- const bob=player.grounded&&moving?Math.abs(Math.sin(player.phase*2))*0.028:0;
- player.torso.position.y=1.17+bob+Math.sin(performance.now()*0.0017)*0.004;
- const h=player.root.position.y;
- player.shadow.position.set(player.root.position.x,0.035,player.root.position.z);
- player.shadow.scale.setScalar(1+Math.min(h*0.12,0.22));
- player.shadow.material.opacity=0.23*Math.max(0.25,1-h*0.32);
- const fovTarget=sprinting?47:43,oldFov=camera.fov;
- camera.fov=THREE.MathUtils.damp(camera.fov,fovTarget,5.5,dt);
+ const speedBlend=THREE.MathUtils.clamp(actualSpeed/8,0,1);
+ const gaitRate=THREE.MathUtils.lerp(7.2,12.8,speedBlend);
+ if(actualSpeed>0.18)player.phase+=dt*gaitRate;
+ const gait=Math.sin(player.phase);
+ const stride=gait*THREE.MathUtils.lerp(0.08,0.68,speedBlend);
+ const armStride=-gait*THREE.MathUtils.lerp(0.06,0.52,speedBlend);
+ const airborne=!player.grounded;
+ const landingFlex=airborne?THREE.MathUtils.clamp(Math.abs(player.verticalVelocity)/7,0,0.48):0;
+ player.legL.rotation.x=stride+(airborne?0.18+landingFlex:0);
+ player.legR.rotation.x=-stride+(airborne?0.18+landingFlex:0);
+ player.armL.rotation.x=armStride-(airborne?0.22:0);
+ player.armR.rotation.x=-armStride-(airborne?0.22:0);
+ player.legL.rotation.z=airborne?-0.035:0;
+ player.legR.rotation.z=airborne?0.035:0;
+ const idle=actualSpeed<0.15&&!airborne;
+ player.breath+=dt*(idle?1.9:4.2);
+ const bob=player.grounded&&actualSpeed>0.18?Math.abs(gait)*0.035*speedBlend:0;
+ player.torso.position.y=1.17+bob+Math.sin(player.breath)*0.012;
+ player.body.scale.y=1+Math.sin(player.breath)*0.0035;
+ const height=pos.y;
+ player.shadow.position.set(pos.x,0.035,pos.z);
+ const shadowScale=1+Math.min(height*0.16,0.45);
+ player.shadow.scale.set(shadowScale,shadowScale,1);
+ player.shadow.material.opacity=0.9*Math.max(0.18,1-height*0.34);
+ const fovTarget=sprinting?68:60;
+ const oldFov=camera.fov;
+ camera.fov=THREE.MathUtils.damp(camera.fov,fovTarget,4.8,dt);
  if(Math.abs(camera.fov-oldFov)>0.01)camera.updateProjectionMatrix();
 }
 
 const cameraRaycaster=new THREE.Raycaster();
 function updateFollowCamera(dt){
- cameraState.yaw=dampAngle(cameraState.yaw,cameraState.yawTarget,10.5,dt);
- cameraState.pitch=THREE.MathUtils.damp(cameraState.pitch,cameraState.pitchTarget,10,dt);
- cameraState.distance=THREE.MathUtils.damp(cameraState.distance,cameraState.distanceTarget,8,dt);
- const target=new THREE.Vector3(player.root.position.x,player.root.position.y+1.42,player.root.position.z);
- cameraState.target.lerp(target,1-Math.exp(-10*dt));
+ cameraState.yaw=dampAngle(cameraState.yaw,cameraState.yawTarget,7.5,dt);
+ cameraState.pitch=THREE.MathUtils.damp(cameraState.pitch,cameraState.pitchTarget,7.5,dt);
+ cameraState.distance=THREE.MathUtils.damp(cameraState.distance,cameraState.distanceTarget,5.8,dt);
+ const focus=new THREE.Vector3(player.root.position.x,player.root.position.y+1.34,player.root.position.z);
+ cameraState.target.lerp(focus,1-Math.exp(-8.5*dt));
  const horizontal=Math.cos(cameraState.pitch)*cameraState.distance;
  const offset=new THREE.Vector3(
   Math.sin(cameraState.yaw)*horizontal,
-  Math.sin(cameraState.pitch)*cameraState.distance,
+  Math.sin(cameraState.pitch)*cameraState.distance+0.22,
   Math.cos(cameraState.yaw)*horizontal
  );
  const desired=cameraState.target.clone().add(offset);
- const rayDirection=desired.clone().sub(cameraState.target),desiredLength=rayDirection.length();
- rayDirection.normalize();cameraRaycaster.set(cameraState.target,rayDirection);cameraRaycaster.far=desiredLength;
- const hit=cameraRaycaster.intersectObject(campusRuntime.campusGroup,true).find(item=>item.distance>0.45);
- if(hit)desired.copy(cameraState.target).addScaledVector(rayDirection,Math.max(2.2,hit.distance-0.22));
- camera.position.lerp(desired,1-Math.exp(-12*dt));
+ const rayDirection=desired.clone().sub(cameraState.target);
+ const desiredLength=rayDirection.length();rayDirection.normalize();
+ cameraRaycaster.set(cameraState.target,rayDirection);
+ cameraRaycaster.far=desiredLength;
+ const hit=cameraRaycaster.intersectObject(campusRuntime.campusGroup,true).find(item=>item.distance>0.55);
+ if(hit)desired.copy(cameraState.target).addScaledVector(rayDirection,Math.max(1.65,hit.distance-0.32));
+ // Keep the camera above ground even when orbit pitch is at its minimum.
+ desired.y=Math.max(0.72,desired.y);
+ cameraState.position.lerp(desired,1-Math.exp(-9.0*dt));
+ camera.position.copy(cameraState.position);
  camera.lookAt(cameraState.target);
  const degrees=((cameraState.yaw*180/Math.PI)%360+360)%360;
  const bearing=Math.round(degrees).toString().padStart(3,'0');
@@ -367,11 +471,12 @@ function updateLocation(){
  const p=player.root.position;
  const cafeNear=Math.hypot(p.x+30,p.z+28)<22;
  const atmNear=Math.hypot(p.x-30,p.z+88)<22;
- const adminNear=p.z<-116;
+ const roundaboutNear=Math.hypot(p.x,p.z+134)<19;
+ const adminNear=p.z<-151;
  const gateNear=p.z>-7;
  locationBadge.textContent=cafeNear?'CAFETERIA-1 PLAZA'
-  :atmNear?'CAMPUS ATM & BANK'
-  :adminNear?'ADMIN BLOCK & ROUNDABOUT'
+  :atmNear?'ATM & BANK'
+  :roundaboutNear||adminNear?'ROUNDABOUT & ADMIN BLOCK'
   :gateNear?'MAIN GATE PLAZA':'CENTRAL AVENUE';
 }
 

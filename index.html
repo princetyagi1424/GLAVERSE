@@ -3,424 +3,663 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#c5d4d7">
-<title>GLAVERSE — GLA First Gate</title>
+<meta name="theme-color" content="#cbd7d9">
+<title>GLAVERSE — GLA University Main Gate</title>
 <style>
-:root{font-family:Inter,Arial,sans-serif;color:#eef4f2;background:#11191c}
+:root{font-family:Inter,Arial,Helvetica,sans-serif;color:#edf3f1;background:#142024}
 *{box-sizing:border-box}
-html,body,#app{margin:0;width:100%;height:100%;overflow:hidden}
-#app{position:relative;background:linear-gradient(#b7cdd0,#d8d6c8)}
-#view{position:absolute;inset:0}
-canvas{display:block;width:100%;height:100%;outline:0}
-.top{position:absolute;z-index:3;top:16px;left:18px;right:18px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
-.brand,.location{border:1px solid rgba(255,255,255,.28);background:rgba(11,22,26,.72);backdrop-filter:blur(12px);box-shadow:0 8px 30px #13232728;border-radius:10px;padding:10px 13px}
-.brand{font-size:11px;font-weight:900;letter-spacing:.16em}
-.brand span{color:#b6d6c2;font-weight:600}
-.location{font-size:9px;font-weight:800;letter-spacing:.18em;color:#d9e6e2}
-.bottom{position:absolute;z-index:3;left:18px;right:18px;bottom:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none}
-.hint{background:rgba(11,22,26,.72);border:1px solid rgba(255,255,255,.24);border-radius:10px;padding:10px 13px;color:#c3d0ce;font-size:9px;letter-spacing:.08em;line-height:1.65;backdrop-filter:blur(12px)}
-.hint strong{color:#f1f5f1}
+html,body,#app{width:100%;height:100%;margin:0;overflow:hidden}
+#app{position:relative;background:#cbd7d9}
+#viewport{position:absolute;inset:0;touch-action:none}
+canvas{display:block;width:100%;height:100%;outline:none}
+.topbar{position:absolute;top:16px;left:18px;right:18px;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}
+.brand,.place{background:rgba(13,27,31,.76);border:1px solid rgba(255,255,255,.25);box-shadow:0 8px 28px rgba(0,0,0,.18);backdrop-filter:blur(12px);border-radius:10px;padding:10px 13px}
+.brand{font-size:11px;font-weight:900;letter-spacing:.16em}.brand span{font-weight:600;color:#b7d4c7}
+.place{font-size:9px;font-weight:800;letter-spacing:.17em;color:#dbe7e3}
+.bottombar{position:absolute;z-index:4;left:18px;right:18px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none}
+.help{background:rgba(13,27,31,.76);border:1px solid rgba(255,255,255,.25);box-shadow:0 8px 28px rgba(0,0,0,.16);backdrop-filter:blur(12px);border-radius:10px;padding:10px 13px;color:#c5d1ce;font-size:9px;line-height:1.65;letter-spacing:.07em}
+.help strong{color:#fff}
 .actions{display:flex;gap:8px;pointer-events:auto}
-button{border:1px solid rgba(255,255,255,.32);background:rgba(14,29,33,.86);color:#eff6f2;border-radius:9px;padding:11px 14px;font-size:9px;font-weight:900;letter-spacing:.13em;cursor:pointer;box-shadow:0 8px 24px #10232735}
-button:hover{background:#24464a;border-color:#d8e8df}
-#loading{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:linear-gradient(160deg,#b9cfd1,#d6d2c4);color:#183236;font-size:12px;font-weight:900;letter-spacing:.18em;transition:opacity .35s}
-#loading.hidden{opacity:0;pointer-events:none}
-#loading small{display:block;text-align:center;margin-top:9px;font-weight:600;letter-spacing:.05em;color:#526765}
-#toast{position:absolute;z-index:4;left:50%;bottom:75px;transform:translateX(-50%);background:#13272be8;color:#e8f1ec;border:1px solid #ffffff35;border-radius:100px;padding:9px 14px;font-size:10px;letter-spacing:.06em;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+button{border:1px solid rgba(255,255,255,.34);background:rgba(13,27,31,.87);color:#eff5f2;border-radius:9px;padding:11px 15px;font-size:9px;font-weight:900;letter-spacing:.12em;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:background .15s,transform .15s}
+button:hover{background:#214a4b;transform:translateY(-1px)}
+button.primary{background:#174b88;border-color:#b5d4ea}
+#toast{position:absolute;z-index:6;left:50%;bottom:76px;transform:translateX(-50%);padding:9px 14px;border-radius:999px;background:#10262be8;border:1px solid #ffffff40;color:#edf4f0;font-size:10px;letter-spacing:.06em;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
-@media(max-width:600px){.top{top:10px;left:10px;right:10px}.brand{font-size:9px;padding:9px}.location{font-size:8px;padding:9px}.bottom{left:10px;right:10px;bottom:10px}.hint{font-size:8px;padding:8px}.actions{gap:5px}button{padding:10px 9px;font-size:8px}}
+#loading{position:absolute;z-index:10;inset:0;display:grid;place-content:center;text-align:center;background:linear-gradient(145deg,#c7d7d8,#e0ddd1);color:#1d3839;font-size:12px;font-weight:900;letter-spacing:.18em;transition:opacity .45s}
+#loading small{display:block;margin-top:9px;font-size:10px;font-weight:600;letter-spacing:.06em;color:#5c706c}
+#loading.hide{opacity:0;pointer-events:none}
+@media(max-width:650px){.topbar{top:10px;left:10px;right:10px}.brand{font-size:9px;padding:9px}.place{font-size:8px;padding:9px}.bottombar{left:10px;right:10px;bottom:10px}.help{font-size:8px;padding:8px}.actions{gap:5px}button{font-size:8px;padding:10px 9px}}
 </style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
 </head>
 <body>
 <div id="app">
-  <div id="view" aria-label="3D reconstruction of GLA University's first entrance gate"></div>
-  <div class="top"><div class="brand">GLAVERSE <span>/ FIRST GATE</span></div><div class="location">GLA UNIVERSITY · MATHURA</div></div>
-  <div class="bottom">
-    <div class="hint"><strong>DRAG</strong> ROTATE VIEW &nbsp;·&nbsp; <strong>SCROLL</strong> ZOOM<br><strong>W A S D</strong> OR ARROW KEYS · MOVE CAMERA</div>
-    <div class="actions"><button id="gateToggle">CLOSE GATE</button><button id="reset">RESET VIEW</button></div>
-  </div>
-  <div id="toast" role="status"></div>
-  <div id="loading">BUILDING GLA FIRST GATE<small>Loading detailed 3D architecture…</small></div>
+  <div id="viewport" aria-label="Interactive three dimensional reconstruction of GLA University's main entrance gate"></div>
+  <header class="topbar">
+    <div class="brand">GLAVERSE <span>/ MAIN GATE</span></div>
+    <div class="place">GLA UNIVERSITY · MATHURA</div>
+  </header>
+  <footer class="bottombar">
+    <div class="help"><strong>DRAG</strong> LOOK AROUND &nbsp;·&nbsp; <strong>SCROLL</strong> ZOOM<br><strong>W A S D</strong> WALK &nbsp;·&nbsp; <strong>R</strong> RESET CAMERA</div>
+    <div class="actions"><button id="enterCampus" class="primary">ENTER CAMPUS</button><button id="resetView">RESET VIEW</button></div>
+  </footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="loading">RECONSTRUCTING GLA MAIN GATE<small>Loading architectural geometry, surfaces and daylight…</small></div>
 </div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 
-const host=document.getElementById('view');
-const loading=document.getElementById('loading');
-const toastEl=document.getElementById('toast');
+const root=document.getElementById('viewport');
+const toastNode=document.getElementById('toast');
+const loadingNode=document.getElementById('loading');
+
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0xc8dadd);
-scene.fog=new THREE.Fog(0xc8dadd,42,100);
+scene.background=new THREE.Color(0xcbd8da);
+scene.fog=new THREE.Fog(0xcbd8da,54,125);
 
-const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,180);
-camera.position.set(5.8,8.4,28.5);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,220);
+camera.position.set(0,7.0,25.5);
+
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.05;
-host.appendChild(renderer.domElement);
+renderer.toneMappingExposure=1.12;
+renderer.physicallyCorrectLights=true;
+root.appendChild(renderer.domElement);
 
 const controls=new OrbitControls(camera,renderer.domElement);
-controls.target.set(0,4.2,0);
+controls.target.set(0,5.1,0);
 controls.enableDamping=true;
-controls.dampingFactor=.055;
-controls.minDistance=12;
-controls.maxDistance=48;
-controls.minPolarAngle=.62;
-controls.maxPolarAngle=1.48;
-controls.maxAzimuthAngle=1.15;
-controls.minAzimuthAngle=-1.15;
+controls.dampingFactor=.065;
 controls.enablePan=true;
 controls.panSpeed=.55;
+controls.minDistance=7.5;
+controls.maxDistance=53;
+controls.minPolarAngle=.48;
+controls.maxPolarAngle=1.48;
+controls.maxAzimuthAngle=1.35;
+controls.minAzimuthAngle=-1.35;
+controls.screenSpacePanning=false;
 
-scene.add(new THREE.HemisphereLight(0xe5f2f4,0x797264,2.0));
-const sun=new THREE.DirectionalLight(0xfff1d8,3.1);
-sun.position.set(-16,24,18);
+scene.add(new THREE.HemisphereLight(0xf4f7f5,0x6e6b60,2.05));
+const sun=new THREE.DirectionalLight(0xfff3df,3.15);
+sun.position.set(-19,29,24);
 sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-30;sun.shadow.camera.right=30;
-sun.shadow.camera.top=25;sun.shadow.camera.bottom=-18;
-sun.shadow.bias=-.00022;
-sun.shadow.normalBias=.025;
+sun.shadow.camera.left=-34;sun.shadow.camera.right=34;
+sun.shadow.camera.top=25;sun.shadow.camera.bottom=-21;
+sun.shadow.camera.near=.5;sun.shadow.camera.far=95;
+sun.shadow.bias=-.00018;sun.shadow.normalBias=.028;
 scene.add(sun);
-const fill=new THREE.DirectionalLight(0xc4e0e7,.8);
-fill.position.set(18,10,-12);scene.add(fill);
+const skyFill=new THREE.DirectionalLight(0xd7ebf1,.92);
+skyFill.position.set(18,13,-22);scene.add(skyFill);
+const frontFill=new THREE.DirectionalLight(0xffffff,.42);
+frontFill.position.set(0,8,22);scene.add(frontFill);
 
-const mat=(color,roughness=.86,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const concrete=mat(0xe5e2d8,.94);
-const concreteBright=mat(0xf0eee5,.91);
-const concreteShade=mat(0xc7c7be,.95);
-const concreteSide=mat(0xb7b9b1,.96);
-const charcoal=mat(0x303b3e,.92);
-const stone=mat(0x434b4d,.92);
-const blueMetal=mat(0x183a4a,.58,.58);
-const blueEdge=mat(0x274e5c,.5,.62);
-const teal=mat(0x08756d,.48,.15);
-const tealDark=mat(0x07534f,.68,.12);
-const cream=mat(0xe5e0d1,.88);
-const glass=mat(0x7c9a9c,.35,.12);
-const black=mat(0x1d282b,.55,.4);
-const asphalt=mat(0x555e5d,1,0);
-const paving=mat(0xbdbdb2,.98,0);
-const green1=mat(0x254c38,.98);
-const green2=mat(0x376346,.98);
-const green3=mat(0x4e7654,.98);
-const bark=mat(0x65533e,1);
-
-function box(parent,w,h,d,material,x,y,z,opts={}){
-  const g=new THREE.BoxGeometry(w,h,d,opts.segW||1,opts.segH||1,opts.segD||1);
-  const m=new THREE.Mesh(g,material);
-  m.position.set(x,y,z);
-  m.castShadow=opts.cast!==false;
-  m.receiveShadow=opts.receive!==false;
-  parent.add(m);
-  return m;
+const mat=(color,roughness=.84,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+function noiseTexture(base='#d5d2c9',contrast=18,seed=8,repeat=1){
+  const c=document.createElement('canvas');c.width=512;c.height=512;
+  const ctx=c.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);
+  let s=seed>>>0;
+  const rand=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
+  const image=ctx.createImageData(512,512);
+  const hex=base.replace('#','');
+  const br=parseInt(hex.slice(0,2),16),bg=parseInt(hex.slice(2,4),16),bb=parseInt(hex.slice(4,6),16);
+  for(let i=0;i<image.data.length;i+=4){
+    const v=(rand()-.5)*contrast;
+    image.data[i]=Math.max(0,Math.min(255,br+v));
+    image.data[i+1]=Math.max(0,Math.min(255,bg+v));
+    image.data[i+2]=Math.max(0,Math.min(255,bb+v));
+    image.data[i+3]=255;
+  }
+  ctx.putImageData(image,0,0);
+  for(let i=0;i<1700;i++){
+    const x=rand()*512,y=rand()*512,r=.25+rand()*1.35;
+    ctx.fillStyle=rand()>.5?'rgba(255,255,255,.13)':'rgba(35,35,32,.10)';
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  }
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeat,repeat);t.colorSpace=THREE.SRGBColorSpace;
+  return t;
 }
-function cylinder(parent,rt,rb,h,material,x,y,z,segments=16){
-  const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);
+function grayscaleBump(seed=19){
+  const c=document.createElement('canvas');c.width=256;c.height=256;
+  const ctx=c.getContext('2d');const id=ctx.createImageData(256,256);let s=seed>>>0;
+  for(let i=0;i<id.data.length;i+=4){s=(s*1664525+1013904223)>>>0;const v=115+(s%100);id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255;}
+  ctx.putImageData(id,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);return t;
+}
+const concreteMap=noiseTexture('#e5e3dc',22,17,2);
+const concreteBump=grayscaleBump(21);
+const concrete=new THREE.MeshStandardMaterial({color:0xffffff,map:concreteMap,bumpMap:concreteBump,bumpScale:.055,roughness:.94});
+const concreteWhite=mat(0xf2f0e9,.9);
+const concreteEdge=mat(0xd1d0c8,.92);
+const shadowConcrete=mat(0xbfc1bb,.96);
+const graniteMap=noiseTexture('#34383a',65,73,2);
+const graniteBump=grayscaleBump(52);
+const granite=new THREE.MeshStandardMaterial({color:0xffffff,map:graniteMap,bumpMap:graniteBump,bumpScale:.10,roughness:.88});
+const graniteTiles=[0x34383a,0x414547,0x292e30,0x4a4c4b,0x383d3f].map(c=>mat(c,.92));
+const iron=mat(0x12364a,.46,.72);
+const ironEdge=mat(0x234f65,.42,.78);
+const ironBright=mat(0x416b7d,.38,.7);
+const teal=mat(0x078b80,.43,.22);
+const tealDark=mat(0x075a55,.58,.16);
+const glass=new THREE.MeshPhysicalMaterial({color:0x729499,roughness:.16,metalness:.28,transparent:true,opacity:.64,side:THREE.DoubleSide});
+const asphalt=new THREE.MeshStandardMaterial({color:0x6a6d69,map:noiseTexture('#686b67',26,62,4),bumpMap:concreteBump,bumpScale:.10,roughness:1});
+const paving=new THREE.MeshStandardMaterial({color:0xffffff,map:noiseTexture('#c9c8bf',20,41,3),bumpMap:concreteBump,bumpScale:.055,roughness:.98});
+const leafMaterials=[0x284e35,0x315c3d,0x3c6944,0x476f49,0x547d50,0x254631].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
+const bark=mat(0x544431,.97);
+const black=mat(0x222729,.82);
+const navy=mat(0x182e43,.88);
+const skin=mat(0x98745b,.85);
+const shirt=mat(0xe1ded2,.93);
+const shirtKhaki=mat(0xc9c2a9,.93);
+
+function addBox(parent,w,h,d,material,x,y,z,opts={}){
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d,opts.sw||1,opts.sh||1,opts.sd||1),material);
+  mesh.position.set(x,y,z);mesh.castShadow=opts.cast!==false;mesh.receiveShadow=opts.receive!==false;
+  parent.add(mesh);return mesh;
+}
+function addCylinder(parent,rTop,rBottom,height,material,x,y,z,segments=16){
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBottom,height,segments),material);
   m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
-function chamferedPier(parent,w,h,d,material,x,baseY,z){
-  const c=.12,s=new THREE.Shape();
-  s.moveTo(-w/2+c,0);s.lineTo(w/2-c,0);s.lineTo(w/2,c);
-  s.lineTo(w/2,h-c);s.lineTo(w/2-c,h);s.lineTo(-w/2+c,h);
-  s.lineTo(-w/2,h-c);s.lineTo(-w/2,c);s.closePath();
-  const geo=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.045,bevelThickness:.045,curveSegments:2});
-  geo.computeVertexNormals();
-  const mesh=new THREE.Mesh(geo,material);
-  mesh.position.set(x,baseY,z-d/2);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);
-  return mesh;
+function addTube(parent,points,radius,material,segments=12){
+  const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+  const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(12,points.length*5),radius,segments,false),material);
+  mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
 }
-function makeNoiseTexture(){
-  const c=document.createElement('canvas');c.width=256;c.height=256;
-  const ctx=c.getContext('2d');const im=ctx.createImageData(256,256);
-  let seed=417;
-  for(let i=0;i<im.data.length;i+=4){seed=(seed*1664525+1013904223)>>>0;const v=180+(seed%65);im.data[i]=v;im.data[i+1]=v;im.data[i+2]=v;im.data[i+3]=255;}
-  ctx.putImageData(im,0,0);
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);t.colorSpace=THREE.NoColorSpace;return t;
-}
-const noise=makeNoiseTexture();
-const plaster=new THREE.MeshStandardMaterial({color:0xe8e4d9,roughness:.96,bumpMap:noise,bumpScale:.035});
-const roadMat=new THREE.MeshStandardMaterial({color:0x626867,roughness:1,bumpMap:noise,bumpScale:.07});
-const stoneMat=new THREE.MeshStandardMaterial({color:0x454c4d,roughness:.94,bumpMap:noise,bumpScale:.055});
-
-function makeSignTexture(){
-  const c=document.createElement('canvas');c.width=2048;c.height=300;
-  const ctx=c.getContext('2d');
-  ctx.clearRect(0,0,c.width,c.height);
-  ctx.font='700 190px Arial, Helvetica, sans-serif';
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillStyle='#174b88';ctx.shadowColor='#0b2547';ctx.shadowBlur=2;ctx.shadowOffsetY=2;
-  ctx.fillText('GLA UNIVERSITY',1024,156);
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
-}
-function addTree(x,z,scale=1){
-  const group=new THREE.Group();group.position.set(x,0,z);group.scale.setScalar(scale);scene.add(group);
-  cylinder(group,.16,.24,3.7,bark,0,1.85,0,9);
-  const crowns=[[-.75,3.8,.1,1.5], [.55,4.1,-.15,1.7],[0,4.8,.15,1.55],[-.15,5.4,-.1,1.15],[1,3.7,.25,1.1]];
-  crowns.forEach((p,i)=>{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(p[3],2),[green1,green2,green3][i%3]);m.position.set(p[0],p[1],p[2]);m.scale.set(1,.85,1);m.castShadow=true;m.receiveShadow=true;group.add(m);});
-}
-function addTileLines(x,z,w,h){
-  // Fine recessed grout lines on the dark-stone support cladding.
-  for(let y=.32;y<h;y+=.36){
-    box(scene,w,.018,.026,charcoal,x,.16+y,z+.025,{cast:false});
+function addTileCladding(group,width,height,depth){
+  const rows=5,cols=2,gap=.035,tw=(width-gap*(cols+1))/cols,th=(height-gap*(rows+1))/rows;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const x=-width/2+gap+tw/2+c*(tw+gap),y=gap+th/2+r*(th+gap);
+    addBox(group,tw,th,depth,graniteTiles[(r*3+c*2)%graniteTiles.length],x,y,depth/2+.025);
   }
-  for(let xx=-w/2+.26;xx<w/2;xx+=.48){
-    for(let y=.18;y<h;y+=.72){
-      box(scene,.014,.34,.025,charcoal,x+xx,y+.17,z+.03,{cast:false});
+  // Granite cap edge, lower plinth and subtle vertical edge returns.
+  addBox(group,width+.09,.10,depth+.11,granite,-0.0,height+.045,0);
+  addBox(group,width+.16,.12,depth+.16,shadowConcrete,0,.03,0);
+}
+function makePillar(x,lean,center=false){
+  const group=new THREE.Group();group.position.set(x,0,0);group.rotation.z=lean;scene.add(group);
+  const width=center?1.78:1.38,depth=center?1.7:1.48,total=6.95,clad=2.45;
+  addBox(group,width,total-clad,depth,concrete,0,clad+(total-clad)/2,0);
+  addTileCladding(group,width,clad,depth);
+  // Broad moulded capital under the beam and a foot course.
+  addBox(group,width+.34,.22,depth+.28,concreteWhite,0,total-.04,0);
+  addBox(group,width+.2,.10,depth+.18,concreteEdge,0,total-.19,0);
+  addBox(group,width+.28,.12,depth+.2,concreteWhite,0,.17,0);
+  // Front edge reveals and fine vertical reveal grooves.
+  addBox(group,.035,total-clad-.25,.018,concreteEdge,-width/2+.10,clad+(total-clad)/2,depth/2+.018,{cast:false});
+  addBox(group,.035,total-clad-.25,.018,concreteWhite,width/2-.10,clad+(total-clad)/2,depth/2+.018,{cast:false});
+  return group;
+}
+
+// Pale overcast sky backdrop and subtle horizon, keeping attention on the gate.
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(115,40,24),new THREE.MeshBasicMaterial({color:0xd2dfe0,side:THREE.BackSide}));
+skyDome.position.y=22;scene.add(skyDome);
+
+// Ground plane and real-looking slab joints across the foreground apron.
+addBox(scene,110,.32,105,paving,0,-.19,-9,{cast:false});
+addBox(scene,19,.08,56,asphalt,0,.015,-15,{cast:false});
+addBox(scene,48,.07,26,paving,0,.045,16,{cast:false});
+const jointMat=mat(0x9d9d93,.99);
+for(let x=-23;x<=23;x+=4.8){
+  addBox(scene,.018,.012,26,jointMat,x,.087,16,{cast:false});
+}
+for(let z=4;z<=28;z+=4.35){
+  addBox(scene,48,.012,.018,jointMat,0,.088,z,{cast:false});
+}
+// Hairline expansion joints and a few uneven concrete saw cuts.
+for(let i=0;i<9;i++){
+  const x=-21+i*5.15;
+  const line=addBox(scene,.012,.009,15,jointMat,x,.09,18,{cast:false});
+  line.rotation.y=(i%2?-.035:.025);
+}
+addBox(scene,48,.14,.32,concreteWhite,0,.09,2.9);
+addBox(scene,.28,.18,19,concreteWhite,-24,.1,14);
+addBox(scene,.28,.18,19,concreteWhite,24,.1,14);
+
+// Dense mature trees behind both wings of the actual gate.
+function addTree(x,z,scale=1,seed=4){
+  let s=seed>>>0;const rand=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
+  const group=new THREE.Group();group.position.set(x,0,z);group.scale.setScalar(scale);scene.add(group);
+  addCylinder(group,.27,.39,4.7,bark,0,2.35,0,12);
+  for(let i=0;i<6;i++){
+    const angle=i*Math.PI/3+.2;
+    const start=new THREE.Vector3(0,2.6,0);
+    const end=new THREE.Vector3(Math.cos(angle)*(.85+rand()*.5),4.1+rand()*1.0,Math.sin(angle)*(.8+rand()*.5));
+    const mid=start.clone().lerp(end,.55);mid.y+=.3;
+    const branch=new THREE.Mesh(new THREE.CylinderGeometry(.055,.15,start.distanceTo(end),8),bark);
+    branch.position.copy(start.clone().add(end).multiplyScalar(.5));branch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.clone().sub(start).normalize());branch.castShadow=true;group.add(branch);
+    for(let j=0;j<3;j++){
+      const size=.85+rand()*.65;
+      const crown=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),leafMaterials[Math.floor(rand()*leafMaterials.length)]);
+      crown.position.set(end.x+(rand()-.5)*1.4,end.y+(rand()-.5)*1.0,end.z+(rand()-.5)*1.4);
+      crown.scale.set(size,size*(.72+rand()*.22),size*.92);crown.castShadow=true;crown.receiveShadow=true;group.add(crown);
     }
   }
-}
-function makeGateLeaf(name,hingeX,side){
-  const pivot=new THREE.Group();pivot.position.set(hingeX,.24,1.02);scene.add(pivot);
-  const leaf=new THREE.Group();pivot.add(leaf);
-  const width=4.75,height=2.72,center=side==='left'?-width/2:width/2;
-  const x0=center;
-  // Heavy perimeter rails.
-  box(leaf,width,.13,.14,blueEdge,x0,height-.08,0);
-  box(leaf,width,.13,.14,blueEdge,x0,.08,0);
-  box(leaf,.13,height,.14,blueEdge,side==='left'?-width+.065:.065,height/2,0);
-  box(leaf,.14,height,.14,blueEdge,side==='left'?.065:width-.065,height/2,0);
-  const minX=side==='left'?-width+.23:.23,maxX=side==='left'?.0:width-.23;
-  const span=maxX-minX;
-  for(let x=minX+.18;x<maxX;x+=.32){
-    cylinder(leaf,.028,.028,height-.22,blueMetal,x,height/2,0,8);
-    const fin=cylinder(leaf,.064,.022,.15,blueEdge,x,height-.005,0,8);fin.position.y=height+.005;
-    const sphere=new THREE.Mesh(new THREE.SphereGeometry(.048,8,6),blueEdge);sphere.position.set(x,height+.085,0);leaf.add(sphere);
+  for(let i=0;i<12;i++){
+    const size=.75+rand()*.8;
+    const crown=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),leafMaterials[Math.floor(rand()*leafMaterials.length)]);
+    crown.position.set((rand()-.5)*3.9,4.0+rand()*2.1,(rand()-.5)*3.6);
+    crown.scale.set(size,size*.82,size);crown.castShadow=true;crown.receiveShadow=true;group.add(crown);
   }
-  box(leaf,span,.075,.17,blueEdge,(minX+maxX)/2,height*.37,0);
-  box(leaf,span,.075,.17,blueEdge,(minX+maxX)/2,height*.68,0);
-  // Repeating small scroll motifs, made of iron rings and curled bars.
-  for(let x=minX+.52;x<maxX-.15;x+=.76){
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(.17,.022,6,18),blueEdge);
-    ring.position.set(x,height*.52,.02);ring.castShadow=true;leaf.add(ring);
-    const bead=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),blueEdge);
-    bead.position.set(x,height*.52,.03);leaf.add(bead);
+}
+[[-17,-9,1.14,4],[-21,-14,1.28,8],[-15,-19,1.05,12],[-11,-14,.92,21],[-18,-2,.85,25],
+ [16,-10,1.18,7],[21,-15,1.24,17],[15,-19,1.12,22],[11,-14,.96,31],[19,-3,.9,36],
+ [-24,-24,.92,44],[24,-24,.98,53]].forEach(v=>addTree(...v));
+
+// Hedges and ground planting behind the gate wings.
+function shrub(x,z,s=1){
+  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);
+  for(let i=0;i<9;i++){
+    const m=new THREE.Mesh(new THREE.SphereGeometry(.5,14,11),leafMaterials[i%leafMaterials.length]);
+    m.position.set((Math.random()-.5)*1.5,.4+Math.random()*.45,(Math.random()-.5)*.9);
+    m.scale.set(.82,.72,.8);m.castShadow=true;g.add(m);
   }
-  const hingeMat=mat(0x101f26,.45,.72);
-  for(const y of [.38,1.35,2.28]){
-    const h=cylinder(pivot,.085,.085,.22,hingeMat,0,y,0,10);h.rotation.z=Math.PI/2;
+}
+for(let x=-22;x<=-12;x+=2.3)shrub(x,-3,.85);
+for(let x=12;x<=22;x+=2.3)shrub(x,-3,.85);
+
+// Small distant campus block, seen only through the portal openings in the photograph.
+const distant=new THREE.Group();distant.position.set(0,0,-29);scene.add(distant);
+addBox(distant,15,4.4,1.4,concreteWhite,0,2.2,0);
+addBox(distant,15.4,.24,1.65,concreteEdge,0,4.48,0);
+const windowMat=mat(0x66858d,.32,.25);
+for(let x=-6.2;x<=6.3;x+=2.05){
+  addBox(distant,1.08,1.18,.055,windowMat,x,2.7,.74);
+  addBox(distant,1.17,.07,.09,concreteWhite,x,2.7, .80);
+  addBox(distant,.06,1.25,.09,concreteWhite,x,.0+2.7,.80);
+}
+addBox(distant,2.0,2.35,.12,glass,0,1.35,.78);
+
+// The monument has a broad straight beam, layered cornice and shallow pitched top edge.
+// Fascia face is a little forward of the portal so extruded lettering casts a real shadow.
+const beamWidth=23.8;
+const beamDepth=1.72;
+const beamBottom=7.02;
+const beamTop=9.35;
+addBox(scene,beamWidth,beamTop-beamBottom,beamDepth,concrete,0,(beamTop+beamBottom)/2,0);
+addBox(scene,beamWidth+.48,.18,beamDepth+.28,concreteWhite,0,9.38,0);
+addBox(scene,beamWidth+.72,.16,beamDepth+.42,concreteEdge,0,9.51,0);
+addBox(scene,beamWidth+.86,.13,beamDepth+.54,concreteWhite,0,9.63,0);
+addBox(scene,beamWidth+.25,.11,beamDepth+.18,concreteWhite,0,7.03,0);
+addBox(scene,beamWidth+.43,.12,beamDepth+.29,concreteEdge,0,7.12,0);
+// Thin horizontal moulding lines on the front of the upper sign fascia.
+addBox(scene,beamWidth-.4,.035,.04,concreteEdge,0,9.04,.89,{cast:false});
+addBox(scene,beamWidth-.45,.028,.04,concreteWhite,0,7.23,.89,{cast:false});
+addBox(scene,beamWidth-.8,.025,.025,shadowConcrete,0,8.91,.89,{cast:false});
+// Bevelled cornice ends; wedge shapes provide the photograph's slight angled roof returns.
+function wedge(points,depth,material,z){
+  const shape=new THREE.Shape();shape.moveTo(points[0][0],points[0][1]);
+  for(let i=1;i<points.length;i++)shape.lineTo(points[i][0],points[i][1]);
+  shape.closePath();
+  const geo=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSegments:2,bevelSize:.025,bevelThickness:.025});
+  const mesh=new THREE.Mesh(geo,material);mesh.position.z=z-depth/2;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;
+}
+wedge([[-12.2,9.34],[-11.5,9.34],[-11.9,9.77],[-12.25,9.72]],1.9,concreteWhite,0);
+wedge([[12.2,9.34],[11.5,9.34],[11.9,9.77],[12.25,9.72]],1.9,concreteWhite,0);
+
+// Three load-bearing pillars. Outer piers lean slightly as in the entrance photograph.
+makePillar(-10.95,-.105,false);
+makePillar(0,0,true);
+makePillar(10.95,.105,false);
+
+// Angular shoulders below the beam: sculpted concrete transitions framing the two bays.
+function shoulder(side){
+  const pts=side==='left'
+   ? [[-11.0,7.18],[-10.0,6.45],[-8.7,6.45],[-7.75,7.08],[-1.05,7.08],[-1.05,7.32],[-11.0,7.32]]
+   : [[11.0,7.18],[10.0,6.45],[8.7,6.45],[7.75,7.08],[1.05,7.08],[1.05,7.32],[11.0,7.32]];
+  wedge(pts,1.78,concreteWhite,0);
+  // fine darkened line at the soffit edge to show depth.
+  const edge=pts.map(p=>[p[0],p[1]-.045]);
+  for(let i=0;i<edge.length-1;i++){
+    const a=edge[i],b=edge[i+1];
+    const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const bar=addBox(scene,len,.018,.018,concreteEdge,(a[0]+b[0])/2,(a[1]+b[1])/2,.91,{cast:false});
+    bar.rotation.z=Math.atan2(b[1]-a[1],b[0]-a[0]);
   }
-  return {pivot,leaf,side};
+}
+shoulder('left');shoulder('right');
+
+// Outer white diagonal struts behind the face plane and their short cross braces.
+function diagonalBeam(x1,y1,x2,y2,width,depth,material,z){
+  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
+  const m=addBox(scene,width,len,depth,material,(x1+x2)/2,(y1+y2)/2,z);
+  m.rotation.z=-Math.atan2(dx,dy);return m;
+}
+diagonalBeam(-10.55,3.4,-9.95,6.45,.72,.62,concreteWhite,-.30);
+diagonalBeam(10.55,3.4,9.95,6.45,.72,.62,concreteWhite,-.30);
+diagonalBeam(-10.15,5.0,-8.35,4.3,.34,.34,concreteWhite,-.30);
+diagonalBeam(10.15,5.0,8.35,4.3,.34,.34,concreteWhite,-.30);
+
+// Side return faces make each leaning support substantial instead of a paper-thin plane.
+addBox(scene,.72,3.1,.68,concreteEdge,-10.6,4.85,-.48).rotation.z=-.105;
+addBox(scene,.72,3.1,.68,concreteEdge,10.6,4.85,-.48).rotation.z=.105;
+
+// Raised blue metal university letters, physically extruded from the fascia.
+const letterMat=new THREE.MeshStandardMaterial({color:0x164a9b,metalness:.72,roughness:.27});
+const letterFallback=document.createElement('canvas');letterFallback.width=1600;letterFallback.height=170;
+const fctx=letterFallback.getContext('2d');fctx.font='bold 125px Arial';fctx.textAlign='center';fctx.textBaseline='middle';fctx.fillStyle='#164a9b';fctx.fillText('GLA UNIVERSITY',800,89);
+const fallbackTex=new THREE.CanvasTexture(letterFallback);fallbackTex.colorSpace=THREE.SRGBColorSpace;
+const fallbackSign=new THREE.Mesh(new THREE.PlaneGeometry(10.8,1.17),new THREE.MeshBasicMaterial({map:fallbackTex,transparent:true,side:THREE.DoubleSide}));
+fallbackSign.position.set(0,8.18,.91);scene.add(fallbackSign);
+new FontLoader().load('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/fonts/helvetiker_bold.typeface.json',font=>{
+  const textGeo=new TextGeometry('GLA UNIVERSITY',{font,size:1.02,depth:.105,curveSegments:16,bevelEnabled:true,bevelThickness:.025,bevelSize:.018,bevelSegments:4});
+  textGeo.computeBoundingBox();const bb=textGeo.boundingBox;
+  textGeo.translate(-(bb.max.x-bb.min.x)/2,-(bb.max.y-bb.min.y)/2,0);
+  const textMesh=new THREE.Mesh(textGeo,letterMat);textMesh.position.set(0,8.18,.99);textMesh.castShadow=true;textMesh.receiveShadow=true;scene.add(textMesh);
+  fallbackSign.visible=false;
+},undefined,()=>{});
+
+// Tiny wall lights/floodlights above the fascia, as present in the source photograph.
+const lampMetal=mat(0x4a5353,.45,.6),lampGlass=mat(0xfff4d6,.2,.1);
+for(const x of [-7.2,-2.5,2.5,7.2]){
+  const mount=addBox(scene,.26,.12,.34,lampMetal,x,9.82,-.02);
+  mount.rotation.x=-.16;
+  const light=addBox(scene,.18,.06,.19,lampGlass,x,9.78,.05,{cast:false});
+  light.rotation.x=-.16;
 }
 
-// Ground plane: the gate is the subject; no other campus buildings/areas are modelled.
-box(scene,100,.2,85,paving,0,-.12,-10,{cast:false});
-box(scene,17,.035,58,roadMat,0,.006,-18,{cast:false});
-box(scene,46,.04,17,paving,0,.02,15,{cast:false});
-const apronLine=mat(0x8b8c82,.98);
-for(let x=-21;x<=21;x+=5.25)box(scene,.025,.012,17,apronLine,x,.046,15,{cast:false});
-for(let z=8;z<=22;z+=4)box(scene,46,.012,.025,apronLine,0,.047,z,{cast:false});
-// Slight raised kerb strips along the back edge of the concrete apron.
-box(scene,46,.16,.28,concreteBright,0,.1,6.4);
-box(scene,.25,.16,15,concreteBright,-22.8,.1,13.7);
-box(scene,.25,.16,15,concreteBright,22.8,.1,13.7);
-
-// Trees remain in the distance behind the entrance, as seen through the gate openings.
-[[-18,-21,.9],[-14,-23,1.1],[-10,-22,.88],[10,-23,.9],[15,-22,1.05],[19,-20,.85],[-20,-8,.8],[20,-8,.8]].forEach(p=>addTree(...p));
-
-// Main gateway: broad, straight, white horizontal fascia with two large open bays.
-const gateWidth=28.8;
-const fasciaY=6.55;
-box(scene,gateWidth,1.8,2.2,plaster,0,fasciaY,0);
-box(scene,gateWidth+.5,.19,2.55,concreteBright,0,7.55,0);
-box(scene,gateWidth+.28,.11,2.42,concreteShade,0,7.39,0);
-box(scene,gateWidth+.15,.12,2.32,concreteBright,0,5.62,0);
-box(scene,gateWidth+.65,.12,2.65,concreteShade,0,7.69,0);
-// Fine front edge courses under the sign fascia.
-box(scene,gateWidth,.055,2.27,concreteBright,0,7.39,0);
-box(scene,gateWidth,.075,2.25,concreteShade,0,5.66,0);
-
-// Three principal square structural supports, set into the gate beam.
-const pierX=[-13.05,.55,13.05];
-pierX.forEach((x,i)=>{
-  chamferedPier(scene,i===1?2.0:1.72,5.72,2.35,plaster,x,.16,0);
-  box(scene,(i===1?2.16:1.9),.25,2.55,concreteBright,x,.23,0);
-  box(scene,(i===1?2.12:1.86),.12,2.48,concreteShade,x,.42,0);
-  box(scene,(i===1?2.14:1.88),.19,2.5,concreteBright,x,5.74,0);
-  box(scene,(i===1?2.22:1.96),.12,2.58,concreteShade,x,5.91,0);
-});
-// Dark charcoal stone cladding on the lower face of the centre support.
-box(scene,2.04,2.84,.105,stoneMat,.55,1.95,1.21);
-addTileLines(.55,1.22,2.0,2.75);
-// Side return on centre pier to make the masonry read as a solid 3D volume.
-box(scene,.13,2.84,2.22,charcoal,1.63,1.95,0);
-
-// Angular underside haunches where the beam meets the piers; chamfered triangular concrete brackets.
-function haunch(x,side){
-  const shape=new THREE.Shape();
-  if(side==='left'){shape.moveTo(0,0);shape.lineTo(2.5,0);shape.lineTo(0,1.2);shape.closePath();}
-  else{shape.moveTo(0,0);shape.lineTo(-2.5,0);shape.lineTo(0,1.2);shape.closePath();}
-  const geo=new THREE.ExtrudeGeometry(shape,{depth:2.0,bevelEnabled:true,bevelSegments:2,bevelSize:.04,bevelThickness:.04});
-  const m=new THREE.Mesh(geo,concreteBright);m.position.set(x,5.62,1.02);m.castShadow=true;m.receiveShadow=true;scene.add(m);
-}
-haunch(-12.18,'left');haunch(12.18,'right');
-haunch(-.45,'right');haunch(1.55,'left');
-
-// A narrow recessed sign field and correctly proportioned blue university lettering.
-const signTexture=makeSignTexture();
-const signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:true,depthWrite:false,side:THREE.DoubleSide});
-const sign=new THREE.Mesh(new THREE.PlaneGeometry(14.8,1.12),signMaterial);
-sign.position.set(0,6.67,1.117);scene.add(sign);
-box(scene,15.25,.035,.025,concreteShade,0,7.25,1.13,{cast:false});
-box(scene,15.25,.025,.025,concreteBright,0,6.08,1.13,{cast:false});
-
-// Fine vertical expansion joints and light weathering on the fascia.
-const joint=mat(0xc5c4b8,.98);
-[-12.6,-7.2,7.2,12.6].forEach(x=>box(scene,.018,1.25,.012,joint,x,6.52,1.115,{cast:false}));
-const fasciaLedge=box(scene,gateWidth+.6,.09,.32,concreteSide,0,5.55,1.08);fasciaLedge.castShadow=false;
-
-// Under-beam lights and their small steel mounts.
-const lightHousing=mat(0x596366,.46,.52);
-for(const x of [-9,-3,3,9]){
-  box(scene,.42,.09,.24,lightHousing,x,5.48,1.05);
-  box(scene,.3,.025,.16,mat(0xffe9b9,.25),x,5.425,1.07,{cast:false});
-  const glow=new THREE.PointLight(0xffdfa2,.12,4);glow.position.set(x,5.35,1.7);scene.add(glow);
-}
-// Slim upper floodlights.
-for(const x of [-10.5,-4,4,10.5]){
-  box(scene,.36,.09,.22,lightHousing,x,7.78,.25);
-  const lamp=box(scene,.26,.025,.12,cream,x,7.72,.34);lamp.castShadow=false;
+// Dark granite-faced bases on all three columns, including visible side returns.
+const reveal=mat(0x252b2d,.9);
+for(const x of [-10.95,0,10.95]){
+  addBox(scene,.045,2.42,.045,reveal,x-.70,1.26,.78,{cast:false});
+  addBox(scene,.045,2.42,.045,reveal,x+.70,1.26,.78,{cast:false});
 }
 
-// Open dark-blue iron gate leaves, mounted at the centre masonry pier.
-const leftLeaf=makeGateLeaf('left',-.55,'left');
-const rightLeaf=makeGateLeaf('right',1.65,'right');
-leftLeaf.pivot.rotation.y=.72;
-rightLeaf.pivot.rotation.y=-.72;
-
-// Secondary open metal fence sections set farther back, one in each outer bay.
-function fencePanel(x1,x2,z){
-  const g=new THREE.Group();g.position.set((x1+x2)/2,.12,z);scene.add(g);
-  const w=x2-x1,h=2.15;
-  box(g,w,.12,.12,blueEdge,0,h,0);
-  box(g,w,.12,.12,blueEdge,0,.08,0);
-  for(let x=-w/2+.14;x<w/2;x+=.28){
-    cylinder(g,.025,.025,h-.14,blueMetal,x,h/2,0,7);
-    cylinder(g,.052,.015,.12,blueEdge,x,h+.05,0,7);
+// Arched, open, dark-blue iron gate leaf with vertical pickets, diamond mesh and ornamental rings.
+function createGateLeaf(hingeX,dir,angle,z,scale=1){
+  const pivot=new THREE.Group();pivot.position.set(hingeX,.20,z);scene.add(pivot);
+  const g=new THREE.Group();g.scale.setScalar(scale);pivot.add(g);
+  const w=3.56,h=2.58,sign=dir;
+  const x=(t)=>sign*t;
+  const frameZ=0;
+  // Bottom and side rails.
+  addBox(g,w,.13,.13,ironEdge,x(w/2),.10,frameZ);
+  addBox(g,.13,h-.25,.14,ironEdge,x(.065),h/2,frameZ);
+  addBox(g,.13,h-.25,.14,ironEdge,x(w-.065),h/2,frameZ);
+  addBox(g,w,.105,.13,ironEdge,x(w/2),1.98,frameZ);
+  // Curved crown is a true arch, not a flat rectangular rail.
+  const archPoints=[];
+  for(let i=0;i<=24;i++){
+    const t=i/24;archPoints.push([x(.12+(w-.24)*t),h-.43+.40*Math.sin(Math.PI*t),frameZ]);
   }
-  return g;
-}
-fencePanel(-12,-8.7,-1.4);
-fencePanel(8.7,12,-1.4);
-
-// Right-hand green security shade, visible as a distinct element of this first-gate reference.
-const canopy=new THREE.Group();canopy.position.set(10.2,0,2.35);scene.add(canopy);
-box(canopy,7.0,.18,3.8,teal,0,3.85,0);
-box(canopy,7.15,.11,3.92,tealDark,0,3.73,0);
-box(canopy,7.05,.12,.12,concreteBright,0,3.92,1.88);
-for(const x of [-3.2,3.2]){
-  box(canopy,.13,3.72,.13,blueEdge,x,1.86,1.55);
-  box(canopy,.13,3.72,.13,blueEdge,x,1.86,-1.55);
-  box(canopy,.25,.14,.25,tealDark,x,.15,1.55);
-}
-box(canopy,5.9,.08,.12,tealDark,0,3.2,1.56);
-box(canopy,5.9,.08,.12,tealDark,0,3.2,-1.56);
-// Guard counter / small security cabin under the canopy.
-box(canopy,4.55,1.05,1.0,cream,0,.68,.8);
-box(canopy,4.58,.12,1.08,tealDark,0,1.24,.8);
-box(canopy,4.1,.54,.08,teal,0,.67,1.32);
-for(let x=-1.75;x<=1.76;x+=.28){
-  const stripe=box(canopy,.11,.54,.025,concreteBright,x,.67,1.37);
-  stripe.rotation.z=.28;
-}
-box(canopy,3.6,.08,.08,blueEdge,0,1.48,.82);
-// Small white notice board at the back of the security station.
-box(canopy,1.3,.72,.07,concreteBright,0,2.22,-.62);
-box(canopy,1.1,.035,.02,teal,0,2.42,-.57);
-box(canopy,.85,.025,.02,concreteSide,0,2.23,-.57);
-
-// Left edge: small security window/door structure visible at the edge of the gate.
-const leftBooth=new THREE.Group();leftBooth.position.set(-15.1,0,1.0);scene.add(leftBooth);
-box(leftBooth,2.05,2.75,2.1,concreteBright,0,1.38,0);
-box(leftBooth,1.32,1.18,.045,glass,-.1,1.73,1.08);
-box(leftBooth,1.42,.12,.08,tealDark,-.1,2.39,1.12);
-box(leftBooth,.09,1.2,.08,blueEdge,-.82,1.73,1.13);
-box(leftBooth,.09,1.2,.08,blueEdge,.62,1.73,1.13);
-
-// Small boundary returns attached to the gate ends, not separate campus buildings.
-function lowWing(x,sign){
-  const wing=box(scene,3.1,1.15,.55,plaster,x,.73,.0);
-  wing.rotation.y=sign*.12;
-  box(scene,3.2,.11,.68,concreteBright,x,1.35,0).rotation.y=sign*.12;
-}
-lowWing(-14.55,-1);lowWing(14.55,1);
-
-// Yellow-and-black speed curb behind the open gate.
-for(let x=-5.8;x<5.8;x+=.75){
-  const stripe=box(scene,.76,.13,.48,(Math.floor((x+5.8)/.75)%2===0)?mat(0xd7c38b,.8):black,x,.12,-4.4);
-  stripe.rotation.z=.015;
+  addTube(g,archPoints,.065,ironEdge,10);
+  // Vertical rods terminate against the arch at their own local height.
+  for(let i=1;i<=13;i++){
+    const t=i/14,xx=.13+(w-.26)*t,top=h-.46+.39*Math.sin(Math.PI*t);
+    addCylinder(g,.027,.027,top-.25,iron,x(xx),(.14+top)/2,frameZ,8);
+    const fin=addCylinder(g,.055,.018,.12,ironBright,x(xx),top+.025,frameZ,8);
+    fin.rotation.z=Math.PI;
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),ironBright);ball.position.set(x(xx),top+.10,frameZ);g.add(ball);
+  }
+  // Diamond lattice on the lower half of each open gate leaf.
+  const latticeMat=ironBright;
+  for(let y=.36;y<1.85;y+=.38){
+    for(let xx=.18;xx<w-.20;xx+=.38){
+      const p1=[x(xx),y,frameZ+.08],p2=[x(Math.min(w-.18,xx+.34)),Math.min(1.82,y+.34),frameZ+.08];
+      const p3=[x(Math.min(w-.18,xx+.34)),y,frameZ+.08],p4=[x(xx),Math.min(1.82,y+.34),frameZ+.08];
+      addTube(g,[p1,p2],.012,latticeMat,5);addTube(g,[p3,p4],.012,latticeMat,5);
+    }
+  }
+  // Two large wrought-iron circular motifs on the solid centre band.
+  for(const cx of [.97,2.57]){
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.30,.034,9,36),ironBright);
+    ring.position.set(x(cx),1.36,frameZ+.11);ring.castShadow=true;g.add(ring);
+    const inner=new THREE.Mesh(new THREE.TorusGeometry(.13,.018,8,28),ironEdge);
+    inner.position.set(x(cx),1.36,frameZ+.12);g.add(inner);
+    addCylinder(g,.055,.055,.10,ironBright,x(cx),1.36,frameZ+.16,10);
+  }
+  // Hinge barrels and a bottom wheel/stop.
+  for(const y of [.32,1.22,2.16]){
+    const hinge=addCylinder(pivot,.075,.075,.19,black,0,y,0,12);hinge.rotation.z=Math.PI/2;
+  }
+  const angleOpen=angle;
+  pivot.rotation.y=angleOpen;
+  return {pivot,openAngle:angleOpen,closedAngle:0};
 }
 
-// Discreet scale reference figures outside the gate, kept small so the architecture remains dominant.
-function person(x,z,scale=1){
+// Four open gate leaves: outer and inner leaves in each of the two entrance bays.
+const gateLeaves=[
+  createGateLeaf(-10.05,1,-1.02,1.65,1.0),
+  createGateLeaf(-.88,-1,1.02,1.65,1.0),
+  createGateLeaf(.88,1,-1.02,1.65,1.0),
+  createGateLeaf(10.05,-1,1.02,1.65,1.0)
+];
+
+// A low open iron fence return near each wing, with pointed rail ends.
+function sideFence(x,z,dir){
+  const group=new THREE.Group();group.position.set(x,.16,z);scene.add(group);
+  const w=2.25,h=1.45;
+  addBox(group,w,.10,.11,ironEdge,dir*w/2,h,0);
+  addBox(group,w,.10,.11,ironEdge,dir*w/2,.08,0);
+  for(let i=0;i<=10;i++){
+    const xx=dir*(.08+i*(w-.16)/10);
+    addCylinder(group,.024,.024,h-.12,iron,xx,h/2,0,8);
+  }
+}
+sideFence(-12.7,2.1,1);sideFence(12.7,2.1,-1);
+
+// Right-side compact security booth and its dark-green slanted canopy.
+const booth=new THREE.Group();booth.position.set(13.3,0,2.6);scene.add(booth);
+// Booth body walls and glazing.
+addBox(booth,3.0,2.85,2.4,concreteWhite,0,1.43,-.15);
+addBox(booth,2.28,1.35,.055,glass,-.12,1.77,1.08);
+addBox(booth,2.45,.11,.11,tealDark,-.12,2.48,1.12);
+addBox(booth,.11,1.5,.12,ironEdge,-1.33,1.77,1.12);
+addBox(booth,.11,1.5,.12,ironEdge,1.09,1.77,1.12);
+addBox(booth,.92,2.1,.07,mat(0xb5b09e,.86),1.0,1.1,1.24);
+// Roof posts and projecting flat/very slightly sloped green shade.
+for(const x of [-1.58,1.58]){
+  addBox(booth,.13,3.5,.13,ironEdge,x,1.75,.85);
+}
+const canopyTop=addBox(booth,5.2,.22,3.65,teal,0,3.67,.30);
+canopyTop.rotation.z=-.045;
+const canopyLip=addBox(booth,5.32,.12,3.78,tealDark,0,3.54,.30);canopyLip.rotation.z=-.045;
+addBox(booth,5.05,.08,.12,teal,0,3.79,2.08);
+// Roof underside support struts.
+diagonalBeam(11.85,2.7,11.85,3.55,.14,.15,ironEdge,1.4);
+diagonalBeam(14.75,2.7,14.75,3.55,.14,.15,ironEdge,1.4);
+// Guard counter with pale-and-green horizontal stripes.
+addBox(booth,2.9,.82,.76,mat(0xaaa58f,.9),0,.62,1.82);
+for(let y=.30;y<=.95;y+=.22){
+  addBox(booth,2.93,.09,.79,(Math.round(y*10)%2?tealDark:mat(0xd9d2bd,.95)),0,y,1.83);
+}
+addBox(booth,3.04,.12,.88,concreteWhite,0,1.08,1.82);
+// Welcome board, dark green-black panel with exact wording.
+addBox(booth,2.1,.62,.075,mat(0x172c2c,.74),0,2.2,-1.40);
+addBox(booth,2.16,.07,.11,teal,0,2.55,-1.40);
+const welcomeCanvas=document.createElement('canvas');welcomeCanvas.width=900;welcomeCanvas.height=250;
+const wc=welcomeCanvas.getContext('2d');wc.fillStyle='#142e2d';wc.fillRect(0,0,900,250);
+wc.fillStyle='#f2eee0';wc.font='bold 52px Arial';wc.textAlign='center';wc.textBaseline='middle';
+wc.fillText('WELCOME TO GLA',450,90);wc.fillText('UNIVERSITY',450,164);
+const welcomeTex=new THREE.CanvasTexture(welcomeCanvas);welcomeTex.colorSpace=THREE.SRGBColorSpace;
+const welcome=new THREE.Mesh(new THREE.PlaneGeometry(1.92,.52),new THREE.MeshBasicMaterial({map:welcomeTex,side:THREE.DoubleSide}));
+welcome.position.set(0,2.2,-1.35);welcome.rotation.y=Math.PI;booth.add(welcome);
+
+// Small cream guard cabin on left, as visible beside the left open leaf in the photo.
+const leftCabin=new THREE.Group();leftCabin.position.set(-13.35,0,2.0);scene.add(leftCabin);
+addBox(leftCabin,2.1,2.65,2.25,concreteWhite,0,1.33,0);
+addBox(leftCabin,1.35,1.05,.07,glass,0,1.62,1.15);
+addBox(leftCabin,1.48,.11,.11,concreteEdge,0,2.20,1.17);
+addBox(leftCabin,.12,1.16,.10,ironEdge,-.73,1.62,1.18);
+addBox(leftCabin,.12,1.16,.10,ironEdge,.73,1.62,1.18);
+addBox(leftCabin,2.35,.14,2.48,concreteWhite,0,2.72,0);
+
+// A partial poster hoarding at the extreme right edge of the photographed entrance.
+const hoarding=new THREE.Group();hoarding.position.set(16.15,0,-.2);scene.add(hoarding);
+addBox(hoarding,3.1,3.45,.16,concreteWhite,0,3.75,-.1);
+addBox(hoarding,3.16,.10,.22,concreteEdge,0,5.50,-.1);
+const poster=document.createElement('canvas');poster.width=650;poster.height=920;
+const pc=poster.getContext('2d');pc.fillStyle='#f4f1e4';pc.fillRect(0,0,650,920);
+pc.fillStyle='#275e87';pc.font='bold 48px Arial';pc.fillText('GLA',38,70);
+pc.fillStyle='#16836d';pc.fillRect(30,105,590,12);
+pc.fillStyle='#273d54';pc.font='bold 39px Arial';pc.fillText('GLA UNIVERSITY',34,190);
+pc.font='bold 30px Arial';pc.fillText('CAMPUS NOTICE',34,260);
+pc.fillStyle='#4c635e';pc.font='24px Arial';
+['Admissions & Information','University Events','Student Services'].forEach((s,i)=>pc.fillText(s,34,340+i*58));
+pc.fillStyle='#d7e0d3';pc.fillRect(30,570,590,240);
+pc.fillStyle='#356c62';pc.font='bold 30px Arial';pc.fillText('MATHURA · UTTAR PRADESH',48,650);
+const posterTex=new THREE.CanvasTexture(poster);posterTex.colorSpace=THREE.SRGBColorSpace;
+const posterMesh=new THREE.Mesh(new THREE.PlaneGeometry(3.0,3.15),new THREE.MeshBasicMaterial({map:posterTex,side:THREE.DoubleSide}));
+posterMesh.position.set(0,3.8,.0);hoarding.add(posterMesh);
+
+// Utility/power pole and overhead lines at far left in the source photo.
+const pole=new THREE.Group();pole.position.set(-22.2,0,3.0);scene.add(pole);
+addCylinder(pole,.075,.11,9.1,black,0,4.55,0,10);
+addBox(pole,2.5,.09,.10,black,0,8.3,0);
+addBox(pole,1.65,.08,.10,black,-.12,7.4,0);
+for(const x of [-.95,-.36,.42,.98]){
+  addCylinder(pole,.035,.035,.38,black,x,8.55,0,8);
+}
+function cable(points){
+  const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+  const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,32,.012,5,false),black);
+  scene.add(mesh);
+}
+cable([[-22,8.55,3],[-14,8.3,2],[-7,8.7,2],[0,9.0,2]]);
+cable([[-22,7.7,3],[-14,7.5,1],[-7,7.95,1],[1,8.25,1]]);
+
+// Ground-side striped speed breaker visible across the inside roadway.
+const curbBlack=mat(0x1f292c,.9),curbYellow=mat(0xd2bd78,.85);
+addBox(scene,16,.15,.45,curbBlack,0,.14,-5.0);
+for(let x=-7.5;x<7.5;x+=.95){
+  const stripe=addBox(scene,.49,.16,.47,curbYellow,x,.16,-5.0);
+  stripe.rotation.y=.02;
+}
+
+// A few parked motorcycles inside the campus, kept secondary to the gate itself.
+function addMotorcycle(x,z,scale=1){
   const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
-  const skin=mat(0x9a7055,.9),shirt=mat(0xd7d8ca,.85),pants=mat(0x303b3e,.9),shoe=mat(0x20282b,.85);
-  cylinder(g,.12,.13,.24,skin,0,1.63,0,10);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.135,10,8),skin);head.position.set(0,1.94,0);g.add(head);
-  box(g,.44,.72,.23,shirt,0,1.16,0);
-  box(g,.16,.68,.17,pants,-.12,.48,0);box(g,.16,.68,.17,pants,.12,.48,0);
-  box(g,.25,.09,.38,shoe,-.12,.12,.06);box(g,.25,.09,.38,shoe,.12,.12,.06);
+  const rubber=mat(0x171c1d,.94),rim=mat(0x777d7e,.42,.65),frame=mat(0x303a3b,.58,.45);
+  for(const wx of [-.62,.62]){
+    const wheel=new THREE.Mesh(new THREE.TorusGeometry(.36,.075,10,28),rubber);
+    wheel.rotation.y=Math.PI/2;wheel.position.set(wx,.39,0);wheel.castShadow=true;g.add(wheel);
+    const hub=addCylinder(g,.09,.09,.12,rim,wx,.39,0,12);hub.rotation.z=Math.PI/2;
+  }
+  addTube(g,[[-.62,.39,0],[-.18,.85,0],[.26,.68,0],[.62,.39,0]],.055,frame,8);
+  addBox(g,.62,.22,.40,mat(0x263d49,.5,.4),.05,.91,0);
+  addBox(g,.42,.12,.34,black,-.10,1.12,0);
+  addCylinder(g,.12,.12,.12,black,-.08,1.26,0,12);
+  addTube(g,[[-.34,1.1,0],[-.44,1.38,0],[-.22,1.42,0]],.035,rim,8);
+  addTube(g,[[.22,1.05,0],[.52,1.36,0],[.78,1.38,0]],.035,rim,8);
+}
+for(let i=0;i<5;i++)addMotorcycle(-8.2+i*.8,-10.4+(i%2)*.85,.75);
+
+// Human scale figures: guards in light shirts and dark trousers, modelled with articulated pieces.
+function addPerson(x,z,shirtMaterial=shirt,scale=1,turn=0){
+  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);g.rotation.y=turn;scene.add(g);
+  const armMat=shirtMaterial;
+  addCylinder(g,.115,.12,.23,skin,0,1.69,0,10);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.15,16,12),skin);head.position.set(0,1.91,0);head.castShadow=true;g.add(head);
+  // Shirt and collar.
+  addBox(g,.58,.79,.31,shirtMaterial,0,1.20,0);
+  addBox(g,.17,.14,.33,concreteWhite,0,1.64,.02);
+  // Arms hang at slight angles.
+  for(const side of [-1,1]){
+    const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.54,4,8),armMat);
+    arm.position.set(side*.39,1.22,.0);arm.rotation.z=side*.16;arm.castShadow=true;g.add(arm);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),skin);hand.position.set(side*.44,.89,.02);g.add(hand);
+  }
+  // Navy trousers, separate legs and dark shoes.
+  for(const side of [-1,1]){
+    const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.74,4,8),navy);
+    leg.position.set(side*.16,.49,0);leg.castShadow=true;g.add(leg);
+    addBox(g,.24,.12,.40,black,side*.16,.08,.07);
+  }
   return g;
 }
-person(6.8,3.5,.83);
-person(-6.4,4.0,.78);
+addPerson(-20.2,.5,shirt,.95,.12);
+addPerson(-1.7,2.4,shirtKhaki,.92,-.12);
+addPerson(3.8,-.5,shirtKhaki,.85,.05);
+addPerson(19.4,4.5,shirtKhaki,1.0,-.28);
 
-// Front approach faint tyre/scuff marks and slab seams.
-const scuff=mat(0x8e8f86,.98);
-for(let i=0;i<7;i++){
-  const mark=box(scene,.018,.006,1.5,scuff,-17+i*5.6,.035,17+(i%2)*1.7);
-  mark.rotation.y=.38;
+// Stone kerbs, driveway line and small metal bollards around the gate approach.
+for(let x=-9.5;x<=9.5;x+=3.8){
+  const bollard=addCylinder(scene,.09,.12,.82,black,x,.43,4.7,12);
+  addCylinder(scene,.10,.10,.09,concreteEdge,x,.83,4.7,12);
+}
+addBox(scene,47,.09,.3,concreteEdge,0,.10,5.4);
+
+// Subtle architectural spotlights under the fascia.
+const spotHousing=mat(0x515957,.5,.55);
+for(const x of [-8.3,-4.2,0,4.2,8.3]){
+  addBox(scene,.32,.10,.25,spotHousing,x,6.94,.7);
+  addBox(scene,.23,.035,.17,lampGlass,x,6.88,.72,{cast:false});
+  const point=new THREE.PointLight(0xffe5b8,.12,3.6);point.position.set(x,6.65,1.1);scene.add(point);
 }
 
-// Lighting, camera and controls.
+// Gate entry button moves the camera through the two open bays without changing the model.
 function showToast(text){
-  toastEl.textContent=text;toastEl.classList.add('show');
-  clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toastEl.classList.remove('show'),1450);
+  toastNode.textContent=text;toastNode.classList.add('show');
+  clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toastNode.classList.remove('show'),1700);
 }
-let gateState='open';
-let gateTarget=0;
-function setGate(open){
-  gateState=open?'open':'closed';
-  gateTarget=open?0:1.28;
-  document.getElementById('gateToggle').textContent=open?'CLOSE GATE':'OPEN GATE';
-  showToast(open?'First Gate opened':'First Gate closed');
+const initialCamera=new THREE.Vector3(0,7.0,25.5);
+const initialTarget=new THREE.Vector3(0,5.1,0);
+let tween=null;
+function flyTo(position,target){
+  tween={fromPos:camera.position.clone(),toPos:position.clone(),fromTarget:controls.target.clone(),toTarget:target.clone(),elapsed:0,duration:3.2};
+  controls.enabled=false;
 }
-document.getElementById('gateToggle').addEventListener('click',()=>setGate(gateState!=='open'));
-const initialCamera=new THREE.Vector3(5.8,8.4,28.5);
-function resetView(){
-  camera.position.copy(initialCamera);controls.target.set(0,4.2,0);controls.update();showToast('Front view restored');
+document.getElementById('enterCampus').addEventListener('click',()=>{
+  flyTo(new THREE.Vector3(0,5.6,-7.8),new THREE.Vector3(0,5.3,-22));
+  showToast('Entering GLA University');
+});
+function resetCamera(){
+  flyTo(initialCamera,initialTarget);showToast('Front entrance view restored');
 }
-document.getElementById('reset').addEventListener('click',resetView);
-const keys=new Set();
+document.getElementById('resetView').addEventListener('click',resetCamera);
+
+const keyState={};
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
-  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);e.preventDefault();}
-  if(k==='r')resetView();
-  if(k==='e')setGate(gateState!=='open');
+  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
+    keyState[k]=true;e.preventDefault();
+  }
+  if(k==='r')resetCamera();
 });
-addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-function moveCamera(){
-  const v=new THREE.Vector3();
-  if(keys.has('w')||keys.has('arrowup'))v.z-=.12;
-  if(keys.has('s')||keys.has('arrowdown'))v.z+=.12;
-  if(keys.has('a')||keys.has('arrowleft'))v.x-=.12;
-  if(keys.has('d')||keys.has('arrowright'))v.x+=.12;
-  if(v.lengthSq()){camera.position.add(v);controls.target.add(v);}
-}
+addEventListener('keyup',e=>{keyState[e.key.toLowerCase()]=false;});
+addEventListener('blur',()=>{for(const k in keyState)keyState[k]=false;});
+
 const clock=new THREE.Clock();
+function updateWalk(dt){
+  if(!controls.enabled||tween)return;
+  const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();
+  const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize().negate();
+  const move=new THREE.Vector3();
+  if(keyState.w||keyState.arrowup)move.add(forward);
+  if(keyState.s||keyState.arrowdown)move.sub(forward);
+  if(keyState.d||keyState.arrowright)move.add(right);
+  if(keyState.a||keyState.arrowleft)move.sub(right);
+  if(move.lengthSq()>0){
+    move.normalize().multiplyScalar(5.2*dt);
+    const next=camera.position.clone().add(move);
+    next.x=THREE.MathUtils.clamp(next.x,-22,22);
+    next.z=THREE.MathUtils.clamp(next.z,-38,30);
+    const delta=next.sub(camera.position);camera.position.add(delta);controls.target.add(delta);
+  }
+}
+function updateTween(dt){
+  if(!tween)return;
+  tween.elapsed+=dt;
+  const t=Math.min(1,tween.elapsed/tween.duration);
+  const ease=t*t*(3-2*t);
+  camera.position.lerpVectors(tween.fromPos,tween.toPos,ease);
+  controls.target.lerpVectors(tween.fromTarget,tween.toTarget,ease);
+  if(t>=1){tween=null;controls.enabled=true;controls.update();}
+}
 function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),.05);
-  const speed=1-Math.exp(-dt*4.3);
-  leftLeaf.pivot.rotation.y+=((gateTarget===0?.72:0)-leftLeaf.pivot.rotation.y)*speed;
-  rightLeaf.pivot.rotation.y+=((gateTarget===0?-.72:0)-rightLeaf.pivot.rotation.y)*speed;
-  moveCamera();controls.update();renderer.render(scene,camera);
+  updateTween(dt);updateWalk(dt);controls.update();renderer.render(scene,camera);
 }
 function resize(){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
@@ -429,8 +668,7 @@ function resize(){
 }
 addEventListener('resize',resize);
 renderer.compile(scene,camera);
-loading.classList.add('hidden');
-setTimeout(()=>loading.remove(),500);
+loadingNode.classList.add('hide');setTimeout(()=>loadingNode.remove(),600);
 animate();
 </script>
 </body>

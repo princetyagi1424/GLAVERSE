@@ -42,7 +42,7 @@ button.primary{background:#174b88;border-color:#b5d4ea}
     <div class="place" id="locationBadge">GLA UNIVERSITY • MAIN GATE</div>
   </header>
   <footer class="bottombar">
-    <div class="help"><strong>DRAG</strong> LOOK AROUND &nbsp;·&nbsp; <strong>SCROLL</strong> ZOOM<br><strong>W A S D</strong> WALK &nbsp;·&nbsp; <strong>R</strong> RESET CAMERA</div>
+    <div class="help"><strong>DRAG</strong> LOOK AROUND &nbsp;·&nbsp; <strong>SCROLL</strong> ZOOM<br><strong>W A S D</strong> WALK &nbsp;·&nbsp; <strong>E</strong> GATES &nbsp;·&nbsp; <strong>R</strong> RESET</div>
     <div class="actions"><button id="enterCampus" class="primary">ENTER CAMPUS</button><button id="resetView">RESET VIEW</button></div>
   </footer>
   <div id="toast" role="status" aria-live="polite"></div>
@@ -51,8 +51,7 @@ button.primary{background:#174b88;border-color:#b5d4ea}
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createExactGLAGate, setupRealisticEnvironment } from './createExactGLAGate.js';
-import { createCentralCampusPlaza } from './createCentralCampusPlaza.js';
+import { setupMasterEnvironment, createMasterGLACampus } from './createMasterGLACampus.js';
 
 const root = document.getElementById('viewport');
 const toastNode = document.getElementById('toast');
@@ -72,30 +71,16 @@ renderer.toneMappingExposure = 1.05;
 renderer.physicallyCorrectLights = true;
 root.appendChild(renderer.domElement);
 
-setupRealisticEnvironment(scene, renderer);
-const skyDome = new THREE.Mesh(
-  new THREE.SphereGeometry(115, 48, 32),
-  new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    depthWrite: false,
-    uniforms: {
-      zenithColor: { value: new THREE.Color(0x9fc7df) },
-      horizonColor: { value: new THREE.Color(0xf8f8f3) },
-      lowerColor: { value: new THREE.Color(0xe4e8e2) }
-    },
-    vertexShader: `varying vec3 vWorldDirection; void main(){ vec4 worldPosition=modelMatrix*vec4(position,1.0); vWorldDirection=worldPosition.xyz-cameraPosition; gl_Position=projectionMatrix*viewMatrix*worldPosition; }`,
-    fragmentShader: `uniform vec3 zenithColor; uniform vec3 horizonColor; uniform vec3 lowerColor; varying vec3 vWorldDirection; void main(){ float elevation=normalize(vWorldDirection).y; float skyBlend=smoothstep(-0.055,0.72,elevation); vec3 color=mix(horizonColor,zenithColor,skyBlend); float lowerBlend=smoothstep(-0.42,-0.035,elevation); color=mix(lowerColor,color,lowerBlend); gl_FragColor=vec4(color,1.0); }`
-  })
-);
-skyDome.renderOrder = -1000;
-scene.add(skyDome);
-
-const glaGate = createExactGLAGate();
-glaGate.position.set(0, 0, 0);
-scene.add(glaGate);
-
-const campusPlaza = createCentralCampusPlaza();
-scene.add(campusPlaza);
+setupMasterEnvironment(scene, renderer);
+const campusRuntime = createMasterGLACampus();
+const {
+  campusGroup,
+  toggleGates,
+  updateCampus,
+  clampPlayerPosition,
+  getGatesOpen
+} = campusRuntime;
+scene.add(campusGroup);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 5.1, 0);
@@ -131,19 +116,24 @@ function flyTo(position,target,duration=3.2,controlPosition=null){
   };
   controls.enabled=false;
 }
-document.getElementById('enterCampus').addEventListener('click',()=>{
-  // The curved camera path passes through the right-hand open gate bay,
-  // avoiding the central stone pillar before rejoining the avenue.
+function glideIntoCampus(){
+  // Follow the left carriageway through the left gate bay, staying clear of
+  // the center pillar and the raised central avenue divider.
   flyTo(
-    new THREE.Vector3(0,6.4,-106),
-    new THREE.Vector3(0,3.2,-125),
-    5.6,
-    new THREE.Vector3(5.8,6.4,0.5)
+    new THREE.Vector3(-5.4,6.4,-116),
+    new THREE.Vector3(-5.4,3.1,-132),
+    8.0,
+    new THREE.Vector3(-7.0,7.8,2.0)
   );
-  showToast('Entering Central Campus Avenue');
-});
+  showToast('Entering GLA Central Campus');
+}
+function enterCampus(){
+  toggleGates(true);
+  glideIntoCampus();
+}
+document.getElementById('enterCampus').addEventListener('click',enterCampus);
 function resetCamera(){
-  flyTo(initialCamera,initialTarget,3.8,new THREE.Vector3(5.8,6.4,0.5));
+  flyTo(initialCamera,initialTarget,4.0,new THREE.Vector3(-7.0,7.8,2.0));
   showToast('Front entrance view restored');
 }
 document.getElementById('resetView').addEventListener('click',resetCamera);
@@ -155,93 +145,61 @@ addEventListener('keydown',e=>{
     keyState[k]=true;e.preventDefault();
   }
   if(k==='r')resetCamera();
+  if(k==='e'&&!e.repeat){
+    const opened=toggleGates();
+    if(opened) glideIntoCampus();
+    else showToast('Main gates closing');
+  }
 });
 addEventListener('keyup',e=>{keyState[e.key.toLowerCase()]=false;});
 addEventListener('blur',()=>{for(const k in keyState)keyState[k]=false;});
 
 const clock=new THREE.Clock();
-// Player footprint and collision volumes are evaluated in the X/Z ground plane.
-const PLAYER_RADIUS=0.55;
-const solidRects=[
-  // Main gate stone pillars and attached guard room
-  {minX:-12.45,maxX:-9.95,minZ:-1.35,maxZ:1.35},
-  {minX:-1.35,maxX:1.35,minZ:-1.35,maxZ:1.35},
-  {minX:9.95,maxX:12.45,minZ:-1.35,maxZ:1.35},
-  {minX:-14.05,maxX:-12.15,minZ:-1.2,maxZ:1.2},
-  // Right security booth
-  {minX:7.15,maxX:10.05,minZ:-6.25,maxZ:-2.55},
-  // Three-storey administrative wings
-  {minX:-37,maxX:-11,minZ:-177,maxZ:-159},
-  {minX:11,maxX:37,minZ:-177,maxZ:-159},
-  // Open portico side piers (the central arch remains walkable)
-  {minX:-11,maxX:-7,minZ:-178,maxZ:-157.6},
-  {minX:7,maxX:11,minZ:-178,maxZ:-157.6},
-  // Inner pair of entrance columns
-  {minX:-5.25,maxX:-3.75,minZ:-157.35,maxZ:-155.85},
-  {minX:3.75,maxX:5.25,minZ:-157.35,maxZ:-155.85},
-  // Recessed glass entrance doors
-  {minX:-3.6,maxX:3.6,minZ:-157.35,maxZ:-156.85}
-];
-
-function insideWalkableSurface(x,z){
-  // Long entrance driveway, bounded just inside its concrete curbs.
-  const mainRoad=Math.abs(x)<=13.35 && z>=-160 && z<=60;
-  // Paved roundabout disc and the broad east-west campus cross-avenue.
-  const dx=x, dz=z+125;
-  const plazaDisc=(dx*dx+dz*dz)<=27.4*27.4;
-  const crossAvenue=Math.abs(dz)<=9.8 && Math.abs(x)<=79.0;
-  return mainRoad||plazaDisc||crossAvenue;
-}
-
-function collidesWithSolid(x,z){
-  for(const rect of solidRects){
-    const closestX=THREE.MathUtils.clamp(x,rect.minX,rect.maxX);
-    const closestZ=THREE.MathUtils.clamp(z,rect.minZ,rect.maxZ);
-    const dx=x-closestX, dz=z-closestZ;
-    if(dx*dx+dz*dz<PLAYER_RADIUS*PLAYER_RADIUS)return true;
-  }
-  // Keep the player outside the roundabout island, curb and central fountain.
-  const fountainDistance=Math.hypot(x,z+125);
-  if(fountainDistance<10.25+PLAYER_RADIUS)return true;
-  return false;
-}
-
-function canOccupy(x,z){
-  return insideWalkableSurface(x,z)&&!collidesWithSolid(x,z);
-}
 
 function updateWalk(dt){
   if(!controls.enabled||tween)return;
+
   const forward=new THREE.Vector3();
   camera.getWorldDirection(forward);
   forward.y=0;
   forward.normalize();
+
   const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize().negate();
   const move=new THREE.Vector3();
   if(keyState.w||keyState.arrowup)move.add(forward);
   if(keyState.s||keyState.arrowdown)move.sub(forward);
   if(keyState.d||keyState.arrowright)move.add(right);
   if(keyState.a||keyState.arrowleft)move.sub(right);
-  if(move.lengthSq()===0)return;
+  if(move.lengthSq()===0){
+    clampPlayerPosition(camera.position);
+    return;
+  }
 
   move.normalize().multiplyScalar(5.2*dt);
-  const startX=camera.position.x;
-  const startZ=camera.position.z;
-  const steps=Math.max(1,Math.ceil(move.length()/0.22));
+  const steps=Math.max(1,Math.ceil(move.length()/0.18));
   const stepX=move.x/steps;
   const stepZ=move.z/steps;
 
-  // Axis-separated substeps allow the player to slide along pillars and walls.
+  // Small axis-separated steps keep collision correction stable and let the
+  // player slide along divider edges and structural walls.
   for(let i=0;i<steps;i++){
-    const candidateX=camera.position.x+stepX;
-    if(canOccupy(candidateX,camera.position.z))camera.position.x=candidateX;
-    const candidateZ=camera.position.z+stepZ;
-    if(canOccupy(camera.position.x,candidateZ))camera.position.z=candidateZ;
+    const nextX=camera.position.clone();
+    nextX.x+=stepX;
+    clampPlayerPosition(nextX);
+    camera.position.copy(nextX);
+
+    const nextZ=camera.position.clone();
+    nextZ.z+=stepZ;
+    clampPlayerPosition(nextZ);
+    camera.position.copy(nextZ);
   }
 
-  controls.target.x+=camera.position.x-startX;
-  controls.target.z+=camera.position.z-startZ;
+  // Keep the live camera position clamped even when movement stops at an edge.
+  clampPlayerPosition(camera.position);
+  controls.target.x=camera.position.x+(controls.target.x-camera.position.x);
+  controls.target.z=camera.position.z+(controls.target.z-camera.position.z);
 }
+
 function updateTween(dt){
   if(!tween)return;
   tween.elapsed+=dt;
@@ -272,9 +230,10 @@ function updateLocationTracker(){
 
 function animate(){
   requestAnimationFrame(animate);
-  const dt=Math.min(clock.getDelta(),.05);
-  updateTween(dt);
-  updateWalk(dt);
+  const deltaTime=Math.min(clock.getDelta(),.05);
+  updateCampus(deltaTime);
+  updateTween(deltaTime);
+  updateWalk(deltaTime);
   controls.update();
   updateLocationTracker();
   renderer.render(scene,camera);

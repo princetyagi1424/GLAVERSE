@@ -402,7 +402,9 @@ function resolvePlayerCollisions(position){
  }
  position.x=THREE.MathUtils.clamp(position.x,-68+PLAYER_RADIUS,68-PLAYER_RADIUS);
  position.z=THREE.MathUtils.clamp(position.z,-194+PLAYER_RADIUS,60-PLAYER_RADIUS);
- // Apply the campus-authored oriented colliders for the rotated academic wings, admin arch and exact building footprints.\n campusRuntime.clampPlayerPosition(position);\n return position.distanceToSquared(before)>1e-10;
+ // Apply the campus-authored oriented colliders for the rotated academic wings, admin arch and exact building footprints.
+ campusRuntime.clampPlayerPosition(position);
+ return position.distanceToSquared(before)>1e-10;
 }
 function dampAngle(current,target,lambda,dt){
  const delta=Math.atan2(Math.sin(target-current),Math.cos(target-current));

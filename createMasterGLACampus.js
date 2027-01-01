@@ -967,6 +967,7 @@ function clampPlayerPosition(pos) {
   resolveRect(0.0, -172.0, 12.0, 11.0, 24.0);
   resolveOrientedRect(-21.0, -167.8, 11.6, 8.4, 0.38, 24.0);
   resolveOrientedRect(21.0, -167.8, 11.6, 8.4, -0.38, 24.0);
+  resolveOrientedRect(-48.0, -155.0, 9.5, 23.5, 0.35, 24.0); // EC/EE academic block
 
   // Roundabout island / sandstone kerb.
   if (!Number.isFinite(pos.y) || pos.y < 20) {

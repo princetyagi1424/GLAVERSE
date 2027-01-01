@@ -1,383 +1,437 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#dbe7e8" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c5d4d7">
 <title>GLAVERSE — GLA First Gate</title>
 <style>
-  :root { color-scheme: dark; --ink:#e9f1f2; --muted:#9eafb5; --line:rgba(223,239,241,.18); }
-  * { box-sizing:border-box; }
-  html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#10191d; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
-  #app { position:relative; width:100%; height:100%; min-height:440px; overflow:hidden; background:#cbdadd; }
-  #viewport { position:absolute; inset:0; touch-action:none; cursor:grab; }
-  #viewport.dragging { cursor:grabbing; }
-  #scene { display:block; width:100%; height:100%; }
-  .hud { position:absolute; z-index:3; pointer-events:none; }
-  .topbar { left:22px; right:22px; top:18px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
-  .brand,.tag,.panel,.controls { border:1px solid var(--line); background:rgba(12,22,27,.78); color:var(--ink); backdrop-filter:blur(14px); box-shadow:0 12px 40px rgba(0,0,0,.18); }
-  .brand { padding:11px 14px; border-radius:13px; display:flex; align-items:center; gap:10px; letter-spacing:.12em; font-size:11px; font-weight:800; }
-  .brand-mark { width:23px; height:23px; border:1px solid rgba(213,231,221,.65); border-radius:7px; display:grid; place-items:center; color:#d7e7d3; font-size:12px; }
-  .tag { padding:10px 13px; border-radius:999px; font-size:10px; font-weight:800; letter-spacing:.16em; color:#d7e4e3; }
-  .panel { top:88px; right:22px; width:236px; padding:16px; border-radius:15px; }
-  .eyebrow { color:#9db5ad; font-size:9px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; }
-  .panel h1 { margin:8px 0 4px; font-size:19px; line-height:1.15; letter-spacing:-.035em; }
-  .panel p { margin:0; font-size:11px; color:#aebdc0; line-height:1.55; }
-  .panel-rule { height:1px; background:var(--line); margin:13px 0; }
-  .panel-meta { display:flex; justify-content:space-between; font-size:10px; color:#9eafb5; }
-  .panel-meta strong { color:#e7efeb; font-weight:700; }
-  .controls { left:22px; bottom:20px; padding:10px 12px; border-radius:13px; display:flex; align-items:center; gap:12px; }
-  .keys { display:flex; gap:4px; align-items:center; }
-  kbd { min-width:23px; height:22px; display:inline-grid; place-items:center; border:1px solid rgba(229,243,242,.25); border-bottom-width:2px; border-radius:5px; color:#ecf5f2; font-size:10px; font-weight:800; padding:0 5px; background:rgba(255,255,255,.06); }
-  .control-copy { color:#aab9bc; font-size:9px; line-height:1.4; letter-spacing:.07em; }
-  .actions { right:22px; bottom:20px; display:flex; gap:8px; pointer-events:auto; }
-  button { appearance:none; border:1px solid rgba(233,243,240,.25); background:rgba(12,22,27,.82); color:#eaf1ef; padding:11px 14px; border-radius:10px; font-size:10px; letter-spacing:.1em; font-weight:800; cursor:pointer; box-shadow:0 8px 26px rgba(0,0,0,.18); transition:transform .18s,border-color .18s,background .18s; }
-  button:hover { transform:translateY(-2px); border-color:rgba(219,239,224,.65); background:rgba(28,48,48,.92); }
-  button:active { transform:translateY(0); }
-  #notice { position:absolute; left:50%; bottom:78px; transform:translateX(-50%); background:rgba(12,22,27,.82); border:1px solid var(--line); border-radius:999px; padding:8px 12px; color:#e4ece8; font-size:10px; letter-spacing:.06em; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap; }
-  #notice.show { opacity:1; }
-  .footnote { position:absolute; right:24px; bottom:75px; color:rgba(24,41,43,.7); font-size:9px; letter-spacing:.12em; font-weight:800; text-shadow:0 1px 1px rgba(255,255,255,.45); pointer-events:none; }
-  @media(max-width:760px) {
-    .topbar { top:12px; left:12px; right:12px; }
-    .brand { padding:9px 10px; font-size:9px; }
-    .tag { font-size:8px; padding:9px 10px; }
-    .panel { top:68px; right:12px; width:184px; padding:12px; }
-    .panel h1 { font-size:16px; }
-    .panel p { font-size:10px; }
-    .controls { left:12px; bottom:12px; gap:7px; padding:8px; }
-    .control-copy { font-size:8px; }
-    .actions { right:12px; bottom:12px; gap:5px; }
-    button { padding:10px; font-size:9px; }
-    .footnote { display:none; }
-    #notice { bottom:68px; font-size:9px; }
-  }
-  @media(max-width:500px) {
-    .panel { width:158px; }
-    .panel-meta { font-size:9px; }
-    .controls { bottom:62px; }
-    .actions { left:12px; right:12px; justify-content:flex-end; }
-    .actions button { flex:0 0 auto; }
-  }
+:root{font-family:Inter,Arial,sans-serif;color:#eef4f2;background:#11191c}
+*{box-sizing:border-box}
+html,body,#app{margin:0;width:100%;height:100%;overflow:hidden}
+#app{position:relative;background:linear-gradient(#b7cdd0,#d8d6c8)}
+#view{position:absolute;inset:0}
+canvas{display:block;width:100%;height:100%;outline:0}
+.top{position:absolute;z-index:3;top:16px;left:18px;right:18px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.brand,.location{border:1px solid rgba(255,255,255,.28);background:rgba(11,22,26,.72);backdrop-filter:blur(12px);box-shadow:0 8px 30px #13232728;border-radius:10px;padding:10px 13px}
+.brand{font-size:11px;font-weight:900;letter-spacing:.16em}
+.brand span{color:#b6d6c2;font-weight:600}
+.location{font-size:9px;font-weight:800;letter-spacing:.18em;color:#d9e6e2}
+.bottom{position:absolute;z-index:3;left:18px;right:18px;bottom:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none}
+.hint{background:rgba(11,22,26,.72);border:1px solid rgba(255,255,255,.24);border-radius:10px;padding:10px 13px;color:#c3d0ce;font-size:9px;letter-spacing:.08em;line-height:1.65;backdrop-filter:blur(12px)}
+.hint strong{color:#f1f5f1}
+.actions{display:flex;gap:8px;pointer-events:auto}
+button{border:1px solid rgba(255,255,255,.32);background:rgba(14,29,33,.86);color:#eff6f2;border-radius:9px;padding:11px 14px;font-size:9px;font-weight:900;letter-spacing:.13em;cursor:pointer;box-shadow:0 8px 24px #10232735}
+button:hover{background:#24464a;border-color:#d8e8df}
+#loading{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:linear-gradient(160deg,#b9cfd1,#d6d2c4);color:#183236;font-size:12px;font-weight:900;letter-spacing:.18em;transition:opacity .35s}
+#loading.hidden{opacity:0;pointer-events:none}
+#loading small{display:block;text-align:center;margin-top:9px;font-weight:600;letter-spacing:.05em;color:#526765}
+#toast{position:absolute;z-index:4;left:50%;bottom:75px;transform:translateX(-50%);background:#13272be8;color:#e8f1ec;border:1px solid #ffffff35;border-radius:100px;padding:9px 14px;font-size:10px;letter-spacing:.06em;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+@media(max-width:600px){.top{top:10px;left:10px;right:10px}.brand{font-size:9px;padding:9px}.location{font-size:8px;padding:9px}.bottom{left:10px;right:10px;bottom:10px}.hint{font-size:8px;padding:8px}.actions{gap:5px}button{padding:10px 9px;font-size:8px}}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="viewport" aria-label="Interactive view of GLA University's first entrance gate">
-    <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Reference-based reconstruction of GLA University's first main gate in Mathura">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d2d6"/><stop offset=".62" stop-color="#e5e6da"/><stop offset="1" stop-color="#d1d5c8"/></linearGradient>
-        <linearGradient id="concrete" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f0e6"/><stop offset=".38" stop-color="#e5e1d6"/><stop offset="1" stop-color="#c7c5ba"/></linearGradient>
-        <linearGradient id="concreteSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b5b6ad"/><stop offset="1" stop-color="#d8d6ca"/></linearGradient>
-        <linearGradient id="topConcrete" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9f6eb"/><stop offset="1" stop-color="#b8b8ad"/></linearGradient>
-        <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#777d79"/><stop offset=".5" stop-color="#777875"/><stop offset="1" stop-color="#555b59"/></linearGradient>
-        <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#334c58"/><stop offset=".5" stop-color="#182c38"/><stop offset="1" stop-color="#48616a"/></linearGradient>
-        <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#555b5b"/><stop offset="1" stop-color="#252e31"/></linearGradient>
-        <linearGradient id="greenRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e766f"/><stop offset="1" stop-color="#0d4546"/></linearGradient>
-        <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8caeb1"/><stop offset="1" stop-color="#344e57"/></linearGradient>
-        <pattern id="stonePattern" width="42" height="25" patternUnits="userSpaceOnUse"><rect width="42" height="25" fill="#3c4548"/><path d="M0 1H42M0 13H42M21 1V13M8 13V25" stroke="#687174" stroke-width="1.3" opacity=".65"/></pattern>
-        <pattern id="roadGrain" width="110" height="80" patternUnits="userSpaceOnUse"><circle cx="11" cy="18" r="1" fill="#e4e0d3" opacity=".15"/><circle cx="76" cy="56" r="1.2" fill="#252f30" opacity=".18"/><path d="M31 60l5-1M89 13l7 1M52 29l3-.5" stroke="#e7e3d5" opacity=".13"/></pattern>
-        <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="12"/></filter>
-        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
-        <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="8"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .09"/></feComponentTransfer><feBlend in="SourceGraphic" mode="multiply"/></filter>
-      </defs>
-
-      <g id="world">
-        <rect width="1600" height="900" fill="url(#sky)"/>
-        <circle cx="1270" cy="130" r="78" fill="#fff4d9" opacity=".25"/>
-        <path d="M0 340C170 310 250 326 390 316s258-20 392 3 229 7 362-6 300-1 456 20V510H0Z" fill="#a6b6a7"/>
-        <path d="M0 398c150-34 270-10 390-27 160-24 260 1 396-12 175-17 276 19 412-4 152-25 276-5 402 16v177H0Z" fill="#6d876f"/>
-        <g fill="#3f624e" opacity=".9">
-          <circle cx="95" cy="405" r="70"/><circle cx="156" cy="387" r="58"/><circle cx="255" cy="412" r="74"/>
-          <circle cx="1370" cy="402" r="82"/><circle cx="1460" cy="387" r="76"/><circle cx="1550" cy="420" r="70"/>
-          <circle cx="1110" cy="425" r="55"/><circle cx="470" cy="424" r="52"/>
-        </g>
-        <g fill="#55795e" opacity=".9">
-          <circle cx="120" cy="382" r="48"/><circle cx="225" cy="386" r="45"/><circle cx="1412" cy="365" r="54"/>
-          <circle cx="1514" cy="390" r="56"/><circle cx="1065" cy="392" r="43"/><circle cx="520" cy="398" r="37"/>
-        </g>
-
-        <!-- distant academic block visible through the entrance -->
-        <g id="distant-building">
-          <path d="M495 390L555 338H1068L1121 390V522H495Z" fill="#e5e7df" stroke="#aab6b2" stroke-width="4"/>
-          <path d="M545 354H1080V390H545Z" fill="#f1f0e8"/>
-          <path d="M515 399H1100V418H515Z" fill="#b3c0bc"/>
-          <g fill="#52747a" stroke="#d4ded7" stroke-width="5">
-            <rect x="563" y="428" width="67" height="58"/><rect x="647" y="428" width="67" height="58"/>
-            <rect x="731" y="428" width="67" height="58"/><rect x="815" y="428" width="67" height="58"/>
-            <rect x="899" y="428" width="67" height="58"/><rect x="983" y="428" width="67" height="58"/>
-          </g>
-          <path d="M723 522V472Q808 378 893 472V522Z" fill="#d4ddd7" stroke="#9daaa5" stroke-width="5"/>
-          <path d="M750 522V480Q808 422 866 480V522Z" fill="url(#glass)"/>
-          <path d="M808 429V522" stroke="#cbd7d0" stroke-width="4"/>
-          <path d="M510 390H1104" stroke="#f8f5e9" stroke-width="8"/>
-        </g>
-
-        <!-- campus road and entrance apron -->
-        <path d="M0 520L410 465H1190L1600 520V900H0Z" fill="#c7c6b7"/>
-        <path d="M0 560L475 477H1125L1600 560V900H0Z" fill="#d0cfc2"/>
-        <path d="M480 467H1120L1600 900H0Z" fill="url(#road)"/>
-        <path d="M480 467H1120L1600 900H0Z" fill="url(#roadGrain)" opacity=".8"/>
-        <path d="M488 470L0 900H60L520 473Z" fill="#e2e0d4" opacity=".65"/>
-        <path d="M1112 470L1600 900H1540L1080 473Z" fill="#e2e0d4" opacity=".55"/>
-        <path d="M786 500L804 500L832 900H765Z" fill="#e7e2d2" opacity=".45"/>
-        <path d="M796 538L803 538L808 578L793 578Z M782 621L806 621L816 682L773 682Z M754 744L813 744L831 835L733 835Z" fill="#eee8d6" opacity=".56"/>
-        <path d="M0 760L430 655L480 900H0Z" fill="#414c4a" opacity=".13"/>
-        <path d="M1600 750L1170 655L1120 900H1600Z" fill="#414c4a" opacity=".13"/>
-
-        <!-- low boundary walls and greenery -->
-        <path d="M0 474L210 446V606L0 648Z" fill="#d9d7cb"/>
-        <path d="M0 474L210 446L228 463L0 497Z" fill="#f0eee4"/>
-        <path d="M1388 453L1600 478V643L1388 602Z" fill="#d6d5ca"/>
-        <path d="M1388 453L1600 478V500L1388 475Z" fill="#f1eee4"/>
-        <g fill="#476f51"><circle cx="66" cy="467" r="37"/><circle cx="124" cy="447" r="44"/><circle cx="1472" cy="465" r="38"/><circle cx="1540" cy="474" r="46"/></g>
-
-        <!-- palm at the left of the gate -->
-        <g stroke="#6b5a42" stroke-width="10" fill="none" stroke-linecap="round">
-          <path d="M185 464Q178 378 200 293"/>
-        </g>
-        <g stroke="#32634c" stroke-width="12" fill="none" stroke-linecap="round">
-          <path d="M201 294Q140 250 103 274M201 294Q145 300 119 337M201 294Q212 224 263 210M201 294Q270 265 298 283M201 294Q242 317 272 352M201 294Q178 226 156 205"/>
-        </g>
-        <g stroke="#638464" stroke-width="6" fill="none" stroke-linecap="round">
-          <path d="M201 294Q135 264 90 280M201 294Q157 314 126 342M201 294Q224 233 275 220M201 294Q270 276 312 288M201 294Q238 321 281 360M201 294Q171 232 146 195"/>
-        </g>
-
-        <!-- security kiosk on the left approach -->
-        <g id="kiosk">
-          <path d="M72 468L205 451V544L72 566Z" fill="#dfded2" stroke="#939d95" stroke-width="3"/>
-          <path d="M72 468L205 451L220 463L85 482Z" fill="#f7f3e8"/>
-          <path d="M89 494L188 481V531L89 547Z" fill="url(#glass)" stroke="#eff0e5" stroke-width="5"/>
-          <path d="M89 494L188 481V493L89 506Z" fill="#23444a"/>
-          <path d="M104 510L173 501V521L104 532Z" fill="#293f42" opacity=".8"/>
-          <path d="M80 548L204 529" stroke="#898e84" stroke-width="5"/>
-          <rect x="92" y="475" width="111" height="11" fill="#d5d2c5"/>
-        </g>
-
-        <!-- entrance gate structure: flat beam, stepped cornice and rectangular supports -->
-        <g id="gate-structure">
-          <ellipse cx="800" cy="735" rx="685" ry="45" fill="#1e2a2a" opacity=".22" filter="url(#shadow)"/>
-          <!-- beam side and top cap -->
-          <path d="M174 187L1358 187L1418 215L220 215Z" fill="#8e938e"/>
-          <path d="M174 187L1358 187L1358 207L174 207Z" fill="#555f5d" opacity=".8"/>
-          <path d="M190 170L1350 170L1402 190L174 190Z" fill="#313e40"/>
-          <path d="M190 163L1350 163L1402 183L174 183Z" fill="url(#topConcrete)"/>
-          <path d="M174 183L1402 183L1393 196L165 196Z" fill="#c1c0b5"/>
-          <!-- main fascia -->
-          <path d="M184 194L1380 194L1360 330L200 330Z" fill="url(#concrete)" stroke="#a7aaa1" stroke-width="3"/>
-          <path d="M184 194L1380 194L1373 211L190 211Z" fill="#f8f5eb"/>
-          <path d="M200 317L1360 317L1353 333L206 333Z" fill="#aeb0a7"/>
-          <path d="M216 212L1347 212" stroke="#fffdf5" stroke-width="3" opacity=".65"/>
-          <path d="M220 304L1340 304" stroke="#b5b5aa" stroke-width="2" opacity=".55"/>
-          <!-- sign lettering -->
-          <text x="790" y="272" text-anchor="middle" fill="#173e68" font-family="Georgia,serif" font-size="39" font-weight="700" letter-spacing="3.2">G. L. A. UNIVERSITY, MATHURA, U.P.</text>
-          <path d="M398 285H1190" stroke="#d0cec1" stroke-width="1.5" opacity=".6"/>
-          <!-- stepped underside / chamfered inner opening -->
-          <path d="M280 330H1282V363H1245V388H1218V378H376V388H345V363H280Z" fill="#c8c8bd"/>
-          <path d="M305 330H1256V348H1231V366H395V348H305Z" fill="#f0ede2"/>
-          <path d="M395 366H1231V382H395Z" fill="#9ea39b" opacity=".65"/>
-          <!-- left pier: front and side faces -->
-          <path d="M220 324H360V740H220Z" fill="url(#concrete)" stroke="#a5a79e" stroke-width="3"/>
-          <path d="M360 324L389 337V724L360 740Z" fill="url(#concreteSide)" stroke="#9da198" stroke-width="2"/>
-          <path d="M210 319H368V339H210Z" fill="#f5f1e6"/>
-          <path d="M216 336H360V354H216Z" fill="#b9b9ae"/>
-          <path d="M216 714H360V745H216Z" fill="#d8d5c9"/>
-          <path d="M220 730H360" stroke="#f7f3e8" stroke-width="6" opacity=".65"/>
-          <!-- right pier with dark stone/tile lower cladding, matching visible reference detail -->
-          <path d="M1235 324H1376V740H1235Z" fill="url(#concrete)" stroke="#a5a79e" stroke-width="3"/>
-          <path d="M1376 324L1408 337V724L1376 740Z" fill="url(#concreteSide)" stroke="#9da198" stroke-width="2"/>
-          <path d="M1227 319H1384V339H1227Z" fill="#f5f1e6"/>
-          <path d="M1235 336H1376V354H1235Z" fill="#b9b9ae"/>
-          <path d="M1235 565H1376V734H1235Z" fill="url(#stonePattern)" stroke="#283235" stroke-width="3"/>
-          <path d="M1376 565L1408 578V724L1376 734Z" fill="url(#stone)" stroke="#283235" stroke-width="2"/>
-          <path d="M1227 558H1384V570H1227Z" fill="#b4b5aa"/>
-          <path d="M1235 735H1376" stroke="#f6f1e5" stroke-width="6" opacity=".5"/>
-          <!-- concrete surface weathering and joints -->
-          <g fill="none" stroke="#a6a69b" opacity=".35">
-            <path d="M252 388l-5 45M270 482l4 40M330 415l-3 31M1300 378l-6 34M1342 464l3 42"/>
-            <path d="M240 600H350M1250 545H1365" stroke-width="1"/>
-          </g>
-          <g fill="#aaa99f" opacity=".3"><circle cx="247" cy="398" r="2"/><circle cx="340" cy="470" r="2"/><circle cx="1305" cy="422" r="2"/><circle cx="1350" cy="510" r="2"/></g>
-        </g>
-
-        <!-- blue-black iron swing gates with vertical bars, finials and ornamental loops -->
-        <g id="gate-panels">
-          <g id="gate-left">
-            <path d="M390 525L700 510V683L390 701Z" fill="url(#metal)" stroke="#152a35" stroke-width="7"/>
-            <path d="M390 536L700 522M390 676L700 660" stroke="#7b8c8c" stroke-width="5"/>
-            <g stroke="#9caeaa" stroke-width="3" opacity=".9">
-              <path d="M405 529V693M431 528V691M457 527V690M483 526V689M509 525V687M535 524V686M561 523V684M587 522V683M613 521V682M639 520V680M665 519V679M690 518V677"/>
-            </g>
-            <g fill="#c0c5bb" stroke="#233d49" stroke-width="2">
-              <path d="M399 525l6-16 6 16Z M425 524l6-16 6 16Z M451 523l6-16 6 16Z M477 522l6-16 6 16Z M503 521l6-16 6 16Z M529 520l6-16 6 16Z M555 519l6-16 6 16Z M581 518l6-16 6 16Z M607 517l6-16 6 16Z M633 516l6-16 6 16Z M659 515l6-16 6 16Z M685 514l6-16 6 16Z"/>
-            </g>
-            <path d="M410 574Q445 541 478 574Q510 607 543 574Q576 541 609 574Q642 607 676 574" fill="none" stroke="#9dafaa" stroke-width="4"/>
-            <path d="M410 620Q445 653 478 620Q510 587 543 620Q576 653 609 620Q642 587 676 620" fill="none" stroke="#71898b" stroke-width="3"/>
-            <circle cx="545" cy="597" r="13" fill="#b8c3bc" stroke="#203943" stroke-width="5"/>
-            <path d="M400 699L400 715M689 682L689 700" stroke="#243841" stroke-width="8"/>
-          </g>
-          <g id="gate-right">
-            <path d="M900 510L1210 525V701L900 683Z" fill="url(#metal)" stroke="#152a35" stroke-width="7"/>
-            <path d="M900 522L1210 536M900 660L1210 676" stroke="#7b8c8c" stroke-width="5"/>
-            <g stroke="#9caeaa" stroke-width="3" opacity=".9">
-              <path d="M910 519V677M936 520V679M962 521V680M988 522V682M1014 523V683M1040 524V685M1066 525V686M1092 526V688M1118 527V689M1144 528V690M1170 529V692M1196 530V693"/>
-            </g>
-            <g fill="#c0c5bb" stroke="#233d49" stroke-width="2">
-              <path d="M904 514l6-16 6 16Z M930 515l6-16 6 16Z M956 516l6-16 6 16Z M982 517l6-16 6 16Z M1008 518l6-16 6 16Z M1034 519l6-16 6 16Z M1060 520l6-16 6 16Z M1086 521l6-16 6 16Z M1112 522l6-16 6 16Z M1138 523l6-16 6 16Z M1164 524l6-16 6 16Z M1190 525l6-16 6 16Z"/>
-            </g>
-            <path d="M924 574Q957 607 990 574Q1023 541 1056 574Q1089 607 1122 574Q1155 541 1188 574" fill="none" stroke="#9dafaa" stroke-width="4"/>
-            <path d="M924 620Q957 587 990 620Q1023 653 1056 620Q1089 587 1122 620Q1155 653 1188 620" fill="none" stroke="#71898b" stroke-width="3"/>
-            <circle cx="1055" cy="597" r="13" fill="#b8c3bc" stroke="#203943" stroke-width="5"/>
-            <path d="M911 677L911 695M1200 694L1200 715" stroke="#243841" stroke-width="8"/>
-          </g>
-          <g stroke="#263c46" stroke-width="6" fill="none"><path d="M382 514V714M1218 514V714"/></g>
-          <g fill="#bac2b8" stroke="#243b45" stroke-width="3"><path d="M373 514l9-22 9 22Z M1209 514l9-22 9 22Z"/></g>
-        </g>
-
-        <!-- left-side entry notice board and small barrier -->
-        <g id="entry-sign">
-          <path d="M40 385L194 369V454L40 472Z" fill="#0d514e" stroke="#d5e3d7" stroke-width="5"/>
-          <path d="M47 392L188 378V444L47 460Z" fill="#1e6c67"/>
-          <text x="117" y="409" text-anchor="middle" fill="#eff4e8" font-size="14" font-weight="800" letter-spacing="1.4">NO ENTRY</text>
-          <text x="117" y="428" text-anchor="middle" fill="#eff4e8" font-size="12" font-weight="700">WITHOUT HELMET</text>
-          <path d="M63 468V537M176 455V523" stroke="#3f4a48" stroke-width="7"/>
-          <path d="M63 477L179 465" stroke="#e3e1d6" stroke-width="7"/>
-          <path d="M67 477L81 476M100 473L114 471M135 469L149 467" stroke="#c14e35" stroke-width="6"/>
-        </g>
-
-        <!-- small notice / information panels at the far side -->
-        <g opacity=".95">
-          <path d="M1407 450L1545 468V548L1407 531Z" fill="#e7e6da" stroke="#a3a89f" stroke-width="3"/>
-          <path d="M1417 460L1534 475V486L1417 471Z" fill="#285c5a"/>
-          <path d="M1421 492L1529 506M1421 503L1518 516M1421 514L1496 526" stroke="#9ca49b" stroke-width="3"/>
-        </g>
-
-        <!-- people for scale: security staff and campus visitors -->
-        <g id="people">
-          <g transform="translate(1140 558)">
-            <ellipse cx="0" cy="125" rx="20" ry="7" fill="#27312f" opacity=".25"/>
-            <circle cx="0" cy="14" r="10" fill="#986d50"/>
-            <path d="M-12 10Q0-3 12 10L10 15H-10Z" fill="#ded9c9"/>
-            <path d="M-13 28Q0 20 13 28L17 82H-17Z" fill="#d6d7cd"/>
-            <path d="M-12 37L-28 68L-22 72L-7 52M12 37L26 66L20 71L7 52" stroke="#b9aa94" stroke-width="8" fill="none" stroke-linecap="round"/>
-            <path d="M-10 80L-12 121M10 80L13 121" stroke="#323e43" stroke-width="9" stroke-linecap="round"/>
-            <path d="M-12 122H-22M13 122H23" stroke="#202a30" stroke-width="7" stroke-linecap="round"/>
-          </g>
-          <g transform="translate(740 572) scale(.72)">
-            <circle cx="0" cy="14" r="9" fill="#a9785d"/><path d="M-12 10Q0-5 12 10L10 15H-10Z" fill="#253c40"/>
-            <path d="M-13 28Q0 20 13 28L15 80H-15Z" fill="#344b4d"/>
-            <path d="M-9 78L-11 120M9 78L11 120" stroke="#353b3d" stroke-width="10" stroke-linecap="round"/>
-          </g>
-          <g transform="translate(875 583) scale(.58)">
-            <circle cx="0" cy="14" r="9" fill="#936d54"/><path d="M-12 10Q0-5 12 10L10 15H-10Z" fill="#d7d4c7"/>
-            <path d="M-13 28Q0 20 13 28L15 80H-15Z" fill="#858f83"/>
-            <path d="M-9 78L-11 120M9 78L11 120" stroke="#344044" stroke-width="10" stroke-linecap="round"/>
-          </g>
-        </g>
-
-        <!-- lamp posts, security lights and subtle concrete marks -->
-        <g stroke="#536360" stroke-width="5" fill="none" opacity=".9">
-          <path d="M430 457V330Q430 310 449 310H475M1150 453V337Q1150 317 1132 317H1110"/>
-        </g>
-        <g fill="#e9e5d8" stroke="#68736d" stroke-width="3"><rect x="470" y="302" width="26" height="11" rx="3"/><rect x="1087" y="309" width="26" height="11" rx="3"/></g>
-        <g stroke="#9b9b91" stroke-width="2" opacity=".35"><path d="M238 374l18-4M250 420l-5 20M1322 382l-9 31M1306 480l6 28M560 330l35 0"/></g>
-        <rect width="1600" height="900" fill="transparent" filter="url(#grain)" opacity=".22"/>
-      </g>
-    </svg>
+  <div id="view" aria-label="3D reconstruction of GLA University's first entrance gate"></div>
+  <div class="top"><div class="brand">GLAVERSE <span>/ FIRST GATE</span></div><div class="location">GLA UNIVERSITY · MATHURA</div></div>
+  <div class="bottom">
+    <div class="hint"><strong>DRAG</strong> ROTATE VIEW &nbsp;·&nbsp; <strong>SCROLL</strong> ZOOM<br><strong>W A S D</strong> OR ARROW KEYS · MOVE CAMERA</div>
+    <div class="actions"><button id="gateToggle">CLOSE GATE</button><button id="reset">RESET VIEW</button></div>
   </div>
-
-  <div class="hud topbar">
-    <div class="brand"><span class="brand-mark">G</span><span>GLAVERSE</span><span style="opacity:.45">/</span><span style="color:#b4c8bf">CAMPUS RECONSTRUCTION</span></div>
-    <div class="tag">MATHURA, U.P. &nbsp;·&nbsp; GATE 01</div>
-  </div>
-  <section class="hud panel">
-    <div class="eyebrow">Campus entrance · 01</div>
-    <h1>GLA First Gate</h1>
-    <p>The flat-beam entrance with the blue university fascia, concrete piers and metal entry gates.</p>
-    <div class="panel-rule"></div>
-    <div class="panel-meta"><span>AREA</span><strong>MAIN ENTRY</strong></div>
-    <div class="panel-meta" style="margin-top:8px"><span>SCENE</span><strong>GATE ONLY</strong></div>
-  </section>
-  <div class="hud controls">
-    <div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
-    <div class="control-copy">MOVE VIEW<br>DRAG TO LOOK · SCROLL TO ZOOM</div>
-  </div>
-  <div class="hud actions">
-    <button id="gateButton" type="button">OPEN GATE · E</button>
-    <button id="resetButton" type="button">RESET VIEW · R</button>
-  </div>
-  <div id="notice" role="status" aria-live="polite"></div>
-  <div class="footnote">REFERENCE-BASED VISUAL RECONSTRUCTION · FIRST GATE ONLY</div>
+  <div id="toast" role="status"></div>
+  <div id="loading">BUILDING GLA FIRST GATE<small>Loading detailed 3D architecture…</small></div>
 </div>
-<script>
-(() => {
-  const viewport = document.getElementById('viewport');
-  const world = document.getElementById('world');
-  const leftGate = document.getElementById('gate-left');
-  const rightGate = document.getElementById('gate-right');
-  const gateButton = document.getElementById('gateButton');
-  const resetButton = document.getElementById('resetButton');
-  const notice = document.getElementById('notice');
-  let offsetX = 0, offsetY = 0, zoom = 1, dragging = false, lastX = 0, lastY = 0, gateOpen = false, noticeTimer;
-  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-  function render() {
-    world.setAttribute('transform', 'translate(' + offsetX + ' ' + offsetY + ') translate(800 450) scale(' + zoom + ') translate(-800 -450)');
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+const host=document.getElementById('view');
+const loading=document.getElementById('loading');
+const toastEl=document.getElementById('toast');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xc8dadd);
+scene.fog=new THREE.Fog(0xc8dadd,42,100);
+
+const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,180);
+camera.position.set(5.8,8.4,28.5);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+host.appendChild(renderer.domElement);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,4.2,0);
+controls.enableDamping=true;
+controls.dampingFactor=.055;
+controls.minDistance=12;
+controls.maxDistance=48;
+controls.minPolarAngle=.62;
+controls.maxPolarAngle=1.48;
+controls.maxAzimuthAngle=1.15;
+controls.minAzimuthAngle=-1.15;
+controls.enablePan=true;
+controls.panSpeed=.55;
+
+scene.add(new THREE.HemisphereLight(0xe5f2f4,0x797264,2.0));
+const sun=new THREE.DirectionalLight(0xfff1d8,3.1);
+sun.position.set(-16,24,18);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-30;sun.shadow.camera.right=30;
+sun.shadow.camera.top=25;sun.shadow.camera.bottom=-18;
+sun.shadow.bias=-.00022;
+sun.shadow.normalBias=.025;
+scene.add(sun);
+const fill=new THREE.DirectionalLight(0xc4e0e7,.8);
+fill.position.set(18,10,-12);scene.add(fill);
+
+const mat=(color,roughness=.86,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const concrete=mat(0xe5e2d8,.94);
+const concreteBright=mat(0xf0eee5,.91);
+const concreteShade=mat(0xc7c7be,.95);
+const concreteSide=mat(0xb7b9b1,.96);
+const charcoal=mat(0x303b3e,.92);
+const stone=mat(0x434b4d,.92);
+const blueMetal=mat(0x183a4a,.58,.58);
+const blueEdge=mat(0x274e5c,.5,.62);
+const teal=mat(0x08756d,.48,.15);
+const tealDark=mat(0x07534f,.68,.12);
+const cream=mat(0xe5e0d1,.88);
+const glass=mat(0x7c9a9c,.35,.12);
+const black=mat(0x1d282b,.55,.4);
+const asphalt=mat(0x555e5d,1,0);
+const paving=mat(0xbdbdb2,.98,0);
+const green1=mat(0x254c38,.98);
+const green2=mat(0x376346,.98);
+const green3=mat(0x4e7654,.98);
+const bark=mat(0x65533e,1);
+
+function box(parent,w,h,d,material,x,y,z,opts={}){
+  const g=new THREE.BoxGeometry(w,h,d,opts.segW||1,opts.segH||1,opts.segD||1);
+  const m=new THREE.Mesh(g,material);
+  m.position.set(x,y,z);
+  m.castShadow=opts.cast!==false;
+  m.receiveShadow=opts.receive!==false;
+  parent.add(m);
+  return m;
+}
+function cylinder(parent,rt,rb,h,material,x,y,z,segments=16){
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);
+  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+}
+function chamferedPier(parent,w,h,d,material,x,baseY,z){
+  const c=.12,s=new THREE.Shape();
+  s.moveTo(-w/2+c,0);s.lineTo(w/2-c,0);s.lineTo(w/2,c);
+  s.lineTo(w/2,h-c);s.lineTo(w/2-c,h);s.lineTo(-w/2+c,h);
+  s.lineTo(-w/2,h-c);s.lineTo(-w/2,c);s.closePath();
+  const geo=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.045,bevelThickness:.045,curveSegments:2});
+  geo.computeVertexNormals();
+  const mesh=new THREE.Mesh(geo,material);
+  mesh.position.set(x,baseY,z-d/2);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);
+  return mesh;
+}
+function makeNoiseTexture(){
+  const c=document.createElement('canvas');c.width=256;c.height=256;
+  const ctx=c.getContext('2d');const im=ctx.createImageData(256,256);
+  let seed=417;
+  for(let i=0;i<im.data.length;i+=4){seed=(seed*1664525+1013904223)>>>0;const v=180+(seed%65);im.data[i]=v;im.data[i+1]=v;im.data[i+2]=v;im.data[i+3]=255;}
+  ctx.putImageData(im,0,0);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);t.colorSpace=THREE.NoColorSpace;return t;
+}
+const noise=makeNoiseTexture();
+const plaster=new THREE.MeshStandardMaterial({color:0xe8e4d9,roughness:.96,bumpMap:noise,bumpScale:.035});
+const roadMat=new THREE.MeshStandardMaterial({color:0x626867,roughness:1,bumpMap:noise,bumpScale:.07});
+const stoneMat=new THREE.MeshStandardMaterial({color:0x454c4d,roughness:.94,bumpMap:noise,bumpScale:.055});
+
+function makeSignTexture(){
+  const c=document.createElement('canvas');c.width=2048;c.height=300;
+  const ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.font='700 190px Arial, Helvetica, sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='#174b88';ctx.shadowColor='#0b2547';ctx.shadowBlur=2;ctx.shadowOffsetY=2;
+  ctx.fillText('GLA UNIVERSITY',1024,156);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function addTree(x,z,scale=1){
+  const group=new THREE.Group();group.position.set(x,0,z);group.scale.setScalar(scale);scene.add(group);
+  cylinder(group,.16,.24,3.7,bark,0,1.85,0,9);
+  const crowns=[[-.75,3.8,.1,1.5], [.55,4.1,-.15,1.7],[0,4.8,.15,1.55],[-.15,5.4,-.1,1.15],[1,3.7,.25,1.1]];
+  crowns.forEach((p,i)=>{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(p[3],2),[green1,green2,green3][i%3]);m.position.set(p[0],p[1],p[2]);m.scale.set(1,.85,1);m.castShadow=true;m.receiveShadow=true;group.add(m);});
+}
+function addTileLines(x,z,w,h){
+  // Fine recessed grout lines on the dark-stone support cladding.
+  for(let y=.32;y<h;y+=.36){
+    box(scene,w,.018,.026,charcoal,x,.16+y,z+.025,{cast:false});
   }
-  function toast(message) {
-    notice.textContent = message;
-    notice.classList.add('show');
-    clearTimeout(noticeTimer);
-    noticeTimer = setTimeout(() => notice.classList.remove('show'), 1500);
+  for(let xx=-w/2+.26;xx<w/2;xx+=.48){
+    for(let y=.18;y<h;y+=.72){
+      box(scene,.014,.34,.025,charcoal,x+xx,y+.17,z+.03,{cast:false});
+    }
   }
-  function toggleGate() {
-    gateOpen = !gateOpen;
-    leftGate.style.transition = 'transform .75s cubic-bezier(.2,.8,.2,1)';
-    rightGate.style.transition = 'transform .75s cubic-bezier(.2,.8,.2,1)';
-    leftGate.style.transform = gateOpen ? 'translate(-285px, 8px) skewY(2deg)' : '';
-    rightGate.style.transform = gateOpen ? 'translate(285px, 8px) skewY(-2deg)' : '';
-    gateButton.textContent = gateOpen ? 'CLOSE GATE · E' : 'OPEN GATE · E';
-    toast(gateOpen ? 'Main entry gates opened' : 'Main entry gates closed');
+}
+function makeGateLeaf(name,hingeX,side){
+  const pivot=new THREE.Group();pivot.position.set(hingeX,.24,1.02);scene.add(pivot);
+  const leaf=new THREE.Group();pivot.add(leaf);
+  const width=4.75,height=2.72,center=side==='left'?-width/2:width/2;
+  const x0=center;
+  // Heavy perimeter rails.
+  box(leaf,width,.13,.14,blueEdge,x0,height-.08,0);
+  box(leaf,width,.13,.14,blueEdge,x0,.08,0);
+  box(leaf,.13,height,.14,blueEdge,side==='left'?-width+.065:.065,height/2,0);
+  box(leaf,.14,height,.14,blueEdge,side==='left'?.065:width-.065,height/2,0);
+  const minX=side==='left'?-width+.23:.23,maxX=side==='left'?.0:width-.23;
+  const span=maxX-minX;
+  for(let x=minX+.18;x<maxX;x+=.32){
+    cylinder(leaf,.028,.028,height-.22,blueMetal,x,height/2,0,8);
+    const fin=cylinder(leaf,.064,.022,.15,blueEdge,x,height-.005,0,8);fin.position.y=height+.005;
+    const sphere=new THREE.Mesh(new THREE.SphereGeometry(.048,8,6),blueEdge);sphere.position.set(x,height+.085,0);leaf.add(sphere);
   }
-  function reset() {
-    offsetX = 0; offsetY = 0; zoom = 1;
-    render();
-    toast('View reset to front approach');
+  box(leaf,span,.075,.17,blueEdge,(minX+maxX)/2,height*.37,0);
+  box(leaf,span,.075,.17,blueEdge,(minX+maxX)/2,height*.68,0);
+  // Repeating small scroll motifs, made of iron rings and curled bars.
+  for(let x=minX+.52;x<maxX-.15;x+=.76){
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.17,.022,6,18),blueEdge);
+    ring.position.set(x,height*.52,.02);ring.castShadow=true;leaf.add(ring);
+    const bead=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),blueEdge);
+    bead.position.set(x,height*.52,.03);leaf.add(bead);
   }
-  viewport.addEventListener('pointerdown', (event) => {
-    if (event.target.closest('button')) return;
-    dragging = true; lastX = event.clientX; lastY = event.clientY;
-    viewport.classList.add('dragging');
-    viewport.setPointerCapture(event.pointerId);
-  });
-  viewport.addEventListener('pointermove', (event) => {
-    if (!dragging) return;
-    offsetX = clamp(offsetX + (event.clientX - lastX) * 1.25, -520, 520);
-    offsetY = clamp(offsetY + (event.clientY - lastY) * 1.25, -300, 300);
-    lastX = event.clientX; lastY = event.clientY; render();
-  });
-  function stopDrag() { dragging = false; viewport.classList.remove('dragging'); }
-  viewport.addEventListener('pointerup', stopDrag);
-  viewport.addEventListener('pointercancel', stopDrag);
-  viewport.addEventListener('wheel', (event) => {
-    event.preventDefault();
-    zoom = clamp(zoom + (event.deltaY < 0 ? .08 : -.08), .78, 1.65);
-    render();
-  }, {passive:false});
-  gateButton.addEventListener('click', toggleGate);
-  resetButton.addEventListener('click', reset);
-  window.addEventListener('keydown', (event) => {
-    const key = event.key.toLowerCase();
-    if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key)) event.preventDefault();
-    if (key === 'w' || key === 'arrowup') { offsetY = clamp(offsetY + 24, -300, 300); }
-    else if (key === 's' || key === 'arrowdown') { offsetY = clamp(offsetY - 24, -300, 300); }
-    else if (key === 'a' || key === 'arrowleft') { offsetX = clamp(offsetX + 24, -520, 520); }
-    else if (key === 'd' || key === 'arrowright') { offsetX = clamp(offsetX - 24, -520, 520); }
-    else if (key === 'e') toggleGate();
-    else if (key === 'r') reset();
-    else return;
-    render();
-  });
-  render();
-})();
+  const hingeMat=mat(0x101f26,.45,.72);
+  for(const y of [.38,1.35,2.28]){
+    const h=cylinder(pivot,.085,.085,.22,hingeMat,0,y,0,10);h.rotation.z=Math.PI/2;
+  }
+  return {pivot,leaf,side};
+}
+
+// Ground plane: the gate is the subject; no other campus buildings/areas are modelled.
+box(scene,100,.2,85,paving,0,-.12,-10,{cast:false});
+box(scene,17,.035,58,roadMat,0,.006,-18,{cast:false});
+box(scene,46,.04,17,paving,0,.02,15,{cast:false});
+const apronLine=mat(0x8b8c82,.98);
+for(let x=-21;x<=21;x+=5.25)box(scene,.025,.012,17,apronLine,x,.046,15,{cast:false});
+for(let z=8;z<=22;z+=4)box(scene,46,.012,.025,apronLine,0,.047,z,{cast:false});
+// Slight raised kerb strips along the back edge of the concrete apron.
+box(scene,46,.16,.28,concreteBright,0,.1,6.4);
+box(scene,.25,.16,15,concreteBright,-22.8,.1,13.7);
+box(scene,.25,.16,15,concreteBright,22.8,.1,13.7);
+
+// Trees remain in the distance behind the entrance, as seen through the gate openings.
+[[-18,-21,.9],[-14,-23,1.1],[-10,-22,.88],[10,-23,.9],[15,-22,1.05],[19,-20,.85],[-20,-8,.8],[20,-8,.8]].forEach(p=>addTree(...p));
+
+// Main gateway: broad, straight, white horizontal fascia with two large open bays.
+const gateWidth=28.8;
+const fasciaY=6.55;
+box(scene,gateWidth,1.8,2.2,plaster,0,fasciaY,0);
+box(scene,gateWidth+.5,.19,2.55,concreteBright,0,7.55,0);
+box(scene,gateWidth+.28,.11,2.42,concreteShade,0,7.39,0);
+box(scene,gateWidth+.15,.12,2.32,concreteBright,0,5.62,0);
+box(scene,gateWidth+.65,.12,2.65,concreteShade,0,7.69,0);
+// Fine front edge courses under the sign fascia.
+box(scene,gateWidth,.055,2.27,concreteBright,0,7.39,0);
+box(scene,gateWidth,.075,2.25,concreteShade,0,5.66,0);
+
+// Three principal square structural supports, set into the gate beam.
+const pierX=[-13.05,.55,13.05];
+pierX.forEach((x,i)=>{
+  chamferedPier(scene,i===1?2.0:1.72,5.72,2.35,plaster,x,.16,0);
+  box(scene,(i===1?2.16:1.9),.25,2.55,concreteBright,x,.23,0);
+  box(scene,(i===1?2.12:1.86),.12,2.48,concreteShade,x,.42,0);
+  box(scene,(i===1?2.14:1.88),.19,2.5,concreteBright,x,5.74,0);
+  box(scene,(i===1?2.22:1.96),.12,2.58,concreteShade,x,5.91,0);
+});
+// Dark charcoal stone cladding on the lower face of the centre support.
+box(scene,2.04,2.84,.105,stoneMat,.55,1.95,1.21);
+addTileLines(.55,1.22,2.0,2.75);
+// Side return on centre pier to make the masonry read as a solid 3D volume.
+box(scene,.13,2.84,2.22,charcoal,1.63,1.95,0);
+
+// Angular underside haunches where the beam meets the piers; chamfered triangular concrete brackets.
+function haunch(x,side){
+  const shape=new THREE.Shape();
+  if(side==='left'){shape.moveTo(0,0);shape.lineTo(2.5,0);shape.lineTo(0,1.2);shape.closePath();}
+  else{shape.moveTo(0,0);shape.lineTo(-2.5,0);shape.lineTo(0,1.2);shape.closePath();}
+  const geo=new THREE.ExtrudeGeometry(shape,{depth:2.0,bevelEnabled:true,bevelSegments:2,bevelSize:.04,bevelThickness:.04});
+  const m=new THREE.Mesh(geo,concreteBright);m.position.set(x,5.62,1.02);m.castShadow=true;m.receiveShadow=true;scene.add(m);
+}
+haunch(-12.18,'left');haunch(12.18,'right');
+haunch(-.45,'right');haunch(1.55,'left');
+
+// A narrow recessed sign field and correctly proportioned blue university lettering.
+const signTexture=makeSignTexture();
+const signMaterial=new THREE.MeshBasicMaterial({map:signTexture,transparent:true,depthWrite:false,side:THREE.DoubleSide});
+const sign=new THREE.Mesh(new THREE.PlaneGeometry(14.8,1.12),signMaterial);
+sign.position.set(0,6.67,1.117);scene.add(sign);
+box(scene,15.25,.035,.025,concreteShade,0,7.25,1.13,{cast:false});
+box(scene,15.25,.025,.025,concreteBright,0,6.08,1.13,{cast:false});
+
+// Fine vertical expansion joints and light weathering on the fascia.
+const joint=mat(0xc5c4b8,.98);
+[-12.6,-7.2,7.2,12.6].forEach(x=>box(scene,.018,1.25,.012,joint,x,6.52,1.115,{cast:false}));
+const fasciaLedge=box(scene,gateWidth+.6,.09,.32,concreteSide,0,5.55,1.08);fasciaLedge.castShadow=false;
+
+// Under-beam lights and their small steel mounts.
+const lightHousing=mat(0x596366,.46,.52);
+for(const x of [-9,-3,3,9]){
+  box(scene,.42,.09,.24,lightHousing,x,5.48,1.05);
+  box(scene,.3,.025,.16,mat(0xffe9b9,.25),x,5.425,1.07,{cast:false});
+  const glow=new THREE.PointLight(0xffdfa2,.12,4);glow.position.set(x,5.35,1.7);scene.add(glow);
+}
+// Slim upper floodlights.
+for(const x of [-10.5,-4,4,10.5]){
+  box(scene,.36,.09,.22,lightHousing,x,7.78,.25);
+  const lamp=box(scene,.26,.025,.12,cream,x,7.72,.34);lamp.castShadow=false;
+}
+
+// Open dark-blue iron gate leaves, mounted at the centre masonry pier.
+const leftLeaf=makeGateLeaf('left',-.55,'left');
+const rightLeaf=makeGateLeaf('right',1.65,'right');
+leftLeaf.pivot.rotation.y=.72;
+rightLeaf.pivot.rotation.y=-.72;
+
+// Secondary open metal fence sections set farther back, one in each outer bay.
+function fencePanel(x1,x2,z){
+  const g=new THREE.Group();g.position.set((x1+x2)/2,.12,z);scene.add(g);
+  const w=x2-x1,h=2.15;
+  box(g,w,.12,.12,blueEdge,0,h,0);
+  box(g,w,.12,.12,blueEdge,0,.08,0);
+  for(let x=-w/2+.14;x<w/2;x+=.28){
+    cylinder(g,.025,.025,h-.14,blueMetal,x,h/2,0,7);
+    cylinder(g,.052,.015,.12,blueEdge,x,h+.05,0,7);
+  }
+  return g;
+}
+fencePanel(-12,-8.7,-1.4);
+fencePanel(8.7,12,-1.4);
+
+// Right-hand green security shade, visible as a distinct element of this first-gate reference.
+const canopy=new THREE.Group();canopy.position.set(10.2,0,2.35);scene.add(canopy);
+box(canopy,7.0,.18,3.8,teal,0,3.85,0);
+box(canopy,7.15,.11,3.92,tealDark,0,3.73,0);
+box(canopy,7.05,.12,.12,concreteBright,0,3.92,1.88);
+for(const x of [-3.2,3.2]){
+  box(canopy,.13,3.72,.13,blueEdge,x,1.86,1.55);
+  box(canopy,.13,3.72,.13,blueEdge,x,1.86,-1.55);
+  box(canopy,.25,.14,.25,tealDark,x,.15,1.55);
+}
+box(canopy,5.9,.08,.12,tealDark,0,3.2,1.56);
+box(canopy,5.9,.08,.12,tealDark,0,3.2,-1.56);
+// Guard counter / small security cabin under the canopy.
+box(canopy,4.55,1.05,1.0,cream,0,.68,.8);
+box(canopy,4.58,.12,1.08,tealDark,0,1.24,.8);
+box(canopy,4.1,.54,.08,teal,0,.67,1.32);
+for(let x=-1.75;x<=1.76;x+=.28){
+  const stripe=box(canopy,.11,.54,.025,concreteBright,x,.67,1.37);
+  stripe.rotation.z=.28;
+}
+box(canopy,3.6,.08,.08,blueEdge,0,1.48,.82);
+// Small white notice board at the back of the security station.
+box(canopy,1.3,.72,.07,concreteBright,0,2.22,-.62);
+box(canopy,1.1,.035,.02,teal,0,2.42,-.57);
+box(canopy,.85,.025,.02,concreteSide,0,2.23,-.57);
+
+// Left edge: small security window/door structure visible at the edge of the gate.
+const leftBooth=new THREE.Group();leftBooth.position.set(-15.1,0,1.0);scene.add(leftBooth);
+box(leftBooth,2.05,2.75,2.1,concreteBright,0,1.38,0);
+box(leftBooth,1.32,1.18,.045,glass,-.1,1.73,1.08);
+box(leftBooth,1.42,.12,.08,tealDark,-.1,2.39,1.12);
+box(leftBooth,.09,1.2,.08,blueEdge,-.82,1.73,1.13);
+box(leftBooth,.09,1.2,.08,blueEdge,.62,1.73,1.13);
+
+// Small boundary returns attached to the gate ends, not separate campus buildings.
+function lowWing(x,sign){
+  const wing=box(scene,3.1,1.15,.55,plaster,x,.73,.0);
+  wing.rotation.y=sign*.12;
+  box(scene,3.2,.11,.68,concreteBright,x,1.35,0).rotation.y=sign*.12;
+}
+lowWing(-14.55,-1);lowWing(14.55,1);
+
+// Yellow-and-black speed curb behind the open gate.
+for(let x=-5.8;x<5.8;x+=.75){
+  const stripe=box(scene,.76,.13,.48,(Math.floor((x+5.8)/.75)%2===0)?mat(0xd7c38b,.8):black,x,.12,-4.4);
+  stripe.rotation.z=.015;
+}
+
+// Discreet scale reference figures outside the gate, kept small so the architecture remains dominant.
+function person(x,z,scale=1){
+  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
+  const skin=mat(0x9a7055,.9),shirt=mat(0xd7d8ca,.85),pants=mat(0x303b3e,.9),shoe=mat(0x20282b,.85);
+  cylinder(g,.12,.13,.24,skin,0,1.63,0,10);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.135,10,8),skin);head.position.set(0,1.94,0);g.add(head);
+  box(g,.44,.72,.23,shirt,0,1.16,0);
+  box(g,.16,.68,.17,pants,-.12,.48,0);box(g,.16,.68,.17,pants,.12,.48,0);
+  box(g,.25,.09,.38,shoe,-.12,.12,.06);box(g,.25,.09,.38,shoe,.12,.12,.06);
+  return g;
+}
+person(6.8,3.5,.83);
+person(-6.4,4.0,.78);
+
+// Front approach faint tyre/scuff marks and slab seams.
+const scuff=mat(0x8e8f86,.98);
+for(let i=0;i<7;i++){
+  const mark=box(scene,.018,.006,1.5,scuff,-17+i*5.6,.035,17+(i%2)*1.7);
+  mark.rotation.y=.38;
+}
+
+// Lighting, camera and controls.
+function showToast(text){
+  toastEl.textContent=text;toastEl.classList.add('show');
+  clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toastEl.classList.remove('show'),1450);
+}
+let gateState='open';
+let gateTarget=0;
+function setGate(open){
+  gateState=open?'open':'closed';
+  gateTarget=open?0:1.28;
+  document.getElementById('gateToggle').textContent=open?'CLOSE GATE':'OPEN GATE';
+  showToast(open?'First Gate opened':'First Gate closed');
+}
+document.getElementById('gateToggle').addEventListener('click',()=>setGate(gateState!=='open'));
+const initialCamera=new THREE.Vector3(5.8,8.4,28.5);
+function resetView(){
+  camera.position.copy(initialCamera);controls.target.set(0,4.2,0);controls.update();showToast('Front view restored');
+}
+document.getElementById('reset').addEventListener('click',resetView);
+const keys=new Set();
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);e.preventDefault();}
+  if(k==='r')resetView();
+  if(k==='e')setGate(gateState!=='open');
+});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+function moveCamera(){
+  const v=new THREE.Vector3();
+  if(keys.has('w')||keys.has('arrowup'))v.z-=.12;
+  if(keys.has('s')||keys.has('arrowdown'))v.z+=.12;
+  if(keys.has('a')||keys.has('arrowleft'))v.x-=.12;
+  if(keys.has('d')||keys.has('arrowright'))v.x+=.12;
+  if(v.lengthSq()){camera.position.add(v);controls.target.add(v);}
+}
+const clock=new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.05);
+  const speed=1-Math.exp(-dt*4.3);
+  leftLeaf.pivot.rotation.y+=((gateTarget===0?.72:0)-leftLeaf.pivot.rotation.y)*speed;
+  rightLeaf.pivot.rotation.y+=((gateTarget===0?-.72:0)-rightLeaf.pivot.rotation.y)*speed;
+  moveCamera();controls.update();renderer.render(scene,camera);
+}
+function resize(){
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));
+}
+addEventListener('resize',resize);
+renderer.compile(scene,camera);
+loading.classList.add('hidden');
+setTimeout(()=>loading.remove(),500);
+animate();
 </script>
 </body>
 </html>

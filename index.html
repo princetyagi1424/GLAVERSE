@@ -53,9 +53,9 @@ button.primary{background:#174b88;border-color:#b5d4ea}
 </head>
 <body>
 <div id="app">
-  <div id="viewport" aria-label="Interactive three dimensional reconstruction of GLA University's main entrance gate"></div>
+  <div id="viewport" aria-label="Interactive three dimensional GLA University campus world"></div>
   <header class="topbar">
-    <div class="brand">GLAVERSE <span>/ MAIN GATE</span></div>
+    <div class="brand">GLAVERSE <span>/ COMPLETE CAMPUS WORLD</span></div>
     <div class="place" id="locationBadge">GLA UNIVERSITY • MAIN GATE</div>
   </header>
 
@@ -93,121 +93,26 @@ const root = document.getElementById('viewport');
 const toastNode = document.getElementById('toast');
 const locationBadge = document.getElementById('locationBadge');
 const loadingNode = document.getElementById('loading');
+
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(43, innerWidth / innerHeight, 0.1, 300);
+const camera = new THREE.PerspectiveCamera(43, innerWidth / innerHeight, 0.1, 700);
 camera.position.set(0, 7.0, 25.5);
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: 'high-performance'
+});
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.8));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
-renderer.physicallyCorrectLights = true;
+renderer.toneMappingExposure = 1.12;
 root.appendChild(renderer.domElement);
+renderer.domElement.tabIndex = 0;
 
 setupMasterEnvironment(scene, renderer);
-const campusRuntime = createMasterGLACampus();
-const {
-  campusGroup,
-  toggleGates,
-  updateCampus,
-  clampPlayerPosition,
-  getGatesOpen
-} = campusRuntime;
-scene.add(campusGroup);
-
-// 3D ground navigation markers are part of the world and have independent raycast targets.
-function createGroundNavigation(sceneRoot) {
-  const navGroup = new THREE.Group();
-  navGroup.name = "GLA_Ground_Navigation_Arrows";
-  const pickTargets = [];
-  const entries = [
-    { key:"admin", label:"WAY TO ADMINISTRATIVE BLOCK", x:-5.2, z:-16.0, angle:0 },
-    { key:"outside", label:"WAY TO OUTSIDE", x:-5.2, z:-7.1, angle:Math.PI },
-    { key:"cafe", label:"WAY TO CAFETERIA-1", x:-9.1, z:-29.0, angle:Math.PI/2 },
-    { key:"atm", label:"WAY TO ATM", x:9.1, z:-82.0, angle:-Math.PI/2 }
-  ];
-  entries.forEach((entry) => {
-    const marker = new THREE.Group();
-    marker.position.set(entry.x, 0, entry.z);
-    marker.rotation.y = entry.angle;
-
-    const pad = new THREE.Mesh(
-      new THREE.CircleGeometry(1.55, 40),
-      new THREE.MeshBasicMaterial({ color:0x082f2d, transparent:true, opacity:0.82, depthWrite:false, side:THREE.DoubleSide })
-    );
-    pad.rotation.x = -Math.PI/2;
-    pad.position.y = 0.075;
-    pad.renderOrder = 5;
-    pad.userData.navKey = entry.key;
-    marker.add(pad);
-    pickTargets.push(pad);
-
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(1.36, 1.48, 40),
-      new THREE.MeshBasicMaterial({ color:0x86d8ad, transparent:true, opacity:0.95, side:THREE.DoubleSide, depthWrite:false })
-    );
-    ring.rotation.x = -Math.PI/2;
-    ring.position.y = 0.095;
-    ring.userData.navKey = entry.key;
-    marker.add(ring);
-    pickTargets.push(ring);
-
-    const arrowShape = new THREE.Shape();
-    arrowShape.moveTo(0, 1.9);
-    arrowShape.lineTo(0.95, 0.55);
-    arrowShape.lineTo(0.38, 0.55);
-    arrowShape.lineTo(0.38, -1.1);
-    arrowShape.lineTo(-0.38, -1.1);
-    arrowShape.lineTo(-0.38, 0.55);
-    arrowShape.lineTo(-0.95, 0.55);
-    arrowShape.closePath();
-    const arrow = new THREE.Mesh(
-      new THREE.ShapeGeometry(arrowShape),
-      new THREE.MeshBasicMaterial({ color:0xe1fff0, side:THREE.DoubleSide, depthWrite:false })
-    );
-    arrow.geometry.rotateX(-Math.PI/2);
-    arrow.position.y = 0.13;
-    arrow.renderOrder = 6;
-    arrow.userData.navKey = entry.key;
-    marker.add(arrow);
-    pickTargets.push(arrow);
-
-    const labelCanvas = document.createElement("canvas");
-    labelCanvas.width = 1024;
-    labelCanvas.height = 160;
-    const ctx = labelCanvas.getContext("2d");
-    ctx.fillStyle = "rgba(7,22,25,0.96)";
-    ctx.fillRect(0,0,1024,160);
-    ctx.strokeStyle = "#8cdcb4";
-    ctx.lineWidth = 8;
-    ctx.strokeRect(8,8,1008,144);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 49px Arial, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(entry.label,512,82);
-    const labelTex = new THREE.CanvasTexture(labelCanvas);
-    labelTex.colorSpace = THREE.SRGBColorSpace;
-    const label = new THREE.Mesh(
-      new THREE.PlaneGeometry(5.2,0.82),
-      new THREE.MeshBasicMaterial({ map:labelTex, transparent:true, side:THREE.DoubleSide, depthWrite:false })
-    );
-    label.rotation.x = -Math.PI/2;
-    label.position.set(0,0.105,-2.6);
-    label.renderOrder = 6;
-    label.userData.navKey = entry.key;
-    marker.add(label);
-    pickTargets.push(label);
-
-    navGroup.add(marker);
-  });
-  sceneRoot.add(navGroup);
-  return { group:navGroup, pickTargets };
-}
-const groundNavigation = createGroundNavigation(scene);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 5.1, 0);
@@ -217,245 +122,246 @@ controls.enablePan = true;
 controls.panSpeed = 0.55;
 controls.minDistance = 7.5;
 controls.maxDistance = 110;
-controls.minPolarAngle = 0.48;
-controls.maxPolarAngle = 1.48;
-controls.maxAzimuthAngle = 1.35;
-controls.minAzimuthAngle = -1.35;
+controls.minPolarAngle = 0.42;
+controls.maxPolarAngle = 1.52;
+controls.maxAzimuthAngle = 1.55;
+controls.minAzimuthAngle = -1.55;
 controls.screenSpacePanning = false;
 
-// Gate entry button moves the camera through the two open bays without changing the model.
-function showToast(text){
-  toastNode.textContent=text;toastNode.classList.add('show');
-  clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toastNode.classList.remove('show'),1700);
+const campusRuntime = createMasterGLACampus(camera, controls);
+const {
+  campusGroup,
+  waypointMeshes,
+  toggleGates,
+  flyToPreset,
+  updateCampus,
+  clampPlayerPosition,
+  getGatesOpen,
+  getIsFlying
+} = campusRuntime;
+scene.add(campusGroup);
+
+function showToast(message) {
+  toastNode.textContent = message;
+  toastNode.classList.add('show');
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toastNode.classList.remove('show'), 1900);
 }
-const initialCamera=new THREE.Vector3(0,7.0,25.5);
-const initialTarget=new THREE.Vector3(0,5.1,0);
-let tween=null;
-function flyTo(position,target,duration=3.2,controlPosition=null){
-  tween={
-    fromPos:camera.position.clone(),
-    toPos:position.clone(),
-    controlPos:controlPosition ? controlPosition.clone() : null,
-    fromTarget:controls.target.clone(),
-    toTarget:target.clone(),
-    elapsed:0,
-    duration
+
+const initialCamera = new THREE.Vector3(0, 7.0, 25.5);
+const initialTarget = new THREE.Vector3(0, 5.1, 0);
+
+const waypointByLabel = new Map(
+  waypointMeshes.map(sprite => [sprite.userData.label, sprite.userData])
+);
+
+function navigateWaypoint(label) {
+  const waypoint = waypointByLabel.get(label);
+  if (!waypoint) {
+    showToast('Navigation point is unavailable');
+    return;
+  }
+  flyToPreset(waypoint.camPos, waypoint.target);
+  showToast('Navigating · ' + label);
+}
+
+function navigateTo(key) {
+  const routes = {
+    admin: 'Way To Administrative Block',
+    outside: 'Way To Outside',
+    atm: 'Way To ATM',
+    cafe: 'Way To Cafeteria-1'
   };
-  controls.enabled=false;
+  if (key === 'gate') {
+    flyToPreset(initialCamera.toArray(), initialTarget.toArray());
+    showToast('Main gate view restored');
+    return;
+  }
+  navigateWaypoint(routes[key]);
 }
-function glideIntoCampus(){
-  // Follow the left carriageway through the left gate bay, staying clear of
-  // the center pillar and the raised central avenue divider.
-  flyTo(
-    new THREE.Vector3(-5.4,6.4,-116),
-    new THREE.Vector3(-5.4,3.1,-132),
-    8.0,
-    new THREE.Vector3(-7.0,7.8,2.0)
-  );
-  showToast('Entering GLA Central Campus');
-}
-function syncGateButton(){
-  const button=document.getElementById('toggleGates');
-  const opened=getGatesOpen();
-  button.textContent=opened?'GATES: OPEN · E':'GATES: CLOSED · E';
-  button.classList.toggle('closed',!opened);
-}
-function enterCampus(){
+
+document.querySelectorAll('[data-jump]').forEach(button => {
+  button.addEventListener('click', () => navigateTo(button.dataset.jump));
+});
+
+document.getElementById('enterCampus').addEventListener('click', () => {
   toggleGates(true);
   syncGateButton();
-  glideIntoCampus();
+  navigateWaypoint('Way To Administrative Block');
+});
+
+document.getElementById('resetView').addEventListener('click', () => {
+  flyToPreset(initialCamera.toArray(), initialTarget.toArray());
+  showToast('Main gate view restored');
+});
+
+function syncGateButton() {
+  const button = document.getElementById('toggleGates');
+  const opened = getGatesOpen();
+  button.textContent = opened ? 'GATES: OPEN · E' : 'GATES: CLOSED · E';
+  button.classList.toggle('closed', !opened);
 }
-document.getElementById('enterCampus').addEventListener('click',enterCampus);
-document.getElementById('toggleGates').addEventListener('click',()=>{
+document.getElementById('toggleGates').addEventListener('click', () => {
   toggleGates();
   syncGateButton();
-  showToast(getGatesOpen()?'Main gates opening':'Main gates closing');
+  showToast(getGatesOpen() ? 'Main gates opening' : 'Main gates closing');
 });
 syncGateButton();
 
-const zoomRange=document.getElementById('zoomRange');
-const zoomReadout=document.getElementById('zoomReadout');
-function setZoomDistance(distance){
-  const next=THREE.MathUtils.clamp(distance,Number(zoomRange.min),Number(zoomRange.max));
-  const direction=camera.position.clone().sub(controls.target).normalize();
-  if(tween){tween=null;controls.enabled=true;}
-  camera.position.copy(controls.target.clone().addScaledVector(direction,next));
+// Zoom controls share the same distance range as OrbitControls.
+const zoomRange = document.getElementById('zoomRange');
+const zoomReadout = document.getElementById('zoomReadout');
+function setZoomDistance(distance) {
+  const next = THREE.MathUtils.clamp(distance, 8, 110);
+  const direction = camera.position.clone().sub(controls.target).normalize();
+  flyToPreset(camera.position.toArray(), controls.target.toArray());
+  camera.position.copy(controls.target.clone().addScaledVector(direction, next));
   controls.update();
-  zoomRange.value=String(Math.round(next));
-  zoomReadout.textContent=Math.round(next)+'m';
+  zoomRange.value = String(Math.round(next));
+  zoomReadout.textContent = Math.round(next) + 'm';
 }
-zoomRange.addEventListener('input',()=>setZoomDistance(Number(zoomRange.value)));
-document.getElementById('zoomOut').addEventListener('click',()=>setZoomDistance(camera.position.distanceTo(controls.target)+5));
-document.getElementById('zoomIn').addEventListener('click',()=>setZoomDistance(camera.position.distanceTo(controls.target)-5));
-
-const jumpTargets={
-  admin:{position:new THREE.Vector3(-8.0,9.0,-143),target:new THREE.Vector3(0,7.2,-162),duration:5.2,control:new THREE.Vector3(-10.0,12.0,-151),message:'Administrative Block · Central Roundabout'},
-  outside:{position:new THREE.Vector3(-5.4,7.0,27),target:new THREE.Vector3(-5.4,3.5,7),duration:4.2,control:new THREE.Vector3(-6.0,10.0,2),message:'Outside Gate · NH-19 Highway'},
-  cafe:{position:new THREE.Vector3(-20.5,8.0,-16),target:new THREE.Vector3(-28,3.0,-28),duration:4.2,control:new THREE.Vector3(-14.0,11.0,-18),message:'Cafeteria-1'},
-  atm:{position:new THREE.Vector3(19.0,8.0,-69),target:new THREE.Vector3(28,3.0,-85),duration:4.2,control:new THREE.Vector3(13.0,11.0,-72),message:'ATM & Bank'}
-};
-function navigateTo(key){
-  if(key==='gate'){resetCamera();return;}
-  const target=jumpTargets[key];
-  if(!target)return;
-  if(key==='admin')toggleGates(true);
-  if(key==='outside')toggleGates(true);
-  syncGateButton();
-  flyTo(target.position,target.target,target.duration,target.control);
-  showToast('Navigating to '+target.message);
-}
-document.querySelectorAll('[data-jump]').forEach(button=>{
-  button.addEventListener('click',()=>navigateTo(button.dataset.jump));
+zoomRange.addEventListener('input', () => setZoomDistance(Number(zoomRange.value)));
+document.getElementById('zoomOut').addEventListener('click', () => {
+  setZoomDistance(camera.position.distanceTo(controls.target) + 5);
+});
+document.getElementById('zoomIn').addEventListener('click', () => {
+  setZoomDistance(camera.position.distanceTo(controls.target) - 5);
 });
 
-// Raycast ground arrows on pointer taps; camera drags remain OrbitControls gestures.
-const navRaycaster=new THREE.Raycaster();
-const navPointer=new THREE.Vector2();
-let navPointerDown=null;
-renderer.domElement.addEventListener('pointerdown',event=>{
-  navPointerDown={x:event.clientX,y:event.clientY};
-});
-renderer.domElement.addEventListener('pointerup',event=>{
-  if(!navPointerDown)return;
-  const moved=Math.hypot(event.clientX-navPointerDown.x,event.clientY-navPointerDown.y);
-  navPointerDown=null;
-  if(moved>7)return;
-  const rect=renderer.domElement.getBoundingClientRect();
-  navPointer.x=((event.clientX-rect.left)/rect.width)*2-1;
-  navPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
-  navRaycaster.setFromCamera(navPointer,camera);
-  const hit=navRaycaster.intersectObjects(groundNavigation.pickTargets,false)[0];
-  if(hit&&hit.object.userData.navKey)navigateTo(hit.object.userData.navKey);
-});
-function resetCamera(){
-  flyTo(initialCamera,initialTarget,4.0,new THREE.Vector3(-7.0,7.8,2.0));
-  showToast('Front entrance view restored');
-}
-document.getElementById('resetView').addEventListener('click',resetCamera);
+// Click/tap raycasting for the exact 3D waypoint sprites supplied in Master Code.
+// A drag remains an OrbitControls gesture and does not trigger navigation.
+const navRaycaster = new THREE.Raycaster();
+const navPointer = new THREE.Vector2();
+let pointerDown = null;
 
-const keyState={};
-addEventListener('keydown',e=>{
-  const k=e.key.toLowerCase();
-  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
-    keyState[k]=true;e.preventDefault();
+renderer.domElement.addEventListener('pointerdown', event => {
+  pointerDown = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+});
+renderer.domElement.addEventListener('pointerup', event => {
+  if (!pointerDown || pointerDown.pointerId !== event.pointerId) return;
+  const movement = Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y);
+  pointerDown = null;
+  if (movement > 7) return;
+
+  const rect = renderer.domElement.getBoundingClientRect();
+  navPointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+  navPointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+  navRaycaster.setFromCamera(navPointer, camera);
+  const intersections = navRaycaster.intersectObjects(waypointMeshes, false);
+  if (intersections.length) {
+    const label = intersections[0].object.userData.label;
+    navigateWaypoint(label);
   }
-  if(k==='r')resetCamera();
-  if(k==='e'&&!e.repeat){
-    const opened=toggleGates();
+});
+renderer.domElement.addEventListener('pointercancel', () => { pointerDown = null; });
+
+// Desktop WASD movement retained; collision correction is delegated to the Master Code.
+const keyState = Object.create(null);
+addEventListener('keydown', event => {
+  if (event.target instanceof HTMLElement &&
+      ['INPUT', 'BUTTON', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)) return;
+  const key = event.key.toLowerCase();
+  if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key)) {
+    keyState[key] = true;
+    event.preventDefault();
+  }
+  if (key === 'e' && !event.repeat) {
+    toggleGates();
     syncGateButton();
-    if(opened) glideIntoCampus();
-    else showToast('Main gates closing');
+    showToast(getGatesOpen() ? 'Main gates opening' : 'Main gates closing');
+  }
+  if (key === 'r' && !event.repeat) {
+    flyToPreset(initialCamera.toArray(), initialTarget.toArray());
+    showToast('Main gate view restored');
   }
 });
-addEventListener('keyup',e=>{keyState[e.key.toLowerCase()]=false;});
-addEventListener('blur',()=>{for(const k in keyState)keyState[k]=false;});
+addEventListener('keyup', event => { keyState[event.key.toLowerCase()] = false; });
+addEventListener('blur', () => { Object.keys(keyState).forEach(key => { keyState[key] = false; }); });
 
-const clock=new THREE.Clock();
+function updateWalk(dt) {
+  if (getIsFlying()) return;
 
-function updateWalk(dt){
-  if(!controls.enabled||tween)return;
-
-  const forward=new THREE.Vector3();
+  const forward = new THREE.Vector3();
   camera.getWorldDirection(forward);
-  forward.y=0;
+  forward.y = 0;
   forward.normalize();
 
-  const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize().negate();
-  const move=new THREE.Vector3();
-  if(keyState.w||keyState.arrowup)move.add(forward);
-  if(keyState.s||keyState.arrowdown)move.sub(forward);
-  if(keyState.d||keyState.arrowright)move.add(right);
-  if(keyState.a||keyState.arrowleft)move.sub(right);
-  if(move.lengthSq()===0){
+  const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0,1,0)).normalize().negate();
+  const move = new THREE.Vector3();
+  if (keyState.w || keyState.arrowup) move.add(forward);
+  if (keyState.s || keyState.arrowdown) move.sub(forward);
+  if (keyState.d || keyState.arrowright) move.add(right);
+  if (keyState.a || keyState.arrowleft) move.sub(right);
+  if (move.lengthSq() === 0) {
     clampPlayerPosition(camera.position);
     return;
   }
 
-  move.normalize().multiplyScalar(5.2*dt);
-  const steps=Math.max(1,Math.ceil(move.length()/0.18));
-  const stepX=move.x/steps;
-  const stepZ=move.z/steps;
+  move.normalize().multiplyScalar(5.2 * dt);
+  const steps = Math.max(1, Math.ceil(move.length() / 0.18));
+  const stepX = move.x / steps;
+  const stepZ = move.z / steps;
+  const startPosition = camera.position.clone();
 
-  const startPosition=camera.position.clone();
-
-  // Small axis-separated steps keep collision correction stable and let the
-  // player slide along divider edges and structural walls.
-  for(let i=0;i<steps;i++){
-    const nextX=camera.position.clone();
-    nextX.x+=stepX;
+  for (let i = 0; i < steps; i++) {
+    const nextX = camera.position.clone();
+    nextX.x += stepX;
     clampPlayerPosition(nextX);
     camera.position.copy(nextX);
 
-    const nextZ=camera.position.clone();
-    nextZ.z+=stepZ;
+    const nextZ = camera.position.clone();
+    nextZ.z += stepZ;
     clampPlayerPosition(nextZ);
     camera.position.copy(nextZ);
   }
 
-  // Keep the live camera position clamped and move the OrbitControls target
-  // by the same displacement so the player's look direction remains stable.
   clampPlayerPosition(camera.position);
   controls.target.add(camera.position.clone().sub(startPosition));
 }
 
-function updateTween(dt){
-  if(!tween)return;
-  tween.elapsed+=dt;
-  const t=Math.min(1,tween.elapsed/tween.duration);
-  const ease=t*t*(3-2*t);
-  if(tween.controlPos){
-    const inv=1-ease;
-    camera.position.set(
-      inv*inv*tween.fromPos.x+2*inv*ease*tween.controlPos.x+ease*ease*tween.toPos.x,
-      inv*inv*tween.fromPos.y+2*inv*ease*tween.controlPos.y+ease*ease*tween.toPos.y,
-      inv*inv*tween.fromPos.z+2*inv*ease*tween.controlPos.z+ease*ease*tween.toPos.z
-    );
-  }else{
-    camera.position.lerpVectors(tween.fromPos,tween.toPos,ease);
-  }
-  controls.target.lerpVectors(tween.fromTarget,tween.toTarget,ease);
-  if(t>=1){tween=null;controls.enabled=true;controls.update();}
-}
-function updateLocationTracker(){
-  const p=camera.position;
-  const nearCafe=Math.hypot(p.x+28,p.z+28)<20;
-  const nearAtm=Math.hypot(p.x-28,p.z+85)<20;
-  const label=nearCafe?'CAFETERIA-1 • FOOD COURT'
-    :nearAtm?'ATM & BANK • STUDENT CENTRE'
-    :p.z>-15?'GLA UNIVERSITY • MAIN GATE'
-    :p.z>-108?'CENTRAL AVENUE • CAMPUS DRIVEWAY'
-    :'ADMIN BLOCK • CENTRAL ROUNDABOUT';
-  locationBadge.textContent=label;
-  const distance=camera.position.distanceTo(controls.target);
-  zoomRange.value=String(Math.round(THREE.MathUtils.clamp(distance,8,110)));
-  zoomReadout.textContent=Math.round(distance)+'m';
+function updateLocationTracker() {
+  const p = camera.position;
+  const cafeNear = Math.hypot(p.x + 30, p.z + 28) < 22;
+  const atmNear = Math.hypot(p.x - 30, p.z + 88) < 22;
+  locationBadge.textContent = cafeNear ? 'CAFETERIA-1 • FOOD COURT'
+    : atmNear ? 'ATM & BANK • STUDENT CENTRE'
+    : p.z > -14 ? 'GLA UNIVERSITY • MAIN GATE'
+    : p.z > -112 ? 'CENTRAL AVENUE • CAMPUS DRIVEWAY'
+    : 'ADMIN BLOCK • CENTRAL ROUNDABOUT';
+
+  const distance = camera.position.distanceTo(controls.target);
+  zoomRange.value = String(Math.round(THREE.MathUtils.clamp(distance, 8, 110)));
+  zoomReadout.textContent = Math.round(distance) + 'm';
 }
 
-function animate(){
+const clock = new THREE.Clock();
+let hasRendered = false;
+function animate() {
   requestAnimationFrame(animate);
-  const deltaTime=Math.min(clock.getDelta(),.05);
+  const deltaTime = Math.min(clock.getDelta(), 0.05);
   updateCampus(deltaTime);
-  updateTween(deltaTime);
   updateWalk(deltaTime);
   controls.update();
   updateLocationTracker();
-  renderer.render(scene,camera);
-  if(!hasRendered){
-    hasRendered=true;
+  renderer.render(scene, camera);
+
+  if (!hasRendered) {
+    hasRendered = true;
     loadingNode.classList.add('hide');
-    setTimeout(()=>loadingNode.remove(),600);
+    setTimeout(() => loadingNode.remove(), 650);
   }
 }
-function resize(){
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));
-}
-addEventListener('resize',resize);
-renderer.compile(scene,camera);
-let hasRendered=false;
-animate();
 
+function resize() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.8));
+}
+addEventListener('resize', resize);
+
+renderer.compile(scene, camera);
+animate();
 </script>
 </body>
 </html>
